@@ -1,13 +1,13 @@
-# Created By: Virgil Dupras
-# Created On: 2013-10-12
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2013 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
+import ctypes
 import logging
 import os.path as op
+import sys
+from ctypes import wintypes
 from enum import Enum
 from os import PathLike
 
@@ -43,6 +43,42 @@ def special_folder_path(special_folder: SpecialFolder, portable: bool = False) -
     return _special_folder_path(special_folder, portable=portable)
 
 
+def _select_in_explorer(path: str) -> bool:
+    """Show ``path`` selected in Windows Explorer, even in a folder it hasn't listed yet.
+
+    Return False if the shell couldn't do it, so the caller can fall back to explorer.exe.
+    """
+    if sys.platform != "win32":
+        return False
+
+    shell32 = ctypes.windll.shell32
+    ole32 = ctypes.windll.ole32
+    shell32.SHParseDisplayName.argtypes = [
+        wintypes.LPCWSTR,
+        ctypes.c_void_p,
+        ctypes.POINTER(ctypes.c_void_p),
+        wintypes.ULONG,
+        ctypes.c_void_p,
+    ]
+    shell32.SHOpenFolderAndSelectItems.argtypes = [ctypes.c_void_p, wintypes.UINT, ctypes.c_void_p, wintypes.DWORD]
+    ole32.CoTaskMemFree.argtypes = [ctypes.c_void_p]
+    ole32.CoTaskMemFree.restype = None
+
+    com_initialized = ole32.CoInitialize(None) >= 0
+    try:
+        pidl = ctypes.c_void_p()
+        if shell32.SHParseDisplayName(path, None, ctypes.byref(pidl), 0, None) < 0:
+            return False
+        try:
+            # With no child items, the absolute item ID is the one item to select.
+            return shell32.SHOpenFolderAndSelectItems(pidl, 0, None, 0) >= 0
+        finally:
+            ole32.CoTaskMemFree(pidl)
+    finally:
+        if com_initialized:
+            ole32.CoUninitialize()
+
+
 try:
     import subprocess
 
@@ -62,7 +98,9 @@ try:
 
     def _reveal_path(path: str) -> None:
         if ISWINDOWS:
-            subprocess.run(["explorer", "/select,", op.abspath(path)])
+            absolute_path = op.abspath(path)
+            if not _select_in_explorer(absolute_path):
+                subprocess.run(["explorer", "/select,", absolute_path])
         elif ISOSX:
             subprocess.run(["open", "-R", op.abspath(path)])
         else:
