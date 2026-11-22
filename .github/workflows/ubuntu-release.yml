@@ -89,11 +89,17 @@ jobs:
       - name: Package to Ubuntu .deb file
         run: python package.py
 
+      - name: Inspect generated .deb contents
+        run: |
+          dpkg-deb --info build/*.deb
+          dpkg-deb --contents build/*.deb
+          cat pkg/debian/rules
+
       - name: Upload Artifacts
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: dupeguru.${{ steps.version.outputs.full_version }}.amd64
-          retention-days: 14
+          retention-days: 2
           path: |
             build/*.deb
             build/*.dsc
