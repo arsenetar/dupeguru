@@ -94,7 +94,7 @@ def filereplace(filename: os.PathLike, outfilename: Union[os.PathLike, None] = N
 
 def get_module_version(modulename: str) -> str:
     mod = importlib.import_module(modulename)
-    return mod.__version__
+    return mod.__full_version__
 
 
 def setup_package_argparser(parser: ArgumentParser):

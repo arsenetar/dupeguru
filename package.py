@@ -67,16 +67,16 @@ def copy_files_to_package(destpath, packages, with_so):
 
 
 def package_debian_distribution(distribution):
-    app_version = get_module_version("core")
+    app_version = get_module_version("dupeguru.core")
     version = "{}~{}".format(app_version, distribution)
     destpath = op.join("build", "dupeguru-{}".format(version))
     srcpath = op.join(destpath, "src")
-    packages = ["hscommon", "core", "qt", "send2trash"]
+    packages = ["dupeguru.hscommon", "dupeguru.core", "dupeguru.qt"]
     copy_files_to_package(srcpath, packages, with_so=False)
     os.mkdir(op.join(destpath, "modules"))
-    copy_all(op.join("core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
+    copy_all(op.join("dupeguru", "core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
     copy(
-        op.join("qt", "pe", "modules", "block.c"),
+        op.join("dupeguru", "qt", "pe", "modules", "block.c"),
         op.join(destpath, "modules", "block_qt.c"),
     )
     copy(

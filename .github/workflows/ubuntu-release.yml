@@ -1,0 +1,101 @@
+name: Ubuntu release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+
+      - name: Update pkg/debian/control
+        run: |
+          sed -i \
+              -e 's/{pkgname}/dupeguru/g' \
+              -e "s/{arch}/$(dpkg --print-architecture)/g" \
+              -e 's/{longname}/dupeGuru/g' pkg/debian/control
+
+      - name: Update full version 4.3.1+{date}.{hash}.ubuntu
+        id: version
+        run: |
+          python3 - << 'EOF'
+          import os, re, subprocess
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          path = Path("dupeguru/core/__init__.py")
+          text = path.read_text(encoding="utf-8")
+
+          match = re.search(r'^__version__\s*=\s*["\']([^"\']+)["\']', text, re.MULTILINE)
+          version = match.group(1)
+          build_date = datetime.now(timezone.utc).strftime("%Y%m%d")
+          short_sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+          new_full_version = f"{version}+{build_date}.{short_sha}.ubuntu"
+
+          updated_text = re.sub(
+              r'^(__full_version__\s*=\s*)["\'][^"\']+["\']',
+              rf'\g<1>"{new_full_version}"',
+              text,
+              flags=re.MULTILINE,
+          )
+          path.write_text(updated_text, encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={version}\n")
+              out.write(f"full_version={new_full_version}\n")
+          EOF
+
+      - name: Install .deb packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pyside6-tools \
+            python3-venv \
+            python3-setuptools \
+            build-essential \
+            debhelper \
+            dpkg-dev \
+            devscripts \
+            fakeroot \
+            python3-all-dev \
+            gettext \
+            equivs
+
+      - name: Install dependencies from pkg/debian/control
+        run: |
+          sudo mk-build-deps --install --remove --tool "apt-get -o Debug::pkgProblemResolver=yes --no-install-recommends --yes" pkg/debian/control
+
+      - name: Set up virtual environment with system site-packages
+        run: |
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/.venv"
+          echo "$RUNNER_TEMP/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Install Python build dependencies
+        run: |
+          python -m pip install --only-binary :all: -r requirements.txt -r requirements-extra.txt
+
+      - name: Check feature formatting and lint
+        run: |
+          python -m black --check .
+          python -m flake8
+
+      - name: Build application
+        run: python build.py --clean
+
+      - name: Package to Ubuntu .deb file
+        run: python package.py
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: dupeguru.${{ steps.version.outputs.full_version }}.amd64
+          retention-days: 14
+          path: |
+            build/*.deb
+            build/*.dsc
+            build/*.tar.*
+          if-no-files-found: error
