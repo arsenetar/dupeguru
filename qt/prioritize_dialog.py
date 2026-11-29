@@ -25,19 +25,22 @@ from PyQt5.QtWidgets import (
     QComboBox,
     QListView,
     QTreeView,
+    QHeaderView,
     QCheckBox,
     QDialogButtonBox,
     QAbstractItemView,
     QLabel,
     QStyle,
+    QStyleOptionHeader,
     QSplitter,
     QWidget,
     QSizePolicy,
+    QWIDGETSIZE_MAX,
 )
 
 from hscommon.trans import trget
 from qt.selectable_list import ComboboxModel, ListviewModel
-from qt.util import vertical_spacer
+from qt.util import horizontal_spacer, vertical_spacer
 from core.gui.prioritize_dialog import PrioritizeDialog as PrioritizeDialogModel
 
 tr = trget("ui")
@@ -195,6 +198,9 @@ class PrioritizeDialog(QDialog):
         self.criteriaTable.modelReset.connect(self._criteria_changed)
         header.sectionResized.connect(self._column_resized)
         header.sortIndicatorChanged.connect(self._sort_requested)
+        # The vertical scrollbar comes and goes with the dialog's height, and the left side's
+        # maximum width with it.
+        self.criteriaListView.verticalScrollBar().rangeChanged.connect(self._limit_left_side)
         self.countSubfoldersCheckbox.setChecked(self.prefs.prioritize_count_subfolders)
         self.autoSizeCheckbox.setChecked(self.prefs.prioritize_auto_size_folder)
         self.countSubfoldersCheckbox.toggled.connect(self._count_subfolders_toggled)
@@ -238,7 +244,7 @@ class PrioritizeDialog(QDialog):
         self.countSubfoldersCheckbox.setToolTip(
             tr("Count the files in each folder's subfolders too: a folder's criterion applies to them as well.")
         )
-        self.autoSizeCheckbox = QCheckBox(tr("Auto-size this window when Folder selected"))
+        self.autoSizeCheckbox = QCheckBox(tr("Auto-size window when Folder selected"))
         self.addCriteriaButton = QPushButton(self.style().standardIcon(QStyle.SP_ArrowRight), "")
         self.removeCriteriaButton = QPushButton(self.style().standardIcon(QStyle.SP_ArrowLeft), "")
         self.prioritizationListView = QListView()
@@ -275,12 +281,17 @@ class PrioritizeDialog(QDialog):
         self.rightSide.setLayout(self.rightWidgetsLayout)
         self.splitter.addWidget(self.rightSide)
         self.mainLayout.addWidget(self.splitter)
-        # Under the lists rather than in the left side, whose width would then be at least that
-        # of the longer label, or, wrapped, not tall enough for the list: a splitter doesn't
+        # Beside the buttons rather than in the left side, whose width would then be at least
+        # that of the longer label, or, wrapped, not tall enough for the list: a splitter doesn't
         # pass a wrapped label's height on to the dialog.
-        self.mainLayout.addWidget(self.countSubfoldersCheckbox)
-        self.mainLayout.addWidget(self.autoSizeCheckbox)
-        self.mainLayout.addWidget(self.buttonBox)
+        self.bottomLayout = QHBoxLayout()
+        self.folderOptionsLayout = QVBoxLayout()
+        self.folderOptionsLayout.addWidget(self.countSubfoldersCheckbox)
+        self.folderOptionsLayout.addWidget(self.autoSizeCheckbox)
+        self.bottomLayout.addLayout(self.folderOptionsLayout)
+        self.bottomLayout.addItem(horizontal_spacer())
+        self.bottomLayout.addWidget(self.buttonBox, 0, Qt.AlignBottom)
+        self.mainLayout.addLayout(self.bottomLayout)
 
     # --- Criteria list
     def _criteria_about_to_change(self):
@@ -305,8 +316,8 @@ class PrioritizeDialog(QDialog):
             self._fit_window()
 
     def _set_list_minimum_height(self):
-        # With its header, scrollbar and the checkboxes below, the folder list could otherwise
-        # be left a row or none in the default size when the font is large (high DPI).
+        # With its header and scrollbar, the folder list could otherwise be left a row or none
+        # in the default size when the font is large (high DPI).
         view = self.criteriaListView
         height = 0
         if self.criteriaTable.has_counts() and self.criteriaTable.rowCount():
@@ -318,7 +329,39 @@ class PrioritizeDialog(QDialog):
 
     def _content_width(self, column: int) -> int:
         view = self.criteriaListView
-        return max(view.sizeHintForColumn(column), view.header().sectionSizeHint(column))
+        header = view.header()
+        # Not header.sectionSizeHint(): it keeps room beside the label for the sort arrow, which
+        # the Windows style draws above the label instead. The style's label rectangle gives the
+        # padding the label really gets, which PM_HeaderMargin understates at high DPI.
+        option = QStyleOptionHeader()
+        header.initStyleOption(option)
+        option.section = column
+        option.text = self.criteriaTable.headerData(column, Qt.Horizontal) or ""
+        option.rect = QRect(0, 0, 1000, header.sizeHint().height())
+        label_rect = header.style().subElementRect(QStyle.SE_HeaderLabel, option, header)
+        padding = option.rect.width() - label_rect.width()
+        label_width = header.fontMetrics().horizontalAdvance(option.text) + padding
+        return max(view.sizeHintForColumn(column), label_width)
+
+    def _list_width(self) -> int:
+        """The folder list's width with both columns at their own width."""
+        view = self.criteriaListView
+        header = view.header()
+        width = 2 * view.frameWidth() + header.sectionSize(0) + header.sectionSize(1)
+        if view.verticalScrollBar().maximum() > 0:
+            width += self.style().pixelMetric(QStyle.PM_ScrollBarExtent)
+        return width
+
+    def _limit_left_side(self, *args):
+        # A wider window widens the list of chosen criteria rather than the folder list past
+        # its columns, which would only add blank space.
+        maximum = QWIDGETSIZE_MAX
+        if self.criteriaTable.has_counts():
+            margins = self.leftWidgetsLayout.contentsMargins()
+            maximum = max(
+                self.leftSide.minimumSizeHint().width(), self._list_width() + margins.left() + margins.right()
+            )
+        self.leftSide.setMaximumWidth(maximum)
 
     def _size_columns(self):
         header = self.criteriaListView.header()
@@ -330,14 +373,21 @@ class PrioritizeDialog(QDialog):
             header.setStretchLastSection(not counts)
             if counts:
                 width = self.prefs.prioritize_count_column_width or self._content_width(0)
+                header.setSectionResizeMode(0, QHeaderView.Interactive)
                 header.resizeSection(0, width)
+                # The paths' width is the longest path's; only the count column is the user's.
+                header.setSectionResizeMode(1, QHeaderView.Fixed)
                 header.resizeSection(1, self._content_width(1))
+            else:
+                header.setSectionResizeMode(0, QHeaderView.Interactive)
         finally:
             self._sizing_columns = False
+        self._limit_left_side()
 
     def _column_resized(self, logical_index, old_size, new_size):
         if not self._sizing_columns and logical_index == 0 and self.criteriaTable.has_counts():
             self.prefs.prioritize_count_column_width = new_size
+            self._limit_left_side()
 
     def _sort_requested(self, logical_index, order):
         if not self._setting_sort:
@@ -388,7 +438,7 @@ class PrioritizeDialog(QDialog):
         max_width = screen.width() - (frame.width() - self.width())
         max_height = screen.height() - (frame.height() - self.height())
         rows = self.criteriaTable.rowCount()
-        list_width = 2 * view.frameWidth() + header.sectionSize(0) + self._content_width(1)
+        list_width = 2 * view.frameWidth() + header.sectionSize(0) + header.sectionSize(1)
         list_height = 2 * view.frameWidth() + header.sizeHint().height()
         if rows:
             list_height += rows * view.sizeHintForRow(0)
