@@ -34,6 +34,7 @@ from PyQt5.QtWidgets import (
     QStyleOptionHeader,
     QSplitter,
     QWidget,
+    QApplication,
     QSizePolicy,
     QWIDGETSIZE_MAX,
 )
@@ -54,6 +55,14 @@ MIN_PRIORITIZATIONS_WIDTH = 300
 MIN_PRIORITIZATIONS_SHARE = 1 / 3
 # Rows of folders the list shows at least, the dialog growing as needed.
 MIN_FOLDER_ROWS = 5
+# Lengths in pixels at 100% scaling, scaled to the dialog's screen (_px()).
+# Past the count column's label and padding, for the default width of the column.
+COUNT_COLUMN_EXTRA = 1
+MIN_COLUMN_WIDTH = 21
+# Below both sides of the splitter, and below everything: they leave 11 px from the lists to the
+# checkboxes, and from the lower checkbox to the bottom of the dialog.
+LISTS_BOTTOM_MARGIN = 3
+DIALOG_BOTTOM_MARGIN = 8
 
 
 class PrioritizationList(ListviewModel):
@@ -185,6 +194,8 @@ class PrioritizeDialog(QDialog):
         self._shown_category = None
         self._auto_sized = False
         self._default_splitter_sizes = None
+        # The scaling (logical DPI) the dialog's lengths were worked out for; None until shown.
+        self._dpi = None
         self._setupUi()
         self.model = PrioritizeDialogModel(app=app.model)
         self.model.count_files_in_subfolders = self.prefs.prioritize_count_subfolders
@@ -372,7 +383,10 @@ class PrioritizeDialog(QDialog):
             # and the list scrolls sideways when they don't fit.
             header.setStretchLastSection(not counts)
             if counts:
-                width = self.prefs.prioritize_count_column_width or self._content_width(0)
+                # The remembered width is kept as at 100% scaling, so that it fits on any screen.
+                width = self._px(self.prefs.prioritize_count_column_width)
+                if not width:
+                    width = self._content_width(0) + self._px(COUNT_COLUMN_EXTRA)
                 header.setSectionResizeMode(0, QHeaderView.Interactive)
                 header.resizeSection(0, width)
                 # The paths' width is the longest path's; only the count column is the user's.
@@ -386,7 +400,7 @@ class PrioritizeDialog(QDialog):
 
     def _column_resized(self, logical_index, old_size, new_size):
         if not self._sizing_columns and logical_index == 0 and self.criteriaTable.has_counts():
-            self.prefs.prioritize_count_column_width = new_size
+            self.prefs.prioritize_count_column_width = max(1, round(new_size * 96 / self.logicalDpiY()))
             self._limit_left_side()
 
     def _sort_requested(self, logical_index, order):
@@ -405,15 +419,81 @@ class PrioritizeDialog(QDialog):
         self.prefs.prioritize_auto_size_folder = checked
         self._fit_window()
 
+    # --- Scaling
+    def _px(self, length: int) -> int:
+        """``length``, given in pixels at 100% scaling, in pixels on the dialog's screen."""
+        return round(length * self.logicalDpiY() / 96)
+
+    def _apply_scaled_lengths(self):
+        self.criteriaListView.header().setMinimumSectionSize(self._px(MIN_COLUMN_WIDTH))
+        for layout in (self.leftWidgetsLayout, self.rightWidgetsLayout):
+            margins = layout.contentsMargins()
+            margins.setBottom(self._px(LISTS_BOTTOM_MARGIN))
+            layout.setContentsMargins(margins)
+        margins = self.mainLayout.contentsMargins()
+        margins.setBottom(self._px(DIALOG_BOTTOM_MARGIN))
+        self.mainLayout.setContentsMargins(margins)
+
+    def _screen_changed(self, screen):
+        dpi = self.logicalDpiY()
+        if dpi == self._dpi:
+            return
+        # Windows resizes the dialog by the ratio of the two screens' scaling right after this
+        # signal, the fonts having changed already, but within the minimum size and with the
+        # column widths and the folder list's maximum width worked out for the old screen. So
+        # the sizes are taken now, before that resize, and set again once the lengths that
+        # depend on the screen are worked out anew.
+        ratio = dpi / self._dpi
+        self._dpi = dpi
+        # Not below the default size, which the dialog opens at whatever the screen's scaling.
+        size = (
+            max(DEFAULT_SIZE[0], round(self.width() * ratio)),
+            max(DEFAULT_SIZE[1], round(self.height() * ratio)),
+        )
+        splitter_sizes = [round(length * ratio) for length in self.splitter.sizes()]
+        if self._default_splitter_sizes:
+            self._default_splitter_sizes = [round(length * ratio) for length in self._default_splitter_sizes]
+        QTimer.singleShot(0, lambda: self._rescale(size, splitter_sizes))
+
+    def _rescale(self, size, splitter_sizes):
+        self._apply_scaled_lengths()
+        self._size_columns()
+        self._set_list_minimum_height()
+        self.splitter.updateGeometry()
+        self.mainLayout.activate()
+        self.resize(*size)
+        QTimer.singleShot(0, lambda: self._restore_splitter(splitter_sizes))
+
+    def _restore_splitter(self, sizes):
+        # As a share: the dialog may have been kept at its default size rather than scaled.
+        total = sum(self.splitter.sizes())
+        left = min(round(total * sizes[0] / max(1, sum(sizes))), self.leftSide.maximumWidth())
+        self.splitter.setSizes([left, total - left])
+        if self._auto_sized:
+            self._fit_window()
+
     # --- Window size
     def showEvent(self, event):
         super().showEvent(event)
+        if self._dpi is None:
+            self._dpi = self.logicalDpiY()
+            self.windowHandle().screenChanged.connect(self._screen_changed)
+            # Built before it had a screen, the dialog took the primary screen's scaling.
+            self._apply_scaled_lengths()
+            self._size_columns()
+            self._set_list_minimum_height()
         if self._default_splitter_sizes is None:
             # The splitter has its first sizes once the shown dialog is laid out.
             QTimer.singleShot(0, self._remember_splitter_sizes)
 
     def _remember_splitter_sizes(self):
         self._default_splitter_sizes = self.splitter.sizes()
+
+    def _available_geometry(self):
+        # The screen the dialog is on, not the one Qt last placed it on, which a move by hand
+        # may not have updated yet.
+        screen = QApplication.screenAt(self.frameGeometry().center()) or self.screen()
+        return screen.availableGeometry()
 
     def _fit_window(self):
         if not self.isVisible():
@@ -433,7 +513,7 @@ class PrioritizeDialog(QDialog):
         view = self.criteriaListView
         header = view.header()
         scrollbar = self.style().pixelMetric(QStyle.PM_ScrollBarExtent)
-        screen = self.screen().availableGeometry()
+        screen = self._available_geometry()
         frame = self.frameGeometry()
         max_width = screen.width() - (frame.width() - self.width())
         max_height = screen.height() - (frame.height() - self.height())
@@ -474,7 +554,7 @@ class PrioritizeDialog(QDialog):
         # this resize and limit it. The splitter passes its sides' change on only when told.
         self.splitter.updateGeometry()
         self.mainLayout.activate()
-        screen = self.screen().availableGeometry()
+        screen = self._available_geometry()
         frame = self.frameGeometry()
         target = QRect(0, 0, width + frame.width() - self.width(), height + frame.height() - self.height())
         target.moveCenter(frame.center())
