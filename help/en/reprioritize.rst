@@ -16,6 +16,13 @@ with the biggest size will win. "Folder (/foo/bar)" means that dupes in this fol
 a criterion to the rightmost list, first select a category in the combobox, then select a
 subargument in the list below, and then click on the right pointing arrow button.
 
+For the "Folder" category, the list shows how many files of the results are in each folder, and
+clicking a column header sorts the list by that column. With "Include files in subfolders", a
+folder's count includes the files in its subfolders, which its criterion applies to as well. With
+"Auto-size this window when Folder selected", the dialog grows to show the whole list, within the
+screen, and returns to its default size when another category is selected. The width you give the
+"# of files" column by dragging its edge is remembered.
+
 The order of the list on the right is important (you can re-order items through drag & drop). When
 picking a dupe for reference position, the first criterion is used. If there's a tie, the second
 criterion is used and so on and so on. For example, if your arguments are "Size (Highest)" and then

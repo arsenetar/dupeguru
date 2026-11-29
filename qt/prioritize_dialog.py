@@ -6,7 +6,17 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import Qt, QMimeData, QByteArray
+from PyQt5.QtCore import (
+    Qt,
+    QMimeData,
+    QByteArray,
+    QAbstractTableModel,
+    QModelIndex,
+    QItemSelection,
+    QItemSelectionModel,
+    QRect,
+    QTimer,
+)
 from PyQt5.QtWidgets import (
     QDialog,
     QVBoxLayout,
@@ -14,6 +24,8 @@ from PyQt5.QtWidgets import (
     QPushButton,
     QComboBox,
     QListView,
+    QTreeView,
+    QCheckBox,
     QDialogButtonBox,
     QAbstractItemView,
     QLabel,
@@ -31,6 +43,14 @@ from core.gui.prioritize_dialog import PrioritizeDialog as PrioritizeDialogModel
 tr = trget("ui")
 
 MIME_INDEXES = "application/dupeguru.rowindexes"
+
+DEFAULT_SIZE = (700, 400)
+# The criteria list's right-hand neighbour, the list of chosen criteria, keeps at least this
+# much of its width when the dialog widens to show long folder paths: the smaller of these.
+MIN_PRIORITIZATIONS_WIDTH = 300
+MIN_PRIORITIZATIONS_SHARE = 1 / 3
+# Rows of folders the list shows at least, the dialog growing as needed.
+MIN_FOLDER_ROWS = 5
 
 
 class PrioritizationList(ListviewModel):
@@ -73,17 +93,112 @@ class PrioritizationList(ListviewModel):
         return Qt.MoveAction
 
 
+class CriteriaTable(QAbstractTableModel):
+    """The criteria of the selected category, after a column of file counts when the category
+    counts its files (Folder). The core dialog owns the order: sorting asks it to sort."""
+
+    COUNT_COLUMN = 0
+
+    def __init__(self, dialog_model, view, **kwargs):
+        super().__init__(**kwargs)
+        self._updating = False
+        self.dialog_model = dialog_model
+        self.model = dialog_model.criteria_list
+        self.view = view
+        self.view.setModel(self)
+        self.model.view = self
+        self.view.selectionModel().selectionChanged.connect(self._selection_changed)
+
+    def has_counts(self) -> bool:
+        return self.dialog_model.criteria_file_counts is not None
+
+    def _value_column(self) -> int:
+        return 1 if self.has_counts() else 0
+
+    # --- Override
+    def rowCount(self, parent=QModelIndex()):
+        return 0 if parent.isValid() else len(self.model)
+
+    def columnCount(self, parent=QModelIndex()):
+        if parent.isValid():
+            return 0
+        return 2 if self.has_counts() else 1
+
+    def data(self, index, role=Qt.DisplayRole):
+        if not index.isValid():
+            return None
+        if index.column() == self._value_column():
+            if role == Qt.DisplayRole:
+                return self.model[index.row()]
+        elif role == Qt.DisplayRole:
+            return self.dialog_model.criteria_file_counts[index.row()]
+        elif role == Qt.TextAlignmentRole:
+            return int(Qt.AlignRight | Qt.AlignVCenter)
+        return None
+
+    def headerData(self, section, orientation, role=Qt.DisplayRole):
+        if orientation != Qt.Horizontal or role != Qt.DisplayRole or not self.has_counts():
+            return None
+        return tr("# of files") if section == self.COUNT_COLUMN else tr("Folder Path")
+
+    # --- model --> view
+    def refresh(self):
+        self._updating = True
+        self.beginResetModel()
+        self.endResetModel()
+        self._updating = False
+        self.update_selection()
+
+    def update_selection(self):
+        selection = QItemSelection()
+        for row in self.model.selected_indexes:
+            selection.select(self.index(row, 0), self.index(row, self.columnCount() - 1))
+        selection_model = self.view.selectionModel()
+        selection_model.select(selection, QItemSelectionModel.ClearAndSelect)
+        if self.model.selected_indexes:
+            current = self.index(self.model.selected_indexes[0], 0)
+            selection_model.setCurrentIndex(current, QItemSelectionModel.NoUpdate)
+            self.view.scrollTo(current)
+
+    # --- view --> model
+    def _selection_changed(self, selected, deselected):
+        if self._updating:
+            return
+        rows = [index.row() for index in self.view.selectionModel().selectedRows()]
+        if rows != self.model.selected_indexes:
+            self.model.select(rows)
+
+
 class PrioritizeDialog(QDialog):
     def __init__(self, parent, app, **kwargs):
         flags = Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowSystemMenuHint
         super().__init__(parent, flags, **kwargs)
+        self.prefs = app.prefs
+        # Set while the dialog sizes the columns itself, so that only the user's resizing of the
+        # count column is remembered.
+        self._sizing_columns = False
+        # Set while the dialog sets the sort indicator itself, which isn't a request to sort.
+        self._setting_sort = False
+        self._shown_category = None
+        self._auto_sized = False
+        self._default_splitter_sizes = None
         self._setupUi()
         self.model = PrioritizeDialogModel(app=app.model)
+        self.model.count_files_in_subfolders = self.prefs.prioritize_count_subfolders
         self.categoryList = ComboboxModel(model=self.model.category_list, view=self.categoryCombobox)
-        self.criteriaList = ListviewModel(model=self.model.criteria_list, view=self.criteriaListView)
+        self.criteriaTable = CriteriaTable(self.model, self.criteriaListView)
         self.prioritizationList = PrioritizationList(
             model=self.model.prioritization_list, view=self.prioritizationListView
         )
+        header = self.criteriaListView.header()
+        self.criteriaTable.modelAboutToBeReset.connect(self._criteria_about_to_change)
+        self.criteriaTable.modelReset.connect(self._criteria_changed)
+        header.sectionResized.connect(self._column_resized)
+        header.sortIndicatorChanged.connect(self._sort_requested)
+        self.countSubfoldersCheckbox.setChecked(self.prefs.prioritize_count_subfolders)
+        self.autoSizeCheckbox.setChecked(self.prefs.prioritize_auto_size_folder)
+        self.countSubfoldersCheckbox.toggled.connect(self._count_subfolders_toggled)
+        self.autoSizeCheckbox.toggled.connect(self._auto_size_toggled)
         self.model.view = self
 
         self.addCriteriaButton.clicked.connect(self.model.add_selected)
@@ -95,7 +210,7 @@ class PrioritizeDialog(QDialog):
 
     def _setupUi(self):
         self.setWindowTitle(tr("Re-Prioritize duplicates"))
-        self.resize(700, 400)
+        self.resize(*DEFAULT_SIZE)
 
         # widgets
         msg = tr(
@@ -106,8 +221,24 @@ class PrioritizeDialog(QDialog):
         self.promptLabel = QLabel(msg)
         self.promptLabel.setWordWrap(True)
         self.categoryCombobox = QComboBox()
-        self.criteriaListView = QListView()
+        self.criteriaListView = QTreeView()
+        self.criteriaListView.setRootIsDecorated(False)
+        self.criteriaListView.setItemsExpandable(False)
+        self.criteriaListView.setUniformRowHeights(True)
+        self.criteriaListView.setAllColumnsShowFocus(True)
+        self.criteriaListView.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.criteriaListView.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        header = self.criteriaListView.header()
+        header.setSectionsMovable(False)
+        header.setSectionsClickable(True)
+        header.setSortIndicatorShown(True)
+        # Size the columns to all of their rows, not only those in view.
+        header.setResizeContentsPrecision(-1)
+        self.countSubfoldersCheckbox = QCheckBox(tr("Include files in subfolders"))
+        self.countSubfoldersCheckbox.setToolTip(
+            tr("Count the files in each folder's subfolders too: a folder's criterion applies to them as well.")
+        )
+        self.autoSizeCheckbox = QCheckBox(tr("Auto-size this window when Folder selected"))
         self.addCriteriaButton = QPushButton(self.style().standardIcon(QStyle.SP_ArrowRight), "")
         self.removeCriteriaButton = QPushButton(self.style().standardIcon(QStyle.SP_ArrowLeft), "")
         self.prioritizationListView = QListView()
@@ -144,4 +275,160 @@ class PrioritizeDialog(QDialog):
         self.rightSide.setLayout(self.rightWidgetsLayout)
         self.splitter.addWidget(self.rightSide)
         self.mainLayout.addWidget(self.splitter)
+        # Under the lists rather than in the left side, whose width would then be at least that
+        # of the longer label, or, wrapped, not tall enough for the list: a splitter doesn't
+        # pass a wrapped label's height on to the dialog.
+        self.mainLayout.addWidget(self.countSubfoldersCheckbox)
+        self.mainLayout.addWidget(self.autoSizeCheckbox)
         self.mainLayout.addWidget(self.buttonBox)
+
+    # --- Criteria list
+    def _criteria_about_to_change(self):
+        # The model reset sizes the columns anew, and that isn't the user's resizing either.
+        self._sizing_columns = True
+
+    def _criteria_changed(self):
+        counts = self.criteriaTable.has_counts()
+        self.criteriaListView.setHeaderHidden(not counts)
+        self.countSubfoldersCheckbox.setVisible(counts)
+        self.autoSizeCheckbox.setVisible(counts)
+        category_changed = self.model.category is not self._shown_category
+        self._shown_category = self.model.category
+        if category_changed and counts:
+            # The order the category gives is ascending by folder; it isn't remembered.
+            self._setting_sort = True
+            self.criteriaListView.header().setSortIndicator(1, Qt.AscendingOrder)
+            self._setting_sort = False
+        self._size_columns()
+        self._set_list_minimum_height()
+        if category_changed:
+            self._fit_window()
+
+    def _set_list_minimum_height(self):
+        # With its header, scrollbar and the checkboxes below, the folder list could otherwise
+        # be left a row or none in the default size when the font is large (high DPI).
+        view = self.criteriaListView
+        height = 0
+        if self.criteriaTable.has_counts() and self.criteriaTable.rowCount():
+            scrollbar = self.style().pixelMetric(QStyle.PM_ScrollBarExtent)
+            rows = min(MIN_FOLDER_ROWS, self.criteriaTable.rowCount())
+            height = 2 * view.frameWidth() + view.header().sizeHint().height() + scrollbar
+            height += rows * view.sizeHintForRow(0)
+        view.setMinimumHeight(height)
+
+    def _content_width(self, column: int) -> int:
+        view = self.criteriaListView
+        return max(view.sizeHintForColumn(column), view.header().sectionSizeHint(column))
+
+    def _size_columns(self):
+        header = self.criteriaListView.header()
+        self._sizing_columns = True
+        try:
+            counts = self.criteriaTable.has_counts()
+            # With one column, it spans the list; with the folders, the paths keep their width,
+            # and the list scrolls sideways when they don't fit.
+            header.setStretchLastSection(not counts)
+            if counts:
+                width = self.prefs.prioritize_count_column_width or self._content_width(0)
+                header.resizeSection(0, width)
+                header.resizeSection(1, self._content_width(1))
+        finally:
+            self._sizing_columns = False
+
+    def _column_resized(self, logical_index, old_size, new_size):
+        if not self._sizing_columns and logical_index == 0 and self.criteriaTable.has_counts():
+            self.prefs.prioritize_count_column_width = new_size
+
+    def _sort_requested(self, logical_index, order):
+        if not self._setting_sort:
+            self.model.sort_criteria(
+                by_count=logical_index == CriteriaTable.COUNT_COLUMN, descending=order == Qt.DescendingOrder
+            )
+
+    def _count_subfolders_toggled(self, checked):
+        self.prefs.prioritize_count_subfolders = checked
+        self.model.set_count_files_in_subfolders(checked)
+        # The counts may be wider or narrower.
+        self._fit_window()
+
+    def _auto_size_toggled(self, checked):
+        self.prefs.prioritize_auto_size_folder = checked
+        self._fit_window()
+
+    # --- Window size
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self._default_splitter_sizes is None:
+            # The splitter has its first sizes once the shown dialog is laid out.
+            QTimer.singleShot(0, self._remember_splitter_sizes)
+
+    def _remember_splitter_sizes(self):
+        self._default_splitter_sizes = self.splitter.sizes()
+
+    def _fit_window(self):
+        if not self.isVisible():
+            return
+        if self.criteriaTable.has_counts() and self.autoSizeCheckbox.isChecked():
+            self._auto_size()
+        elif self._auto_sized:
+            self._set_size(*DEFAULT_SIZE)
+            if self._default_splitter_sizes:
+                QTimer.singleShot(0, lambda: self.splitter.setSizes(self._default_splitter_sizes))
+            self._auto_sized = False
+
+    def _auto_size(self):
+        """Size the dialog to show every row of the criteria list at full width, within the
+        screen: the list of chosen criteria gives up width down to its minimum, and the dialog
+        doesn't shrink below its default size."""
+        view = self.criteriaListView
+        header = view.header()
+        scrollbar = self.style().pixelMetric(QStyle.PM_ScrollBarExtent)
+        screen = self.screen().availableGeometry()
+        frame = self.frameGeometry()
+        max_width = screen.width() - (frame.width() - self.width())
+        max_height = screen.height() - (frame.height() - self.height())
+        rows = self.criteriaTable.rowCount()
+        list_width = 2 * view.frameWidth() + header.sectionSize(0) + self._content_width(1)
+        list_height = 2 * view.frameWidth() + header.sizeHint().height()
+        if rows:
+            list_height += rows * view.sizeHintForRow(0)
+
+        height = max(DEFAULT_SIZE[1], self.height() - view.height() + list_height)
+        if height > max_height:
+            height = max_height
+            list_width += scrollbar
+        # Everything across the dialog but the criteria list, at the right side's present width.
+        beside_list = self.width() - view.width()
+        right = self.rightSide.width()
+        width = max(DEFAULT_SIZE[0], beside_list + list_width)
+        if width > max_width:
+            width = max_width
+            beside_right_list = right - self.prioritizationListView.width()
+            min_list = min(MIN_PRIORITIZATIONS_WIDTH, int(width * MIN_PRIORITIZATIONS_SHARE))
+            right = max(beside_right_list + min_list, right - (beside_list + list_width - width))
+            if beside_list - self.rightSide.width() + right + list_width > width:
+                # The criteria list scrolls sideways.
+                height = min(max_height, height + scrollbar)
+        self._set_size(width, height)
+        splitter_room = self.splitter.width() - self.splitter.handleWidth() + width - self.width()
+        # Set once the resize has reached the splitter, which would otherwise share the new width
+        # between both sides.
+        sizes = [splitter_room - right, right]
+        QTimer.singleShot(0, lambda: self.splitter.setSizes(sizes))
+        self._auto_sized = True
+
+    def _set_size(self, width: int, height: int) -> None:
+        """Resize the dialog around its centre, kept on its screen."""
+        # Showing or hiding the checkboxes, and the folder list's minimum height, change the
+        # dialog's minimum size only once its layouts run, which would otherwise come after
+        # this resize and limit it. The splitter passes its sides' change on only when told.
+        self.splitter.updateGeometry()
+        self.mainLayout.activate()
+        screen = self.screen().availableGeometry()
+        frame = self.frameGeometry()
+        target = QRect(0, 0, width + frame.width() - self.width(), height + frame.height() - self.height())
+        target.moveCenter(frame.center())
+        target.moveLeft(max(screen.left(), min(target.left(), screen.right() - target.width() + 1)))
+        target.moveTop(max(screen.top(), min(target.top(), screen.bottom() - target.height() + 1)))
+        self.resize(width, height)
+        self.move(target.topLeft())
