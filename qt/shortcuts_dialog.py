@@ -76,11 +76,11 @@ class ShortcutsDialog(QDialog):
         row_buttons.addWidget(self.clearButton)
         row_buttons.addWidget(self.resetButton)
         row_buttons.addStretch()
-        layout.addLayout(row_buttons)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        row_buttons.addWidget(buttons)
+        layout.addLayout(row_buttons)
 
     def _limit_to_one_chord(self, sequence):
         # QKeySequenceEdit keeps recording up to four chords; menus show and use the first
