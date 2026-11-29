@@ -253,21 +253,28 @@ class DupeGuru(Broadcaster):
         outcomes: Dict[int, Optional[str]] = {}
         for start in range(0, len(marked), TRASH_BATCH_SIZE):
             batch = marked[start : start + TRASH_BATCH_SIZE]
-            try:
-                send2trash([str(dupe.path) for dupe in batch])
-                outcomes.update((id(dupe), None) for dupe in batch)
-            except OSError:
-                # The operation stops at the first file that fails. Find which ones it reached,
-                # and give each of the others its own try, so that each failure is told apart.
-                for dupe in batch:
-                    if not dupe.path.exists():
-                        outcomes[id(dupe)] = None
-                        continue
+            pending = batch
+            while pending:
+                try:
+                    send2trash([str(dupe.path) for dupe in pending])
+                    outcomes.update((id(dupe), None) for dupe in pending)
+                    break
+                except OSError:
+                    # The operation stops at the first file it can't trash, having trashed the
+                    # ones before it: the first file left is the one that failed. It gets a call
+                    # of its own, for its error, and the files after it go on as one call again,
+                    # so each failure costs one extra call. Each round settles at least one file.
+                    left = [dupe for dupe in pending if dupe.path.exists()]
+                    left_ids = {id(dupe) for dupe in left}
+                    outcomes.update((id(dupe), None) for dupe in pending if id(dupe) not in left_ids)
+                    if not left:
+                        break
+                    first, pending = left[0], left[1:]
                     try:
-                        send2trash(str(dupe.path))
-                        outcomes[id(dupe)] = None
+                        send2trash(str(first.path))
+                        outcomes[id(first)] = None
                     except OSError as e:
-                        outcomes[id(dupe)] = str(e)
+                        outcomes[id(first)] = str(e)
             j.add_progress(len(batch))
         return outcomes
 

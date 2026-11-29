@@ -77,19 +77,54 @@ def test_files_go_to_the_trash_in_batches(pairs, monkeypatch):
     eq_(job.added, 450)  # each file counted once
 
 
-def test_a_failed_batch_is_retried_file_by_file(pairs, monkeypatch):
+def test_a_failing_file_costs_one_extra_call(pairs, monkeypatch):
     bad = pairs.results.dupes[210].path.name  # in the second batch
     trash = FakeTrash(bad=[bad])
-    delete(pairs, trash, monkeypatch)
+    job = delete(pairs, trash, monkeypatch)
+    eq_(job.added, 450)  # the 10 trashed before the failure are counted once, as done
     # The second batch stops at the bad file, as the shell's does, having trashed the 10 before it;
-    # the bad file and the 189 after it are each tried alone. The other batches go whole.
-    eq_(trash.calls, [200, 200] + [1] * 190 + [50])
+    # the bad file is tried alone, and the 189 after it go on in one call. The other batches go whole.
+    eq_(trash.calls, [200, 200, 1, 189, 50])
     [(dupe, error)] = pairs.results.problems
     eq_(dupe.path.name, bad)
     eq_(error, f"can't trash {bad}")
     assert dupe.path.exists()
     eq_(len(pairs.results.groups), 1)  # only the failed file's group is left
     assert pairs.results.is_marked(dupe)
+
+
+def test_several_failing_files_in_one_batch(pairs, monkeypatch):
+    dupes = pairs.results.dupes
+    bad = [dupes[i].path.name for i in (0, 1, 150, 199)]  # first, second, middle and last
+    trash = FakeTrash(bad=bad)
+    delete(pairs, trash, monkeypatch)
+    # 200 stops at once: the first file alone, then 199, which stops at once too: the second alone,
+    # then 198, which trashes 148 and stops at the middle one: it alone, then the 49 after it,
+    # which stop at the last: it alone. Then the next two batches.
+    eq_(trash.calls, [200, 1, 199, 1, 198, 1, 49, 1, 200, 50])
+    eq_(sorted(d.path.name for d, _ in pairs.results.problems), sorted(bad))
+    eq_(len(pairs.results.groups), 4)
+
+
+def test_a_file_that_trashes_on_its_own_try(pairs, monkeypatch):
+    # A batch fails on a file that then goes to the trash alone (a passing lock, say): it's
+    # trashed, not reported, and the batch carries on.
+    flaky = pairs.results.dupes[5].path.name
+    trash = FakeTrash(bad=[flaky])
+    original = trash.__call__
+
+    def call(paths):
+        if isinstance(paths, str):
+            trash.bad.discard(Path(paths).name)
+        return original(paths)
+
+    monkeypatch.setattr(trash, "__call__", call)
+    monkeypatch.setattr(app_module, "send2trash", call)
+    job = RecordingJob()
+    pairs._do_delete(job, False, False, False)
+    eq_(trash.calls, [200, 1, 194, 200, 50])
+    eq_(pairs.results.problems, [])
+    eq_(pairs.results.groups, [])
 
 
 def test_direct_deletion_doesnt_use_the_trash(pairs, monkeypatch):
