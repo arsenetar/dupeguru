@@ -74,6 +74,13 @@ class KindCategory(ValueListCategory):
 class FolderCategory(ValueListCategory):
     NAME = coltr("Folder")
 
+    def __init__(self, results):
+        super().__init__(results)
+        # dupe -> its folder and every folder above it. A dupe sits under a criterion's folder when
+        # that folder is in its set: with one criterion per folder, re-prioritizing asks this
+        # (criteria x files) times, and a set lookup is what keeps that quick.
+        self._ancestors = {}
+
     def extract_value(self, dupe):
         return dupe.folder_path
 
@@ -81,13 +88,11 @@ class FolderCategory(ValueListCategory):
         return str(value)
 
     def sort_key(self, dupe, crit_value):
-        value = self.extract_value(dupe)
-        # This is instead of using is_relative_to() which was added in py 3.9
-        try:
-            value.relative_to(crit_value)
-        except ValueError:
-            return 1
-        return 0
+        ancestors = self._ancestors.get(dupe)
+        if ancestors is None:
+            folder = self.extract_value(dupe)
+            ancestors = self._ancestors[dupe] = {folder, *folder.parents}
+        return 0 if crit_value in ancestors else 1
 
 
 class FilenameCategory(CriterionCategory):
