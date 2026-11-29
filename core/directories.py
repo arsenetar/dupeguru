@@ -227,6 +227,19 @@ class Directories:
                 return self.states[parent_path]
         return state
 
+    def has_set_state_below(self, path: Path) -> bool:
+        """Whether a folder below ``path`` was set to Reference or Excluded.
+
+        Only states set by hand count. :meth:`get_state` also keeps in :attr:`states` the folders
+        the exclude list excludes, which are recognisable by their state being their default.
+        """
+        return any(
+            state in (DirectoryState.REFERENCE, DirectoryState.EXCLUDED)
+            and path in p.parents
+            and state != self._default_state_for_path(p)
+            for p, state in self.states.items()
+        )
+
     def has_any_file(self):
         """Returns whether selected folders contain any file.
 

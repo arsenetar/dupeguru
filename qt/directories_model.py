@@ -15,7 +15,7 @@ from PyQt5.QtWidgets import (
     QStyleOptionViewItem,
     QApplication,
 )
-from PyQt5.QtGui import QBrush
+from PyQt5.QtGui import QBrush, QColor
 
 from hscommon.trans import trget
 from qt.tree_model import RefNode, TreeModel
@@ -24,6 +24,9 @@ tr = trget("ui")
 
 HEADERS = [tr("Name"), tr("State")]
 STATES = [tr("Normal"), tr("Reference"), tr("Excluded")]
+# A Normal folder with a Reference or Excluded folder somewhere below it
+STATE_BELOW_COLOR = QColor(255, 142, 40)  # orange
+STATE_BELOW_TOOLTIP = tr("A folder below this one is set to Reference or Excluded.")
 
 
 class DirectoriesDelegate(QStyledItemDelegate):
@@ -102,6 +105,10 @@ class DirectoriesModel(TreeModel):
                 return QBrush(Qt.blue)
             elif state == 2:
                 return QBrush(Qt.red)
+            elif ref.state_below:
+                return QBrush(STATE_BELOW_COLOR)
+        elif role == Qt.ToolTipRole and ref.state == 0 and ref.state_below:
+            return STATE_BELOW_TOOLTIP
         return None
 
     def dropMimeData(self, mime_data, action, row, column, parent_index):
