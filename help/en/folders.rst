@@ -40,9 +40,12 @@ menu with a list of recent folders you added will pop. You can click on one of
 them to add it directly to your list. If you click on the first item of the
 popup menu, **Add New Folder...**, you will be prompted for a folder to add. If
 you never added a folder, no menu will pop and you will directly be prompted
-for a new folder to add.
+for a new folder to add. You can pick several folders at once there, each added
+as its own entry.
 
-An alternate way to add folders to the list is to drag them in the list.
+An alternate way to add folders to the list is to drag them in the list. On
+Windows, a shortcut to a folder adds the folder it points to, whether it is
+picked in the Windows folder dialog or dragged in.
 
 To remove a folder, select the folder to remove and click on **-**. If a subfolder is selected when
 you click the button, the selected folder will be set to **excluded** state (see below) instead of
