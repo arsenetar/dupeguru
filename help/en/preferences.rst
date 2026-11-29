@@ -78,5 +78,13 @@ will contain spaces. Here's an example custom command::
 
     "C:\Program Files\SuperDiffProg\SuperDiffProg.exe" "%d" "%r"
 
+Keyboard Shortcuts
+------------------
+
+**View-->Keyboard Shortcuts...** lists every action with its shortcut and its default one. Click
+a shortcut and press the keys to give the action another one; **Clear Selected** leaves the
+selected action without one, and **Reset All to Defaults** puts every default back. dupeGuru
+refuses two actions with the same shortcut, and remembers the changes for the next time.
+
 .. _inode: http://en.wikipedia.org/wiki/Inode
 .. _regular-expressions.info: http://www.regular-expressions.info

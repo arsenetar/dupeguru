@@ -271,6 +271,7 @@ class ResultWindow(QMainWindow):
         # This also pushes back the options entry to the bottom of the menu
         self.menuView.addSeparator()
         self.menuView.addAction(self.app.actionPreferences)
+        self.menuView.addAction(self.app.actionKeyboardShortcuts)
 
         self.menuHelp.addAction(self.app.actionShowHelp)
         self.menuHelp.addAction(self.app.actionOpenDebugLog)
