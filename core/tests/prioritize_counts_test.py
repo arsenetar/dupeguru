@@ -69,6 +69,16 @@ def test_sort_by_folder(app):
 
 
 @with_app(app_with_folders)
+def test_selecting_the_category_again_gives_its_own_order(app):
+    app.select_pri_criterion("Folder")
+    app.pdialog.sort_criteria(by_count=True, descending=True)
+    app.select_pri_criterion("Kind")
+    app.select_pri_criterion("Folder")
+    app.pdialog.set_count_files_in_subfolders(True)
+    eq_(shown(app), [("baz", 2), ("foo", 4), (FOO_BAR, 3), ("qux", 1)])
+
+
+@with_app(app_with_folders)
 def test_sort_keeps_selection_and_what_it_adds(app):
     app.select_pri_criterion("Folder")
     app.pdialog.criteria_list.select([0, 2])  # baz, foo/bar
