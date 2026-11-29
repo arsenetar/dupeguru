@@ -16,6 +16,7 @@ from core.util import executable_folder
 from hscommon.util import first
 from hscommon.plat import ISWINDOWS
 
+from qt import shortcuts
 from PyQt5.QtCore import QStandardPaths, QSettings
 from PyQt5.QtGui import QPixmap, QIcon, QGuiApplication
 from PyQt5.QtWidgets import (
@@ -78,6 +79,8 @@ def create_actions(actions, target):
         action = QAction(target)
         if icon:
             action.setIcon(QIcon(QPixmap(":/" + icon)))
+        # The user may have chosen another shortcut, or none, in the Keyboard Shortcuts dialog
+        shortcut = shortcuts.register(name, desc, shortcut, action)
         if shortcut:
             action.setShortcut(shortcut)
         action.setText(desc)
