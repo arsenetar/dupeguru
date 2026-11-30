@@ -16,7 +16,7 @@ from hscommon import desktop, plat
 
 from qt.about_box import AboutBox
 from qt.recent import Recent
-from qt.util import create_actions
+from qt.util import create_actions, ShiftWheelScroll
 from qt.progress_window import ProgressWindow
 
 from core.app import AppMode, DupeGuru as DupeGuruModel
@@ -58,6 +58,9 @@ class DupeGuru(QObject):
     # --- Private
     def _setup(self):
         core.pe.photo.PLAT_SPECIFIC_PHOTO_CLASS = PlatSpecificPhoto
+        # Parented to self: the application holds no reference to its filters.
+        self._shift_wheel_scroll = ShiftWheelScroll(self)
+        QApplication.instance().installEventFilter(self._shift_wheel_scroll)
         self._setupActions()
         self.details_dialog = None
         self._update_options()
