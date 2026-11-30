@@ -41,6 +41,9 @@ from core.gui.stats_label import StatsLabel
 HAD_FIRST_LAUNCH_PREFERENCE = "HadFirstLaunch"
 DEBUG_MODE_PREFERENCE = "DebugMode"
 
+# Result table column -> whether its count of files in the folder includes the subfolders' files.
+FOLDER_FILE_COUNT_COLUMNS = {"folder_file_count": False, "folder_file_count_subfolders": True}
+
 MSG_NO_MARKED_DUPES = tr("There are no marked duplicates. Nothing has been done.")
 MSG_NO_SELECTED_DUPES = tr("There are no selected duplicates. Nothing has been done.")
 MSG_MANY_FILES_TO_OPEN = tr(
@@ -200,6 +203,13 @@ class DupeGuru(Broadcaster):
             return m.percentage
         elif key == "dupe_count":
             return 0
+        elif key in FOLDER_FILE_COUNT_COLUMNS:
+            result = self._folder_file_count(dupe, key)
+            if delta:
+                # Not a delta column: the count is shown as is, so files whose count differs
+                # from their reference's come first, as with the other columns of that kind.
+                result = (result == self._folder_file_count(get_group().ref, key), result)
+            return result
         else:
             result = cmp_value(dupe, key)
         if delta:
@@ -219,9 +229,14 @@ class DupeGuru(Broadcaster):
             return group.percentage
         if key == "dupe_count":
             return len(group)
+        if key in FOLDER_FILE_COUNT_COLUMNS:
+            return self._folder_file_count(group.ref, key)
         if key == "marked":
             return len([dupe for dupe in group.dupes if self.results.is_marked(dupe)])
         return cmp_value(group.ref, key)
+
+    def _folder_file_count(self, dupe, column_name: str) -> int:
+        return self.results.folder_file_count(dupe, FOLDER_FILE_COUNT_COLUMNS[column_name])
 
     def _do_delete(self, j, link_deleted, use_hardlinks, direct_deletion):
         def op(dupe):
@@ -522,7 +537,10 @@ class DupeGuru(Broadcaster):
         if (dupe is None) or (group is None):
             return empty_data()
         try:
-            return dupe.get_display_info(group, delta)
+            info = dupe.get_display_info(group, delta)
+            for column_name in FOLDER_FILE_COUNT_COLUMNS:
+                info[column_name] = str(self._folder_file_count(dupe, column_name))
+            return info
         except Exception as e:
             logging.warning("Exception (type: %s) on GetDisplayInfo for %s: %s", type(e), str(dupe.path), str(e))
             return empty_data()

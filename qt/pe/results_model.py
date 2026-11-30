@@ -20,4 +20,6 @@ class ResultsModel(ResultsModelBase):
         Column("mtime", default_width=120),
         Column("percentage", default_width=60),
         Column("dupe_count", default_width=80),
+        Column("folder_file_count", default_width=120),
+        Column("folder_file_count_subfolders", default_width=210),
     ]
