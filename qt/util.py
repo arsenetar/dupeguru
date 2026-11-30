@@ -16,14 +16,52 @@ from core.util import executable_folder
 from hscommon.util import first
 from hscommon.plat import ISWINDOWS
 
-from PyQt5.QtCore import QStandardPaths, QSettings
-from PyQt5.QtGui import QPixmap, QIcon, QGuiApplication
+from PyQt5.QtCore import QEvent, QObject, QStandardPaths, QSettings, Qt
+from PyQt5.QtGui import QPixmap, QIcon, QGuiApplication, QWheelEvent
 from PyQt5.QtWidgets import (
+    QAbstractScrollArea,
+    QApplication,
     QSpacerItem,
     QSizePolicy,
     QAction,
     QHBoxLayout,
 )
+
+
+class ShiftWheelScroll(QObject):
+    """Application event filter that makes Shift with the wheel scroll a list or tree sideways,
+    as it does in most Windows programs. Qt's views read Shift as a modifier of the vertical
+    scroll instead, which then moves a page at a time.
+
+    Only a wheel turned over a view's viewport, with no horizontal delta of its own, is turned
+    sideways, and only when the view has room to scroll that way; otherwise Qt handles it.
+    """
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() != QEvent.Wheel or event.modifiers() != Qt.ShiftModifier:
+            return False
+        area = obj.parent()
+        if not isinstance(area, QAbstractScrollArea) or obj is not area.viewport():
+            return False
+        if event.angleDelta().x() or event.pixelDelta().x():
+            return False
+        bar = area.horizontalScrollBar()
+        if bar.minimum() == bar.maximum():
+            return False
+        sideways = QWheelEvent(
+            event.position(),
+            event.globalPosition(),
+            event.pixelDelta().transposed(),
+            event.angleDelta().transposed(),
+            event.buttons(),
+            # Without Shift, which would make the scroll bar move a page at a time.
+            Qt.NoModifier,
+            event.phase(),
+            event.inverted(),
+            event.source(),
+        )
+        QApplication.sendEvent(bar, sideways)
+        return True
 
 
 def move_to_screen_center(widget):
