@@ -59,6 +59,10 @@ class Directories:
         self._dirs = []
         # {path: state}
         self.states = {}
+        # The paths get_state() put in states with their default state, the exclude list's, as
+        # opposed to a state set by hand or loaded: forget_default_states() drops them when the
+        # exclude list changes.
+        self._default_states = set()
         self._exclude_list = exclude_list
 
     def __contains__(self, path):
@@ -219,6 +223,7 @@ class Directories:
         # Save non-default states in cache, necessary for _get_files()
         if state != DirectoryState.NORMAL:
             self.states[path] = state
+            self._default_states.add(path)
             return state
         # find the longest parent path that is in states and return that state if found
         # NOTE: path.parents is ordered longest to shortest
@@ -226,6 +231,19 @@ class Directories:
             if parent_path in self.states:
                 return self.states[parent_path]
         return state
+
+    def has_set_state_below(self, path: Path) -> bool:
+        """Whether a folder below ``path`` was set to Reference or Excluded.
+
+        Only states set by hand count. :meth:`get_state` also keeps in :attr:`states` the folders
+        the exclude list excludes, which are recognisable by their state being their default.
+        """
+        return any(
+            state in (DirectoryState.REFERENCE, DirectoryState.EXCLUDED)
+            and path in p.parents
+            and state != self._default_state_for_path(p)
+            for p, state in self.states.items()
+        )
 
     def has_any_file(self):
         """Returns whether selected folders contain any file.
@@ -295,4 +313,16 @@ class Directories:
         for iter_path in list(self.states.keys()):
             if path in iter_path.parents:
                 del self.states[iter_path]
+                self._default_states.discard(iter_path)
         self.states[path] = state
+        self._default_states.discard(path)
+
+    def forget_default_states(self) -> None:
+        """Drop the default states :meth:`get_state` kept, for the exclude list has changed.
+
+        Kept, a folder the old list excluded would stay excluded, and as its state would no
+        longer be its default, it would count as set by hand in :meth:`has_set_state_below`.
+        """
+        for path in self._default_states:
+            self.states.pop(path, None)
+        self._default_states.clear()

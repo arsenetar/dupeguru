@@ -85,6 +85,7 @@ class ExcludeListRow(Row):
             self._app.exclude_list.mark(self.regex)
         else:
             self._app.exclude_list.unmark(self.regex)
+        self.table.dialog.exclude_list_changed()
 
     @property
     def error(self):

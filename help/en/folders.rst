@@ -69,6 +69,10 @@ folder if you want to be sure that you won't delete any file from it.
 When you set the state of a directory, all subfolders of this folder automatically inherit this
 state unless you explicitly set a subfolder's state.
 
+Reference folders are shown in blue and excluded ones in red. A normal folder with a subfolder set
+to **Reference** or **Excluded** somewhere below it is shown in orange, so that a state set deep in
+a collapsed folder doesn't go unnoticed. Folders excluded by the exclude list don't count.
+
 Scan
 ----
 

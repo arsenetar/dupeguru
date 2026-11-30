@@ -21,7 +21,7 @@ class DirectoryNode(Node):
         self._tree = tree
         self._directory_path = path
         self._loaded = False
-        self._state = STATE_ORDER.index(self._tree.app.directories.get_state(path))
+        self._update_state()
 
     def __len__(self):
         if not self._loaded:
@@ -35,8 +35,13 @@ class DirectoryNode(Node):
             self.append(DirectoryNode(self._tree, path, path.name))
         self._loaded = True
 
+    def _update_state(self):
+        directories = self._tree.app.directories
+        self._state = STATE_ORDER.index(directories.get_state(self._directory_path))
+        self._state_below = directories.has_set_state_below(self._directory_path)
+
     def update_all_states(self):
-        self._state = STATE_ORDER.index(self._tree.app.directories.get_state(self._directory_path))
+        self._update_state()
         for node in self:
             node.update_all_states()
 
@@ -44,6 +49,11 @@ class DirectoryNode(Node):
     @property
     def state(self):
         return self._state
+
+    @property
+    def state_below(self):
+        """Whether a folder below this one was set to Reference or Excluded."""
+        return self._state_below
 
     @state.setter
     def state(self, value):

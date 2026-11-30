@@ -17,9 +17,15 @@ class ExcludeListDialogCore:
         self.exclude_list = self.app.exclude_list  # Markable from exclude.py
         self.exclude_list_table = ExcludeListTable(self, app)  # GUITable, this is the "model"
 
+    def exclude_list_changed(self):
+        """Work the folders' states out again from the changed exclude list, and show them."""
+        self.app.directories.forget_default_states()
+        self.app.directory_tree.update_all_states()
+
     def restore_defaults(self):
         self.exclude_list.restore_defaults()
         self.refresh()
+        self.exclude_list_changed()
 
     def refresh(self):
         self.exclude_list_table.refresh()
@@ -29,6 +35,7 @@ class ExcludeListDialogCore:
             self.exclude_list_table.remove(row)
             self.exclude_list.remove(row.regex)
         self.refresh()
+        self.exclude_list_changed()
 
     def rename_selected(self, newregex):
         """Rename the selected regex to ``newregex``.
@@ -40,6 +47,7 @@ class ExcludeListDialogCore:
             r = self.exclude_list_table.selected_rows[0]
             self.exclude_list.rename(r.regex, newregex)
             self.refresh()
+            self.exclude_list_changed()
             return True
         except Exception as e:
             logging.warning(f"Error while renaming regex to {newregex}: {e}")
@@ -49,6 +57,7 @@ class ExcludeListDialogCore:
         self.exclude_list.add(regex)
         self.exclude_list.mark(regex)
         self.exclude_list_table.add(regex)
+        self.exclude_list_changed()
 
     def test_string(self, test_string):
         """Set the highlight property on each row when its regex matches the
