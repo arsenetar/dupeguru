@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from core.directories import Directories, DirectoryState
-from core.tests.base import TestApp
+from core.tests.base import CallLogger, TestApp
 
 
 @pytest.fixture
@@ -55,3 +55,23 @@ def test_tree_nodes_follow_state_changes(tree):
     assert root.state_below and a.state_below
     d.state = 0
     assert not root.state_below and not a.state_below
+
+
+def test_hidden_folder_excluded_by_hand_shows_at_startup(tree):
+    # With an exclude list that has no rule for hidden folders, an Excluded hidden folder was
+    # set by hand. The tree is built at load, so the exclude list must be loaded by then: an
+    # empty one excludes hidden folders by default, which would hide the state from the tree.
+    app = TestApp().app
+    app.appdata = str(tree)
+    app.exclude_list.add(r"^thumbs\.db$")
+    app.exclude_list.mark(r"^thumbs\.db$")
+    app.exclude_list.save_to_xml(str(tree / "exclude_list.xml"))
+    app.directories.add_path(tree)
+    app.directories.set_state(tree / ".hidden", DirectoryState.EXCLUDED)
+    app.directories.save_to_file(str(tree / "last_directories.xml"))
+
+    fresh = TestApp().app
+    fresh.appdata = str(tree)
+    fresh.exclude_list_dialog.exclude_list_table.view = CallLogger()
+    fresh.load()
+    assert fresh.directory_tree[0].state_below
