@@ -37,6 +37,12 @@ from qt.pe.results_model import ResultsModel as ResultsModelPicture
 
 tr = trget("ui")
 
+ALLOW_MARKING_REFS_TOOLTIP = tr(
+    "Reference files get a mark box too, so that a whole group can be deleted.\n"
+    "Mark All and Invert Marking still leave them alone, files in reference folders "
+    "can never be marked, and acting on marked references asks first."
+)
+
 
 class ResultWindow(QMainWindow):
     def __init__(self, parent, app, **kwargs):
@@ -60,6 +66,10 @@ class ResultWindow(QMainWindow):
         self.detailsButton.clicked.connect(self.actionDetails.triggered)
         self.dupesOnlyCheckBox.stateChanged.connect(self.powerMarkerTriggered)
         self.deltaValuesCheckBox.stateChanged.connect(self.deltaTriggered)
+        # Checked before connecting, so that restoring the saved choice triggers nothing
+        self.actionAllowMarkingRefs.setChecked(self.app.prefs.allow_marking_refs)
+        self.allowMarkingRefsCheckBox.setChecked(self.app.prefs.allow_marking_refs)
+        self.allowMarkingRefsCheckBox.stateChanged.connect(self.allowMarkingRefsTriggered)
         self.searchEdit.searchChanged.connect(self.searchChanged)
         self.app.willSavePrefs.connect(self.appWillSavePrefs)
 
@@ -76,6 +86,13 @@ class ResultWindow(QMainWindow):
                 self.powerMarkerTriggered,
             ),
             ("actionDelta", "Ctrl+2", "", tr("Show Delta Values"), self.deltaTriggered),
+            (
+                "actionAllowMarkingRefs",
+                "",
+                "",
+                tr("Allow Marking References"),
+                self.allowMarkingRefsTriggered,
+            ),
             (
                 "actionDeleteMarked",
                 "Ctrl+D",
@@ -207,6 +224,8 @@ class ResultWindow(QMainWindow):
         create_actions(ACTIONS, self)
         self.actionDelta.setCheckable(True)
         self.actionPowerMarker.setCheckable(True)
+        self.actionAllowMarkingRefs.setCheckable(True)
+        self.actionAllowMarkingRefs.setToolTip(ALLOW_MARKING_REFS_TOOLTIP)
 
         if self.app.main_window:  # We use tab widgets in this case
             # Keep track of actions which should only be accessible from this class
@@ -265,6 +284,7 @@ class ResultWindow(QMainWindow):
         self.menuView.addSeparator()
         self.menuView.addAction(self.actionPowerMarker)
         self.menuView.addAction(self.actionDelta)
+        self.menuView.addAction(self.actionAllowMarkingRefs)
         self.menuView.addSeparator()
         if not self.app.use_tabs:
             self.menuView.addAction(self.app.actionIgnoreList)
@@ -334,6 +354,9 @@ class ResultWindow(QMainWindow):
         self.detailsButton = QPushButton(tr("Details"))
         self.dupesOnlyCheckBox = QCheckBox(tr("Dupes Only"))
         self.deltaValuesCheckBox = QCheckBox(tr("Delta Values"))
+        self.allowMarkingRefsCheckBox = QCheckBox(tr("Allow Marking References"))
+        # On the checkbox, the tooltip shows over its label as well as its box
+        self.allowMarkingRefsCheckBox.setToolTip(ALLOW_MARKING_REFS_TOOLTIP)
         self.searchEdit = SearchEdit()
         self.searchEdit.setMaximumWidth(300)
         self.horizontalLayout = horizontal_wrap(
@@ -342,6 +365,7 @@ class ResultWindow(QMainWindow):
                 self.detailsButton,
                 self.dupesOnlyCheckBox,
                 self.deltaValuesCheckBox,
+                self.allowMarkingRefsCheckBox,
                 None,
                 self.searchEdit,
                 8,
@@ -396,6 +420,16 @@ class ResultWindow(QMainWindow):
     # --- Actions
     def actionsTriggered(self):
         self.actionsButton.showMenu()
+
+    def allowMarkingRefsTriggered(self, state=None):
+        # see deltaTriggered
+        allowed = self.sender().isChecked()
+        self.app.prefs.allow_marking_refs = allowed
+        self.app.model.options["allow_marking_refs"] = allowed
+        self.actionAllowMarkingRefs.setChecked(allowed)
+        self.allowMarkingRefsCheckBox.setChecked(allowed)
+        # References gain or lose their mark box, and with it their marks
+        self.app.model.notify("marking_changed")
 
     def addToIgnoreListTriggered(self):
         self.app.model.add_selected_to_ignore_list()
