@@ -257,7 +257,9 @@ class DupeGuru(Broadcaster):
         whether it holds one file or many. Returns the outcome by ``id()`` of each file sent: None
         once in the trash, or the error that kept it out.
         """
-        marked = [dupe for dupe in self.results.dupes if self.results.is_marked(dupe) and dupe.path.exists()]
+        # The marked references too, in the order perform_on_marked() goes through them.
+        marked = [dupe for dupe in self.results.dupes if self.results.is_marked(dupe)] + self.results.marked_refs
+        marked = [dupe for dupe in marked if dupe.path.exists()]
         outcomes: Dict[int, Optional[str]] = {}
         for start in range(0, len(marked), TRASH_BATCH_SIZE):
             batch = marked[start : start + TRASH_BATCH_SIZE]

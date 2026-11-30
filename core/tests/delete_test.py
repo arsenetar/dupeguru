@@ -77,6 +77,19 @@ def test_files_go_to_the_trash_in_batches(pairs, monkeypatch):
     eq_(job.added, 450)  # each file counted once
 
 
+def test_marked_references_go_in_the_same_batches(pairs, monkeypatch):
+    pairs.options["allow_marking_refs"] = True
+    refs = [g.ref for g in pairs.results.groups[:100]]
+    for ref in refs:
+        assert pairs.results.mark_ref(ref)
+    trash = FakeTrash()
+    job = delete(pairs, trash, monkeypatch)
+    eq_(trash.calls, [200, 200, 150])  # 450 duplicates and 100 references
+    assert not any(ref.path.exists() for ref in refs)
+    eq_(pairs.results.problems, [])
+    eq_(job.added, 550)  # each file counted once
+
+
 def test_a_failing_file_costs_one_extra_call(pairs, monkeypatch):
     bad = pairs.results.dupes[210].path.name  # in the second batch
     trash = FakeTrash(bad=[bad])
