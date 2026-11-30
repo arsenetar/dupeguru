@@ -58,7 +58,7 @@ MIN_FOLDER_ROWS = 5
 # Lengths in pixels at 100% scaling, scaled to the dialog's screen (_px()).
 # Past the count column's label and padding, for the default width of the column.
 COUNT_COLUMN_EXTRA = 1
-MIN_COLUMN_WIDTH = 21
+MIN_COLUMN_WIDTH = 27
 # Below both sides of the splitter, and below everything: they leave 11 px from the lists to the
 # checkboxes, and from the lower checkbox to the bottom of the dialog.
 LISTS_BOTTOM_MARGIN = 3
@@ -196,6 +196,10 @@ class PrioritizeDialog(QDialog):
         self._default_splitter_sizes = None
         # The scaling (logical DPI) the dialog's lengths were worked out for; None until shown.
         self._dpi = None
+        self._screen_check = QTimer(self)
+        self._screen_check.setSingleShot(True)
+        self._screen_check.setInterval(300)
+        self._screen_check.timeout.connect(self._check_screen)
         self._setupUi()
         self.model = PrioritizeDialogModel(app=app.model)
         self.model.count_files_in_subfolders = self.prefs.prioritize_count_subfolders
@@ -399,9 +403,13 @@ class PrioritizeDialog(QDialog):
         self._limit_left_side()
 
     def _column_resized(self, logical_index, old_size, new_size):
-        if not self._sizing_columns and logical_index == 0 and self.criteriaTable.has_counts():
+        if self._sizing_columns or logical_index != 0 or not self.criteriaTable.has_counts():
+            return
+        # Qt resizes the column itself too, to a new minimum width for one; only the user's drag
+        # (or double-click) of its edge, made with the button down, is a width to remember.
+        if QApplication.mouseButtons() & Qt.LeftButton:
             self.prefs.prioritize_count_column_width = max(1, round(new_size * 96 / self.logicalDpiY()))
-            self._limit_left_side()
+        self._limit_left_side()
 
     def _sort_requested(self, logical_index, order):
         if not self._setting_sort:
@@ -425,7 +433,11 @@ class PrioritizeDialog(QDialog):
         return round(length * self.logicalDpiY() / 96)
 
     def _apply_scaled_lengths(self):
-        self.criteriaListView.header().setMinimumSectionSize(self._px(MIN_COLUMN_WIDTH))
+        self._sizing_columns = True
+        try:
+            self.criteriaListView.header().setMinimumSectionSize(self._px(MIN_COLUMN_WIDTH))
+        finally:
+            self._sizing_columns = False
         for layout in (self.leftWidgetsLayout, self.rightWidgetsLayout):
             margins = layout.contentsMargins()
             margins.setBottom(self._px(LISTS_BOTTOM_MARGIN))
@@ -434,8 +446,23 @@ class PrioritizeDialog(QDialog):
         margins.setBottom(self._px(DIALOG_BOTTOM_MARGIN))
         self.mainLayout.setContentsMargins(margins)
 
+    def moveEvent(self, event):
+        super().moveEvent(event)
+        if self._dpi is not None:
+            self._screen_check.start()
+
+    def _check_screen(self):
+        # After some drags between screens of different scaling, Qt keeps the dialog on the
+        # screen it left, and with it that screen's fonts and lengths. The screen under its
+        # centre once it stops moving is the one it is on.
+        window = self.windowHandle()
+        screen = QApplication.screenAt(self.frameGeometry().center())
+        if window is not None and screen is not None and screen is not window.screen():
+            window.setScreen(screen)
+
     def _screen_changed(self, screen):
-        dpi = self.logicalDpiY()
+        # From the screen, not the dialog: the dialog's fonts may follow only after this signal.
+        dpi = round(screen.logicalDotsPerInchY())
         if dpi == self._dpi:
             return
         # Windows resizes the dialog by the ratio of the two screens' scaling right after this
@@ -524,9 +551,11 @@ class PrioritizeDialog(QDialog):
             list_height += rows * view.sizeHintForRow(0)
 
         height = max(DEFAULT_SIZE[1], self.height() - view.height() + list_height)
+        scrolls_down = scrolls_across = False
         if height > max_height:
             height = max_height
             list_width += scrollbar
+            scrolls_down = True
         # Everything across the dialog but the criteria list, at the right side's present width.
         beside_list = self.width() - view.width()
         right = self.rightSide.width()
@@ -539,13 +568,28 @@ class PrioritizeDialog(QDialog):
             if beside_list - self.rightSide.width() + right + list_width > width:
                 # The criteria list scrolls sideways.
                 height = min(max_height, height + scrollbar)
+                scrolls_across = True
         self._set_size(width, height)
         splitter_room = self.splitter.width() - self.splitter.handleWidth() + width - self.width()
         # Set once the resize has reached the splitter, which would otherwise share the new width
         # between both sides.
         sizes = [splitter_room - right, right]
-        QTimer.singleShot(0, lambda: self.splitter.setSizes(sizes))
+        # A list sized to fit exactly keeps scrollbars it had while smaller: each takes the room
+        # whose lack keeps the other shown. So those it won't need are off until it is laid out.
+        if not scrolls_down:
+            view.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        if not scrolls_across:
+            view.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        QTimer.singleShot(0, lambda: self._set_auto_size_splitter(sizes))
         self._auto_sized = True
+
+    def _set_auto_size_splitter(self, sizes):
+        self.splitter.setSizes(sizes)
+        QTimer.singleShot(0, self._restore_scrollbars)
+
+    def _restore_scrollbars(self):
+        self.criteriaListView.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.criteriaListView.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
 
     def _set_size(self, width: int, height: int) -> None:
         """Resize the dialog around its centre, kept on its screen."""
