@@ -871,6 +871,9 @@ class DupeGuru(Broadcaster):
         results = self.results
         refs = [d for d in self.selected_dupes if results.is_ref_markable(d)]
         selected = self.without_ref(self.selected_dupes) + refs
+        # A set to look in: with tens of thousands of files selected, looking in the list for
+        # each one took seconds.
+        refs = set(refs)
 
         def is_marked(dupe):
             return results.is_ref_marked(dupe) if dupe in refs else results.is_marked(dupe)
