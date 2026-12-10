@@ -6,7 +6,7 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import Qt, pyqtSignal, QModelIndex
+from PyQt5.QtCore import Qt, pyqtSignal, QItemSelectionModel, QModelIndex
 from PyQt5.QtGui import QBrush, QFont, QFontMetrics
 from PyQt5.QtWidgets import QTableView
 
@@ -17,6 +17,12 @@ class ResultsModel(Table):
     def __init__(self, app, view, **kwargs):
         model = app.model.result_table
         super().__init__(model, view, **kwargs)
+        # The header gets a selection model of its own, which stays empty. With the view's, each
+        # repaint of the header after the selection changed asks, for every column, whether all
+        # its rows are selected, which goes over every selected row: seconds with tens of
+        # thousands of them. Sorting is what a click on the header does here, not selecting.
+        self._headerSelectionModel = QItemSelectionModel(self)
+        view.horizontalHeader().setSelectionModel(self._headerSelectionModel)
         view.horizontalHeader().setSortIndicator(1, Qt.AscendingOrder)
         font = view.font()
         font.setPointSize(app.prefs.tableFontSize)
