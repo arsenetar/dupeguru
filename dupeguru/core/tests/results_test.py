@@ -761,6 +761,27 @@ class TestCaseResultsFilter:
         eq_(1, len(self.results.groups))
         assert self.results.groups[0] is self.groups[0]
 
+    def test_new_groups_start_unmarked(self):
+        # Mark All without a filter inverts the marking. With a filter on, setting new groups
+        # (as a new scan does) must not carry that inversion over to them.
+        self.results.apply_filter(None)
+        self.results.mark_all()
+        self.results.apply_filter(r"foo")
+        objects, matches, groups = GetTestGroups()
+        self.results.groups = groups
+        self.results.apply_filter(None)
+        eq_([], [dupe for dupe in self.results.dupes if self.results.is_marked(dupe)])
+        eq_(self.results.mark_count, 0)
+
+    def test_new_groups_drop_marks_hidden_by_the_filter(self):
+        self.results.apply_filter(None)
+        self.results.mark(self.objects[1])
+        self.results.apply_filter(r"foo")
+        objects, matches, groups = GetTestGroups()
+        self.results.groups = groups
+        self.results.apply_filter(None)
+        eq_(self.results.mark_count, 0)
+
     def test_load_cancels_filter(self, tmpdir):
         def get_file(path):
             return [f for f in self.objects if str(f.path) == path][0]
