@@ -827,7 +827,10 @@ class DupeGuru(Broadcaster):
         self._start_job(JobType.SCAN, do)
 
     def toggle_selected_mark_state(self):
-        selected = self.without_ref(self.selected_dupes)
+        # Only the markable files decide: an unmarkable one, such as a duplicate the filter shows
+        # with its group but doesn't match, is never marked, and would make every selection that
+        # holds it look mixed, so that it could only be marked, never unmarked.
+        selected = [dupe for dupe in self.without_ref(self.selected_dupes) if self.results.is_markable(dupe)]
         if not selected:
             return
         if allsame(self.results.is_marked(d) for d in selected):

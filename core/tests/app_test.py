@@ -297,6 +297,20 @@ class TestCaseDupeGuruWithResults:
         app.toggle_selected_mark_state()
         eq_(app.results.mark_count, 0)
 
+    def test_toggle_selected_mark_state_with_a_file_the_filter_leaves_unmarkable(self, do_setup):
+        # The filter shows the whole group, but only its matching duplicates can be marked: an
+        # unmarkable one in the selection must not keep the others from being unmarked.
+        app = self.app
+        app.apply_filter("foo")
+        self.rtable.refresh()
+        eq_([row._dupe for row in self.rtable], self.objects[:3])
+        assert not app.results.is_markable(self.objects[1])
+        self.rtable.select([0, 1, 2])
+        app.toggle_selected_mark_state()
+        assert app.results.is_marked(self.objects[2])
+        app.toggle_selected_mark_state()
+        assert not app.results.is_marked(self.objects[2])
+
     def test_refresh_details_with_selected(self, do_setup):
         self.rtable.select([1, 4])
         eq_(self.dpanel.row(0), ("Filename", "bar bleh", "foo bar"))
