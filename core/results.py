@@ -151,7 +151,9 @@ class Results(Markable):
             self.__total_size += sum(dupe.size for dupe in markable)
 
     def __set_groups(self, new_groups):
-        self.mark_none()
+        # Markable's, not ours: with a filter on, ours unmarks only the files the filter shows,
+        # and the marks of the old results, an inverted marking included, would carry over.
+        Markable.mark_none(self)
         self.__groups = new_groups
         self.__group_of_duplicate = {}
         for g in self.__groups:
