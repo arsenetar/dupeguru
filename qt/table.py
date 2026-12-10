@@ -41,8 +41,8 @@ class Table(QAbstractTableModel):
         # model.select()
         # From the selection's ranges, not selectedRows(): that one asks flags() of every cell of
         # every selected row, which takes seconds on tens of thousands of rows. The views select
-        # whole rows, so a range's rows are selected rows. In selectedRows()' order, ranges in the
-        # order they were selected, since the first selected row is the one the details show.
+        # whole rows, so a range's rows are selected rows. Kept in the selection's order, as
+        # selectedRows() gives them, since the first selected row is the one the details show.
         rows = {}
         for selection_range in self.view.selectionModel().selection():
             rows.update(dict.fromkeys(range(selection_range.top(), selection_range.bottom() + 1)))
