@@ -264,10 +264,10 @@ class DupeGuru(Broadcaster):
             if not self.result_table._columns.column_is_visible(column_name):
                 return str(in_results)
             return "{} / ?".format(in_results)
-        result = "{} / {}".format(in_results, on_disk)
         if self._show_folder_count_percentages() and on_disk:
-            result += " ({}%)".format(round(in_results * 100 / on_disk))
-        return result
+            # The share first, since the rows are sorted by it.
+            return "{}% ({}/{})".format(round(in_results * 100 / on_disk), in_results, on_disk)
+        return "{} / {}".format(in_results, on_disk)
 
     def _do_delete(self, j, link_deleted, use_hardlinks, direct_deletion):
         def op(dupe):

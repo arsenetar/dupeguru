@@ -211,7 +211,7 @@ def test_files_deleted_from_disk_are_counted_after_removal_from_results(tmp_path
 def test_percentages(tmp_path):
     app, _ = app_with_files_on_disk(tmp_path)
     app.rtable.folder_count_percentages = True
-    assert column(app, COUNT) == ["2 / 4 (50%)", "1 / 2 (50%)", "1 / 1 (100%)", "2 / 4 (50%)"]
+    assert column(app, COUNT) == ["50% (2/4)", "50% (1/2)", "100% (1/1)", "50% (2/4)"]
 
 
 def test_sort_by_results_count_then_total_without_percentages(tmp_path):
