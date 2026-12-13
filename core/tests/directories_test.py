@@ -9,12 +9,14 @@ import time
 import tempfile
 import shutil
 
-from pytest import raises
+from itertools import islice
+
+from pytest import mark, raises
 from pathlib import Path
 from hscommon.testutil import eq_
 from hscommon.plat import ISWINDOWS
 
-from core.fs import File
+from core.fs import File, is_link
 from core.directories import (
     Directories,
     DirectoryState,
@@ -207,6 +209,102 @@ def test_get_folders():
     eq_(ref[0].path, p.joinpath("dir1"))
     eq_(len(not_ref), 2)
     eq_(ref[0].size, 1)
+
+
+def make_folder_link(link, target):
+    """A link to the folder ``target``: a junction on Windows, which needs no privilege, else a
+    symlink."""
+    if ISWINDOWS:
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        os.symlink(target, link, target_is_directory=True)
+
+
+def make_linked_tree(root, loop=True):
+    # real/photo.jpg, real/sub/song.mp3 and outside/doc.txt, with links to "real" and "outside".
+    root.joinpath("real", "sub").mkdir(parents=True)
+    root.joinpath("real", "photo.jpg").write_bytes(b"photo")
+    root.joinpath("real", "sub", "song.mp3").write_bytes(b"song")
+    root.joinpath("outside").mkdir()
+    root.joinpath("outside", "doc.txt").write_bytes(b"doc")
+    scanned = root.joinpath("scanned")
+    scanned.mkdir()
+    shutil.move(str(root.joinpath("real")), str(scanned.joinpath("real")))
+    # Sorts before "real", so that the walk meets the link first.
+    make_folder_link(scanned.joinpath("a link to real"), scanned.joinpath("real"))
+    if loop:
+        make_folder_link(scanned.joinpath("real", "sub", "link to scanned"), scanned)
+    make_folder_link(scanned.joinpath("link to outside"), root.joinpath("outside"))
+    return scanned
+
+
+def walked_files(d, scanned):
+    # At most a few more files than the tree holds: a walk that goes round a link loop
+    # yields files forever, and must fail the test rather than hang it.
+    return sorted(str(f.path.relative_to(scanned)) for f in islice(d.get_files(), 10))
+
+
+def test_get_files_lists_a_file_reached_through_links_once(tmp_path):
+    scanned = make_linked_tree(tmp_path)
+    d = Directories()
+    d.add_path(scanned)
+    paths = walked_files(d, scanned)
+    # Each file under its own path, not the link's; the link back to "scanned" ends the walk
+    # instead of going round; the folder only a link leads to is walked through it.
+    eq_(
+        paths,
+        sorted(
+            [
+                os.path.join("link to outside", "doc.txt"),
+                os.path.join("real", "photo.jpg"),
+                os.path.join("real", "sub", "song.mp3"),
+            ]
+        ),
+    )
+
+
+def test_get_files_lists_a_folder_added_twice_through_a_link_once(tmp_path):
+    scanned = make_linked_tree(tmp_path)
+    d = Directories()
+    d.add_path(scanned.joinpath("a link to real"))
+    d.add_path(scanned.joinpath("real"))
+    paths = walked_files(d, scanned)
+    # The link added first still gives way to the folder itself. "link to scanned" leads to
+    # "link to outside", the only way to doc.txt.
+    expected = [
+        os.path.join("real", "photo.jpg"),
+        os.path.join("real", "sub", "link to scanned", "link to outside", "doc.txt"),
+        os.path.join("real", "sub", "song.mp3"),
+    ]
+    eq_(paths, sorted(expected))
+
+
+def test_get_folders_does_not_follow_links(tmp_path):
+    # No loop: the folder walk lists a folder after its subfolders, so a loop would recurse
+    # without yielding anything to stop at.
+    scanned = make_linked_tree(tmp_path, loop=False)
+    d = Directories()
+    d.add_path(scanned)
+    folders = sorted(str(f.path.relative_to(scanned)) for f in d.get_folders())
+    eq_(folders, sorted([".", "real", os.path.join("real", "sub")]))
+
+
+class EntryWithoutIsJunction:
+    # os.DirEntry as Python before 3.12 has it.
+    def __init__(self, entry):
+        self.is_symlink = entry.is_symlink
+        self.stat = entry.stat
+
+
+@mark.skipif(not ISWINDOWS, reason="Junctions are Windows only")
+def test_is_link_finds_junctions_without_is_junction(tmp_path):
+    tmp_path.joinpath("target").mkdir()
+    make_folder_link(tmp_path.joinpath("junction"), tmp_path.joinpath("target"))
+    with os.scandir(tmp_path) as entries:
+        found = {entry.name: is_link(EntryWithoutIsJunction(entry)) for entry in entries}
+    eq_(found, {"junction": True, "target": False})
 
 
 def test_get_files_with_inherited_exclusion():
