@@ -187,7 +187,9 @@ class SortDupesDialog(PrioritizeDialog):
             row.addWidget(self.buttonBox)
             layout.insertLayout(index, row)
             layout = row
-        layout.insertWidget(0, self.keepOrderCheckBox)
+        # Aligned as the buttons are, so that it stays level with them in a row taller than both.
+        alignment = layout.itemAt(layout.indexOf(self.buttonBox)).alignment()
+        layout.insertWidget(0, self.keepOrderCheckBox, 0, alignment)
 
     def _keep_order_toggled(self, checked):
         self.model.keep_order = checked
