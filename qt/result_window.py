@@ -54,6 +54,8 @@ class ResultWindow(QMainWindow):
         else:
             MODEL_CLASS = ResultsModelStandard
         self.resultsModel = MODEL_CLASS(self.app, self.resultsView)
+        # Not before the results model: setting it refreshes the table, which needs its view.
+        self.app.model.result_table.folder_count_percentages = self.app.prefs.folder_count_percentages
         self.stats = StatsLabel(app.model.stats_label, self.statusLabel)
         self._update_column_actions_status()
 
@@ -310,7 +312,6 @@ class ResultWindow(QMainWindow):
         self.actionFolderCountPercentages.setCheckable(True)
         self.actionFolderCountPercentages.setChecked(self.app.prefs.folder_count_percentages)
         self.actionFolderCountPercentages.item_index = FOLDER_COUNT_PERCENTAGES_ITEM
-        self.app.model.result_table.folder_count_percentages = self.app.prefs.folder_count_percentages
         menu.addSeparator()
         action = menu.addAction(tr("Reset to Defaults"))
         action.item_index = -1
