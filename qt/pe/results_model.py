@@ -5,7 +5,7 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 from qt.column import Column
-from qt.results_model import ResultsModel as ResultsModelBase
+from qt.results_model import ResultsModel as ResultsModelBase, folder_count_tooltip
 
 
 class ResultsModel(ResultsModelBase):
@@ -20,4 +20,6 @@ class ResultsModel(ResultsModelBase):
         Column("mtime", default_width=120),
         Column("percentage", default_width=60),
         Column("dupe_count", default_width=80),
+        Column("folder_file_count", default_width=120, tooltip=folder_count_tooltip(False)),
+        Column("folder_file_count_subfolders", default_width=210, tooltip=folder_count_tooltip(True)),
     ]

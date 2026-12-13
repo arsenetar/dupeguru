@@ -52,6 +52,8 @@ class ResultTable(ResultTableBase):
         Column("folder_path", "Directory"),
         Column("size", "Size (KB)"),
         Column("extension", "Kind"),
+        Column("folder_file_count", "# of files in folder", visible=False, optional=True),
+        Column("folder_file_count_subfolders", "# of files in folder (inc. subfolders)", visible=False, optional=True),
     ]
     DELTA_COLUMNS = {
         "size",

@@ -20,8 +20,10 @@ class Column:
         cant_truncate=False,
         painter=None,
         resize_to_fit=False,
+        tooltip=None,
     ):
         self.attrname = attrname
+        self.tooltip = tooltip
         self.default_width = default_width
         self.editor = editor
         # See moneyguru #15. Painter attribute was added to allow custom painting of amount value and
@@ -46,6 +48,7 @@ class Columns:
             modelcol.resize_to_fit = col.resize_to_fit
             modelcol.alignment = col.alignment
             modelcol.cant_truncate = col.cant_truncate
+            modelcol.tooltip = col.tooltip
 
         if columns:
             for col in columns:
