@@ -145,6 +145,9 @@ class DupeGuru(Broadcaster):
         fs.filesdb.connect(hash_cache_file)
         self.directories = directories.Directories(self.exclude_list)
         self.results = results.Results(self)
+        # The folders a delete, move or copy job changed on disk, for the folder count columns
+        # to read again once it ends.
+        self._changed_folders = set()
         self.ignore_list = IgnoreList()
         # In addition to "app-level" options, this dictionary also holds options that will be
         # sent to the scanner. They don't have default values because those defaults values are
@@ -278,6 +281,7 @@ class DupeGuru(Broadcaster):
         self.results.perform_on_marked(op, True)
 
     def _do_delete_dupe(self, dupe, link_deleted, use_hardlinks, direct_deletion):
+        self._changed_folders.add(dupe.folder_path)
         if not dupe.path.exists():
             return
         logging.debug("Sending '%s' to trash", dupe.path)
@@ -346,8 +350,15 @@ class DupeGuru(Broadcaster):
                 self.view.show_message(tr("No duplicates found."))
             else:
                 self.view.show_results_window()
+        if jobid in {JobType.COPY, JobType.MOVE, JobType.DELETE}:
+            # Before the rows are made again, so that they read those folders anew.
+            self.results.forget_folder_listings(self._changed_folders)
+            self._changed_folders = set()
         if jobid in {JobType.MOVE, JobType.DELETE}:
             self._results_changed()
+        if jobid == JobType.COPY:
+            # The files copied stay in the results, but their destinations' counts changed.
+            self.notify("results_changed_but_keep_selection")
         if jobid == JobType.LOAD:
             self._recreate_result_table()
             self._results_changed()
@@ -486,6 +497,7 @@ class DupeGuru(Broadcaster):
             dest_path.mkdir(parents=True)
         # Add filename to dest_path. For file move/copy, it's not required, but for folders, yes.
         dest_path = dest_path.joinpath(source_path.name)
+        self._changed_folders.update([dest_path.parent] if copy else [dest_path.parent, source_path.parent])
         logging.debug("Copy/Move operation from '%s' to '%s'", source_path, dest_path)
         # Raises an EnvironmentError if there's a problem
         if copy:

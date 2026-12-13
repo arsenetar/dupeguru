@@ -240,6 +240,13 @@ class Results(Markable):
             pending.extend(subfolders)
         return total
 
+    def forget_folder_listings(self, folders) -> None:
+        """Have ``folders`` read from disk again when next counted, and the folders above them,
+        whose subfolders may have been created or removed with them."""
+        for folder in folders:
+            for changed in (folder, *folder.parents):
+                self.__folder_listings.pop(changed, None)
+
     def __list_folder(self, folder):
         listing = self.__folder_listings.get(folder)
         if listing is None:
@@ -376,10 +383,10 @@ class Results(Markable):
 
         Also, remove the group from :attr:`groups` if it ends up empty.
         """
-        # Reset before the loop, which can return part way through. The folders on disk are
-        # listed again too: the files may have been deleted or moved.
+        # Reset before the loop, which can return part way through. The folders read from disk
+        # stay: a file removed from the results is still there, and a file deleted or moved
+        # had its folders forgotten by the app (forget_folder_listings).
         self.__folder_file_counts = {}
-        self.__folder_listings = {}
         affected_groups = set()
         for dupe in dupes:
             group = self.get_group_of_duplicate(dupe)

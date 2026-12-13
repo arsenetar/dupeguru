@@ -3,8 +3,10 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 from itertools import combinations
+from pathlib import Path
 
 from core import results as results_module
+from core.app import DestType, JobType
 from core.engine import Group, Match
 from core.tests.base import CallLogger, NamedObject, TestApp
 
@@ -198,14 +200,71 @@ def test_unreadable_folder_shows_a_question_mark(tmp_path):
     assert column(app, COUNT) == ["1 / ?", "1 / 4"]
 
 
-def test_files_deleted_from_disk_are_counted_after_removal_from_results(tmp_path):
+def record_reads(monkeypatch):
+    """The folders read from disk from now on."""
+    reads = []
+    scandir = results_module.os.scandir
+
+    def recording_scandir(path):
+        reads.append(Path(path).name)
+        return scandir(path)
+
+    monkeypatch.setattr(results_module.os, "scandir", recording_scandir)
+    return reads
+
+
+def test_removal_from_results_reads_no_folder_again(tmp_path, monkeypatch):
     app, files = app_with_files_on_disk(tmp_path)
-    column(app, COUNT)  # lists the folders
-    tmp_path.joinpath("a", "4").unlink()
+    column(app, COUNT)
+    reads = record_reads(monkeypatch)
     app.app.results.remove_duplicates([files[3]])
     app.rtable.refresh()
-    # Group 3-4 is gone with 4; "a" holds 3 files on disk.
+    # Group 3-4 is gone with 4, which is still on disk.
+    assert column(app, COUNT) == ["1 / 4", "1 / 2"]
+    assert reads == []
+
+
+def test_delete_reads_only_the_folders_it_changed(tmp_path, monkeypatch):
+    app, files = app_with_files_on_disk(tmp_path)
+    column(app, COUNT)
+    reads = record_reads(monkeypatch)
+    app.app._do_delete_dupe(files[3], False, False, True)
+    app.app.results.remove_duplicates([files[3]])
+    app.app._job_completed(JobType.DELETE)
     assert column(app, COUNT) == ["1 / 3", "1 / 2"]
+    assert reads == ["a"]
+
+
+def test_move_reads_the_source_and_destination_folders_again(tmp_path, monkeypatch):
+    app, files = app_with_files_on_disk(tmp_path)
+    column(app, COUNT_SUB)
+    reads = record_reads(monkeypatch)
+    app.app.copy_or_move(files[3], False, str(tmp_path / "b"), DestType.DIRECT)
+    app.app.results.remove_duplicates([files[3]])
+    app.app._job_completed(JobType.MOVE)
+    # "a" holds 5 files with "a/sub", one fewer; "b" gained 4 but its group is gone with it.
+    assert column(app, COUNT_SUB) == ["2 / 5", "1 / 2"]
+    assert sorted(reads) == ["a"]  # "b" isn't shown any more, so it isn't read
+
+
+def test_copy_reads_the_destination_folder_again(tmp_path, monkeypatch):
+    app, files = app_with_files_on_disk(tmp_path)
+    column(app, COUNT)
+    reads = record_reads(monkeypatch)
+    app.app.copy_or_move(files[2], True, str(tmp_path / "a"), DestType.DIRECT)
+    app.app._job_completed(JobType.COPY)
+    # 3 was copied from "b" into "a"; the rows show the new count without a new scan.
+    assert column(app, COUNT) == ["2 / 5", "1 / 2", "1 / 1", "2 / 5"]
+    assert reads == ["a"]
+
+
+def test_a_folder_created_by_a_copy_counts_in_the_folders_above(tmp_path):
+    app, files = app_with_files_on_disk(tmp_path)
+    column(app, COUNT_SUB)
+    app.app.copy_or_move(files[2], True, str(tmp_path / "a" / "new"), DestType.DIRECT)
+    app.app._job_completed(JobType.COPY)
+    # "a" lists "new" as a subfolder only once it is read again.
+    assert column(app, COUNT_SUB) == ["3 / 7", "1 / 2", "1 / 1", "3 / 7"]
 
 
 def test_percentages(tmp_path):
