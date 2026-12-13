@@ -6,7 +6,7 @@ from itertools import combinations
 from pathlib import Path
 
 from core import results as results_module
-from core.app import DestType, JobType
+from core.app import DestType, JobType, share_percent
 from core.engine import Group, Match
 from core.tests.base import CallLogger, NamedObject, TestApp
 
@@ -271,6 +271,22 @@ def test_percentages(tmp_path):
     app, _ = app_with_files_on_disk(tmp_path)
     app.rtable.folder_count_percentages = True
     assert column(app, COUNT) == ["50% (2/4)", "50% (1/2)", "100% (1/1)", "50% (2/4)"]
+
+
+def test_percentages_keep_0_and_100_for_none_and_all():
+    parts = (0, 1, 2, 3, 197, 198, 199, 200)
+    assert [share_percent(part, 200) for part in parts] == [0, 1, 1, 2, 98, 99, 99, 100]
+    assert share_percent(1, 300) == 1
+    assert share_percent(299, 300) == 99
+
+
+def test_cells_show_100_percent_only_for_all(tmp_path, monkeypatch):
+    app, _ = app_with_files_on_disk(tmp_path)
+    app.rtable.folder_count_percentages = True
+    monkeypatch.setattr(app.app.results, "folder_file_count", lambda file, include_subfolders: 199)
+    monkeypatch.setattr(app.app.results, "folder_disk_file_count", lambda file, include_subfolders: 200)
+    app.rtable.refresh()
+    assert column(app, COUNT)[0] == "99% (199/200)"
 
 
 def test_sort_by_results_count_then_total_without_percentages(tmp_path):

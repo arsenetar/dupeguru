@@ -44,6 +44,18 @@ DEBUG_MODE_PREFERENCE = "DebugMode"
 # Result table column -> whether its count of files in the folder includes the subfolders' files.
 FOLDER_FILE_COUNT_COLUMNS = {"folder_file_count": False, "folder_file_count_subfolders": True}
 
+
+def share_percent(part: int, whole: int) -> int:
+    """``part`` of ``whole`` in whole percents, rounded to the nearest, except that 0 and 100 are
+    kept for none and all: 199 of 200 is 99, not 100, and 1 of 300 is 1, not 0."""
+    percent = round(part * 100 / whole)
+    if percent >= 100 and part < whole:
+        return 99
+    if percent <= 0 and part > 0:
+        return 1
+    return percent
+
+
 MSG_NO_MARKED_DUPES = tr("There are no marked duplicates. Nothing has been done.")
 MSG_NO_SELECTED_DUPES = tr("There are no selected duplicates. Nothing has been done.")
 MSG_MANY_FILES_TO_OPEN = tr(
@@ -269,7 +281,7 @@ class DupeGuru(Broadcaster):
             return "{} / ?".format(in_results)
         if self._show_folder_count_percentages() and on_disk:
             # The share first, since the rows are sorted by it.
-            return "{}% ({}/{})".format(round(in_results * 100 / on_disk), in_results, on_disk)
+            return "{}% ({}/{})".format(share_percent(in_results, on_disk), in_results, on_disk)
         return "{} / {}".format(in_results, on_disk)
 
     def _do_delete(self, j, link_deleted, use_hardlinks, direct_deletion):
