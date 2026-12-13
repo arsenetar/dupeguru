@@ -117,6 +117,10 @@ class Columns(GUIObject):
             column.logical_index = i
             column.ordered_index = i
         self.coldata = {col.name: col for col in self.column_list}
+        # Until the saved attributes are read, the columns hold placeholders (width 0, default
+        # visibility), and saving them would overwrite the user's: the case when the GUI fails
+        # before giving the columns a view.
+        self._saved_attributes_read = False
 
     # --- Private
     def _get_colname_attr(self, colname: str, attrname: str, default: Any) -> Any:
@@ -226,11 +230,15 @@ class Columns(GUIObject):
                 col.width = coldata["width"]
             if col.optional and "visible" in coldata:
                 col.visible = coldata["visible"]
+        self._saved_attributes_read = True
         self.view.restore_columns()
 
     def save_columns(self) -> None:
-        """Save column attributes in persistent storage for restoration in :meth:`restore_columns`."""
-        if not (self.prefaccess and self.savename and self.coldata):
+        """Save column attributes in persistent storage for restoration in :meth:`restore_columns`.
+
+        Does nothing until :meth:`restore_columns` has read them.
+        """
+        if not (self.prefaccess and self.savename and self.coldata and self._saved_attributes_read):
             return
         for col in self.column_list:
             pref_name = f"{self.savename}.Columns.{col.name}"
