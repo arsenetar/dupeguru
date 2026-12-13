@@ -23,3 +23,18 @@ criterion is used and so on and so on. For example, if your arguments are "Size 
 the biggest file, and if two or more files have the same size, the one that has a filename that
 doesn't end with a number will be used. When all criteria result in ties, the order in which dupes
 previously were in the group will be used.
+
+The criteria also order the rest of each group: the duplicates below the reference are listed in
+the same order.
+
+Sorting duplicates within groups
+--------------------------------
+
+To change the order of the duplicates in each group without changing its reference, use "Sort
+Duplicates Within Groups" in the "View" menu. Its dialog takes criteria the same way. The groups
+the filter hides are sorted too, since only the order in which the files are shown changes.
+
+By default, the duplicates are sorted once: the next scan or re-prioritization brings its own
+order. With "Keep this order" checked, they are sorted again after each scan, re-prioritization,
+loading of results and change of reference, until dupeGuru is closed or the dialog is used again
+with the box unchecked. The dialog opens on the order being kept, if there is one.

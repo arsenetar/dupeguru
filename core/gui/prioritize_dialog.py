@@ -84,3 +84,23 @@ class PrioritizeDialog(GUIObject):
 
     def perform_reprioritization(self):
         self.app.reprioritize_groups(self._sort_key)
+
+
+class SortDupesDialog(PrioritizeDialog):
+    """Picks the criteria the duplicates of each group are sorted by, the references staying
+    where they are. Opens on the order the app keeps applying, if there is one."""
+
+    def __init__(self, app):
+        PrioritizeDialog.__init__(self, app)
+        self.keep_order = app.dupe_order is not None
+        if app.dupe_order:
+            self.prioritizations = list(app.dupe_order)
+
+    def _view_updated(self):
+        PrioritizeDialog._view_updated(self)
+        # Here rather than in __init__: the list shows a change through its view, which is
+        # attached before the dialog's.
+        self.prioritization_list[:] = [crit.display for crit in self.prioritizations]
+
+    def perform_sort(self):
+        self.app.sort_dupes_within_groups(self.prioritizations, self.keep_order)
