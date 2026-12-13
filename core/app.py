@@ -204,11 +204,11 @@ class DupeGuru(Broadcaster):
         elif key == "dupe_count":
             return 0
         elif key in FOLDER_FILE_COUNT_COLUMNS:
-            result = self._folder_file_count(dupe, key)
+            result = self._folder_count_sort_key(dupe, key)
             if delta:
                 # Not a delta column: the count is shown as is, so files whose count differs
                 # from their reference's come first, as with the other columns of that kind.
-                result = (result == self._folder_file_count(get_group().ref, key), result)
+                result = (result == self._folder_count_sort_key(get_group().ref, key), result)
             return result
         else:
             result = cmp_value(dupe, key)
@@ -230,13 +230,44 @@ class DupeGuru(Broadcaster):
         if key == "dupe_count":
             return len(group)
         if key in FOLDER_FILE_COUNT_COLUMNS:
-            return self._folder_file_count(group.ref, key)
+            return self._folder_count_sort_key(group.ref, key)
         if key == "marked":
             return len([dupe for dupe in group.dupes if self.results.is_marked(dupe)])
         return cmp_value(group.ref, key)
 
-    def _folder_file_count(self, dupe, column_name: str) -> int:
-        return self.results.folder_file_count(dupe, FOLDER_FILE_COUNT_COLUMNS[column_name])
+    def _folder_counts(self, dupe, column_name: str):
+        """The files of ``dupe``'s folder that are in the results, and all the files in it on disk.
+
+        The second is None while the column is hidden, so that hidden columns list no folders,
+        or when the folder can't be read.
+        """
+        include_subfolders = FOLDER_FILE_COUNT_COLUMNS[column_name]
+        in_results = self.results.folder_file_count(dupe, include_subfolders)
+        on_disk = None
+        if self.result_table is not None and self.result_table._columns.column_is_visible(column_name):
+            on_disk = self.results.folder_disk_file_count(dupe, include_subfolders)
+        return in_results, on_disk
+
+    def _show_folder_count_percentages(self) -> bool:
+        return self.result_table is not None and self.result_table.folder_count_percentages
+
+    def _folder_count_sort_key(self, dupe, column_name: str):
+        in_results, on_disk = self._folder_counts(dupe, column_name)
+        if self._show_folder_count_percentages():
+            # By the share of the folder that is in the results, as shown.
+            return (in_results / on_disk if on_disk else -1.0, in_results)
+        return (in_results, -1 if on_disk is None else on_disk)
+
+    def _folder_count_display(self, dupe, column_name: str) -> str:
+        in_results, on_disk = self._folder_counts(dupe, column_name)
+        if on_disk is None:
+            if not self.result_table._columns.column_is_visible(column_name):
+                return str(in_results)
+            return "{} / ?".format(in_results)
+        result = "{} / {}".format(in_results, on_disk)
+        if self._show_folder_count_percentages() and on_disk:
+            result += " ({}%)".format(round(in_results * 100 / on_disk))
+        return result
 
     def _do_delete(self, j, link_deleted, use_hardlinks, direct_deletion):
         def op(dupe):
@@ -539,7 +570,7 @@ class DupeGuru(Broadcaster):
         try:
             info = dupe.get_display_info(group, delta)
             for column_name in FOLDER_FILE_COUNT_COLUMNS:
-                info[column_name] = str(self._folder_file_count(dupe, column_name))
+                info[column_name] = self._folder_count_display(dupe, column_name)
             return info
         except Exception as e:
             logging.warning("Exception (type: %s) on GetDisplayInfo for %s: %s", type(e), str(dupe.path), str(e))

@@ -27,7 +27,7 @@ from hscommon.trans import trget
 from qt.util import move_to_screen_center, horizontal_wrap, create_actions
 from qt.search_edit import SearchEdit
 
-from core.app import AppMode
+from core.app import AppMode, FOLDER_FILE_COUNT_COLUMNS
 from qt.results_model import ResultsView
 from qt.stats_label import StatsLabel
 from qt.prioritize_dialog import PrioritizeDialog
@@ -36,6 +36,9 @@ from qt.me.results_model import ResultsModel as ResultsModelMusic
 from qt.pe.results_model import ResultsModel as ResultsModelPicture
 
 tr = trget("ui")
+
+# The Columns menu's item_index of "Files in folder show percentages"; -1 is Reset to Defaults.
+FOLDER_COUNT_PERCENTAGES_ITEM = -2
 
 
 class ResultWindow(QMainWindow):
@@ -55,6 +58,7 @@ class ResultWindow(QMainWindow):
         self._update_column_actions_status()
 
         self.menuColumns.triggered.connect(self.columnToggled)
+        self.menuColumns.aboutToShow.connect(self.columnsMenuAboutToShow)
         self.resultsView.doubleClicked.connect(self.resultsDoubleClicked)
         self.resultsView.spacePressed.connect(self.resultsSpacePressed)
         self.detailsButton.clicked.connect(self.actionDetails.triggered)
@@ -301,6 +305,12 @@ class ResultWindow(QMainWindow):
             action.setChecked(visible)
             action.item_index = index
             self._column_actions.append(action)
+        # Below the folder count columns, the last ones of every edition.
+        self.actionFolderCountPercentages = menu.addAction(tr("Files in folder show percentages"))
+        self.actionFolderCountPercentages.setCheckable(True)
+        self.actionFolderCountPercentages.setChecked(self.app.prefs.folder_count_percentages)
+        self.actionFolderCountPercentages.item_index = FOLDER_COUNT_PERCENTAGES_ITEM
+        self.app.model.result_table.folder_count_percentages = self.app.prefs.folder_count_percentages
         menu.addSeparator()
         action = menu.addAction(tr("Reset to Defaults"))
         action.item_index = -1
@@ -482,12 +492,29 @@ class ResultWindow(QMainWindow):
 
     def columnToggled(self, action):
         index = action.item_index
+        result_table = self.app.model.result_table
+        if index == FOLDER_COUNT_PERCENTAGES_ITEM:
+            self.app.prefs.folder_count_percentages = action.isChecked()
+            result_table.folder_count_percentages = action.isChecked()
+            return
+        counted_before = self._folder_count_columns_shown()
         if index == -1:
-            self.app.model.result_table._columns.reset_to_defaults()
+            result_table._columns.reset_to_defaults()
             self._update_column_actions_status()
         else:
-            visible = self.app.model.result_table._columns.toggle_menu_item(index)
+            visible = result_table._columns.toggle_menu_item(index)
             action.setChecked(visible)
+        if self._folder_count_columns_shown() != counted_before:
+            # The folders on disk are counted only for the columns shown: the rows are made again
+            # to count them, or to leave them out.
+            result_table.refresh()
+
+    def _folder_count_columns_shown(self):
+        columns = self.app.model.result_table._columns
+        return tuple(columns.column_is_visible(name) for name in FOLDER_FILE_COUNT_COLUMNS)
+
+    def columnsMenuAboutToShow(self):
+        self.actionFolderCountPercentages.setEnabled(any(self._folder_count_columns_shown()))
 
     def contextMenuEvent(self, event):
         self.actionActions.menu().exec_(event.globalPos())
