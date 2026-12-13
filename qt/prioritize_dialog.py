@@ -10,6 +10,7 @@ from PyQt5.QtCore import Qt, QMimeData, QByteArray
 from PyQt5.QtWidgets import (
     QCheckBox,
     QDialog,
+    QBoxLayout,
     QVBoxLayout,
     QHBoxLayout,
     QPushButton,
@@ -172,11 +173,21 @@ class SortDupesDialog(PrioritizeDialog):
                 "where it is. Read the help file for more information."
             )
         )
-        self.keepOrderCheckBox = QCheckBox(
-            tr("Keep this order: sort again after each scan, re-prioritization and change of reference")
+        self.keepOrderCheckBox = QCheckBox(tr("Keep this order"))
+        self.keepOrderCheckBox.setToolTip(
+            tr("Sort the duplicates again after each scan, re-prioritization and change of reference")
         )
-        # Below the criteria, wherever the dialog puts its buttons.
-        self.mainLayout.insertWidget(self.mainLayout.indexOf(self.splitter) + 1, self.keepOrderCheckBox)
+        # On the buttons' row, at its left. The buttons may stand alone in the dialog's column, or
+        # already share a row; the layout holding them is looked up rather than assumed.
+        layout = next(lay for lay in self.findChildren(QBoxLayout) if lay.indexOf(self.buttonBox) >= 0)
+        if layout.direction() in (QBoxLayout.TopToBottom, QBoxLayout.BottomToTop):
+            index = layout.indexOf(self.buttonBox)
+            layout.removeWidget(self.buttonBox)
+            row = QHBoxLayout()
+            row.addWidget(self.buttonBox)
+            layout.insertLayout(index, row)
+            layout = row
+        layout.insertWidget(0, self.keepOrderCheckBox)
 
     def _keep_order_toggled(self, checked):
         self.model.keep_order = checked
