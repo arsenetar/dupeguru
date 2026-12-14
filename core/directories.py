@@ -23,6 +23,11 @@ __all__ = [
 ]
 
 
+def _real_path(path) -> str:
+    """``path`` with its links resolved, in the form used to compare it with other folders."""
+    return os.path.normcase(os.path.realpath(path))
+
+
 class DirectoryState:
     """Enum describing how a folder should be considered.
 
@@ -90,7 +95,15 @@ class Directories:
             return DirectoryState.EXCLUDED
         return DirectoryState.NORMAL
 
-    def _get_files(self, from_path, fileclasses, j):
+    def _get_files(self, from_path, fileclasses, j, real_path, walked, linked):
+        # A folder reached through a symlink or a junction is the same folder as its target:
+        # walking both would list each of its files twice, and the scan would then offer to
+        # delete a file as a duplicate of itself. ``walked`` holds the real path of each folder
+        # walked, and the folders behind links wait in ``linked`` until everything else is
+        # walked, so that a file keeps its own path when it can be reached without a link.
+        if real_path in walked:
+            return
+        walked.add(real_path)
         try:
             with os.scandir(from_path) as iter:
                 root_path = Path(from_path)
@@ -106,7 +119,11 @@ class Directories:
                         if item.is_dir():
                             if skip_dirs:
                                 continue
-                            yield from self._get_files(item.path, fileclasses, j)
+                            if fs.is_link(item):
+                                linked.append(item.path)
+                            else:
+                                item_real_path = os.path.join(real_path, os.path.normcase(item.name))
+                                yield from self._get_files(item.path, fileclasses, j, item_real_path, walked, linked)
                             continue
                         elif state == DirectoryState.EXCLUDED:
                             continue
@@ -184,8 +201,13 @@ class Directories:
         if fileclasses is None:
             fileclasses = [fs.File]
         file_count = 0
-        for path in self._dirs:
-            for file in self._get_files(path, fileclasses=fileclasses, j=j):
+        walked = set()
+        linked = []
+        # The added folders reached without a link first, as with the folders found in them.
+        paths = sorted(self._dirs, key=lambda path: _real_path(path) != os.path.normcase(os.path.abspath(path)))
+        while paths or linked:
+            path = paths.pop(0) if paths else linked.pop(0)
+            for file in self._get_files(path, fileclasses, j, _real_path(path), walked, linked):
                 file_count += 1
                 if not isinstance(j, job.NullJob):
                     j.set_progress(-1, tr("Collected {} files to scan").format(file_count))

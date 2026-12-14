@@ -12,6 +12,7 @@
 # and I'm doing it now.
 
 import os
+import stat
 
 from math import floor
 import logging
@@ -406,13 +407,25 @@ class Folder(File):
     def subfolders(self):
         if self._subfolders is None:
             with os.scandir(self.path) as iter:
-                subfolders = [p for p in iter if not p.is_symlink() and p.is_dir()]
+                subfolders = [p for p in iter if not is_link(p) and p.is_dir()]
             self._subfolders = [self.__class__(p) for p in subfolders]
         return self._subfolders
 
     @classmethod
     def can_handle(cls, path):
         return not path.is_symlink() and path.is_dir()
+
+
+def is_link(entry: os.DirEntry) -> bool:
+    """Returns whether ``entry`` is a symlink or a Windows junction, which lead to another path."""
+    if entry.is_symlink():
+        return True
+    is_junction = getattr(entry, "is_junction", None)
+    if is_junction is not None:
+        return is_junction()
+    # Before Python 3.12, a junction only shows in its reparse tag.
+    reparse_tag = getattr(entry.stat(follow_symlinks=False), "st_reparse_tag", 0)
+    return reparse_tag == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
 
 
 def get_file(path, fileclasses=[File]):
