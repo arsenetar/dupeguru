@@ -10,7 +10,11 @@ from PyQt5.QtCore import Qt, pyqtSignal, QModelIndex
 from PyQt5.QtGui import QBrush, QFont, QFontMetrics
 from PyQt5.QtWidgets import QTableView
 
+from qt.link_symbols import LinkSymbolDelegate
 from qt.table import Table
+
+# The data role giving a row's core.links.LinkMark, for the delegate that draws it.
+LINK_MARK_ROLE = Qt.UserRole + 1
 
 
 class ResultsModel(Table):
@@ -23,12 +27,19 @@ class ResultsModel(Table):
         view.setFont(font)
         fm = QFontMetrics(font)
         view.verticalHeader().setDefaultSectionSize(fm.height() + 2)
+        self.link_symbol_delegate = LinkSymbolDelegate(self, "marked", LINK_MARK_ROLE)
+        view.setItemDelegate(self.link_symbol_delegate)
 
         app.willSavePrefs.connect(self.appWillSavePrefs)
         self.prefs = app.prefs
 
     def _getData(self, row, column, role):
         if column.name == "marked":
+            if role == LINK_MARK_ROLE:
+                return row.link_mark
+            if role == Qt.ToolTipRole:
+                mark = row.link_mark
+                return mark.tooltip if mark is not None else None
             if role == Qt.BackgroundRole and row.isref:
                 return QBrush(self.prefs.result_table_ref_background_color)
             if role == Qt.CheckStateRole and row.markable:
