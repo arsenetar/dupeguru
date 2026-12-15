@@ -117,6 +117,40 @@ class TestCaseDupeGuru:
         app.start_scanning()
         eq_(len(app.results.groups), 0)
 
+    def test_remove_hardlink_dupes_with_same_inode_on_different_devices(self, tmpdir, monkeypatch):
+        # Files on different filesystems can share an inode number without being hardlinks.
+        tmppath = Path(str(tmpdir))
+        path_a = tmppath.joinpath("a")
+        path_b = tmppath.joinpath("b")
+        path_a.touch()
+        path_b.touch()
+        files = [fs.File(path_a), fs.File(path_b)]
+        real_stat = Path.stat
+        devices = {path_a: 1, path_b: 2}
+
+        def fake_stat(self, *args, **kwargs):
+            result = real_stat(self, *args, **kwargs)
+            if self in devices:
+                return os.stat_result(
+                    (
+                        result.st_mode,
+                        1,
+                        devices[self],
+                        result.st_nlink,
+                        result.st_uid,
+                        result.st_gid,
+                        result.st_size,
+                        result.st_atime,
+                        result.st_mtime,
+                        result.st_ctime,
+                    )
+                )
+            return result
+
+        monkeypatch.setattr(Path, "stat", fake_stat)
+        app = TestApp().app
+        eq_(app._remove_hardlink_dupes(files), files)
+
     def test_rename_when_nothing_is_selected(self):
         # Issue #140
         # It's possible that rename operation has its selected row swept off from under it, thus
