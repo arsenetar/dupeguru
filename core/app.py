@@ -335,12 +335,13 @@ class DupeGuru(Broadcaster):
         result = []
         for file in files:
             try:
-                inode = file.path.stat().st_ino
+                stat = file.path.stat()
             except OSError:
                 # The file was probably deleted or something
                 continue
-            if inode not in seen_inodes:
-                seen_inodes.add(inode)
+            file_id = (stat.st_dev, stat.st_ino)
+            if file_id not in seen_inodes:
+                seen_inodes.add(file_id)
                 result.append(file)
         return result
 
