@@ -349,7 +349,18 @@ class PrioritizeDialog(QDialog):
         # the Windows style draws above the label instead. The style's label rectangle gives the
         # padding the label really gets, which PM_HeaderMargin understates at high DPI.
         option = QStyleOptionHeader()
-        header.initStyleOption(option)
+        # What header.initStyleOption() does, which can't be called here: it is protected, and
+        # PyQt builds that don't expose protected methods (Fedora's, for one) allow them only on
+        # objects created from Python, while the view creates its header. Calling it raises
+        # "RuntimeError: no access to protected functions or signals for objects not created
+        # from Python" when the Folder category is chosen.
+        option.initFrom(header)
+        option.state = QStyle.State_Raised
+        option.orientation = header.orientation()
+        if header.orientation() == Qt.Horizontal:
+            option.state |= QStyle.State_Horizontal
+        if header.isEnabled():
+            option.state |= QStyle.State_Enabled
         option.section = column
         option.text = self.criteriaTable.headerData(column, Qt.Horizontal) or ""
         option.rect = QRect(0, 0, 1000, header.sizeHint().height())
