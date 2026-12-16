@@ -12,7 +12,7 @@ from dupeguru.core import fs
 from dupeguru.core.engine import Match, getwords
 from dupeguru.core.ignore import IgnoreList
 from dupeguru.core.me.scanner import ScannerME
-from dupeguru.core.scanner import Scanner, ScanType
+from dupeguru.core.scanner import Scanner, ScanType, remove_dupe_paths
 from dupeguru.hscommon.jobprogress import job
 from dupeguru.hscommon.testutil import eq_
 
@@ -623,6 +623,17 @@ def test_ignore_files_with_same_path(fake_fileexists):
     f1 = no("foobar", path="path1/foobar")
     f2 = no("foobar", path="path1/foobar")
     eq_(s.get_dupe_groups([f1, f2]), [])
+
+
+def test_keep_files_with_same_path_in_different_case(monkeypatch):
+    # On case-sensitive filesystems, paths differing only by case are different files.
+    monkeypatch.setattr("dupeguru.core.scanner.op.samefile", lambda a, b: a == b)
+    f1 = no("20250426-100857-000.jpg")
+    f2 = no("20250426-100857-000.JPG")
+    eq_(remove_dupe_paths([f1, f2]), [f1, f2])
+
+    # Exact duplicate paths are still removed.
+    eq_(remove_dupe_paths([f1, no("20250426-100857-000.jpg")]), [f1])
 
 
 def test_dont_count_ref_files_as_discarded(fake_fileexists):
