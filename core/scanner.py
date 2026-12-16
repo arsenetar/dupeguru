@@ -60,7 +60,7 @@ def remove_dupe_paths(files):
         normalized = str(f.path).lower()
         if normalized in path2file:
             try:
-                if op.samefile(normalized, str(path2file[normalized].path)):
+                if op.samefile(str(f.path), str(path2file[normalized].path)):
                     continue  # same file, it's a dupe
                 else:
                     pass  # We don't treat them as dupes
