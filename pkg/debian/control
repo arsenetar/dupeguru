@@ -1,22 +1,41 @@
-Source: {pkgname}
-Section: devel
-Priority: extra
-Maintainer: Virgil Dupras <hsoft@hardcoded.net>, Eugene San (eugenesan) <eugenesan@gmail.com>
-Build-Depends: debhelper (>= 7), python3-dev, python3-setuptools
-Standards-Version: 3.9.2
+Source: dupeguru
+Section: utils
+Priority: optional
+Maintainer: Luca Falavigna <dktrkranz@debian.org>
+Uploaders: Debian Python Team <team+python@tracker.debian.org>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               pybuild-plugin-pyproject,
+               dh-sequence-python3,
+               gettext,
+               python3-setuptools (>= 77~),
+               python3-wheel,
+               python3-dev (>= 3.11~),
+               python3-pyqt6 (>= 6.5.0~),
+               qt6-base-dev-tools,
+               python3-pil (>= 10.0.0~),
+               python3-mutagen (>= 1.46.0~),
+               python3-polib (>= 1.2.0~),
+               python3-semantic-version (>= 2.10.0~),
+               python3-send2trash (>= 1.8.2~),
+               python3-sphinx (>= 7.0.0~),
+               python3-pytest
+Standards-Version: 4.7.4
 Homepage: https://dupeguru.voltaicideas.net
-Vcs-Browser: https://github.com/arsenetar/dupeguru
-Vcs-Git: https://github.com/arsenetar/dupeguru.git
+Vcs-Git: https://salsa.debian.org/python-team/packages/dupeguru.git
+Vcs-Browser: https://salsa.debian.org/python-team/packages/dupeguru
 
-Package: {pkgname}
-Architecture: {arch}
-Depends: ${shlibs:Depends}, python3 (>=3.7), python3 (<<3.12), python3-pyqt5, python3-mutagen, python3-semantic-version
-Provides: dupeguru-se, dupeguru-me, dupeguru-pe
-Replaces: dupeguru-se, dupeguru-me, dupeguru-pe
-Conflicts: dupeguru-se, dupeguru-me, dupeguru-pe
-Description: {longname}
- dupeGuru is a cross-platform (Linux and OS X) GUI tool to find duplicate files in a system.
- It's written mostly in Python 3 and has the peculiarity of using multiple GUI toolkits,
- all using the same core Python code.
- On OS X, the UI layer is written in Objective-C and uses Cocoa.
- On Linux, it's written in Python and uses Qt5.
+Package: dupeguru
+Architecture: any
+Depends: ${python3:Depends},
+         ${shlibs:Depends},
+         ${misc:Depends}
+Description: GUI tool to find duplicate files in a system
+ dupeGuru is a tool to find duplicate files on your computer.
+ .
+ It can scan either filenames or contents. The filename scan features a
+ fuzzy matching algorithm that can find duplicate filenames even when
+ they are not exactly the same.
+ .
+ dupeGuru is customizable: you can tweak its matching engine to find
+ exactly the kind of duplicates you want to find.

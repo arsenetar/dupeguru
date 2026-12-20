@@ -1,0 +1,3 @@
+locale/				usr/share/dupeguru
+images/dgse_logo_128.png	usr/share/dupeguru
+pkg/dupeguru.desktop		usr/share/applications

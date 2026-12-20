@@ -1,3 +1,34 @@
 #!/usr/bin/make -f
+
+export NO_VENV=yes
+export DEB_BUILD_MAINT_OPTIONS=hardening=+all optimize=-lto
+export PYBUILD_NAME=dupeguru
+export PYBUILD_SYSTEM=pyproject
+export PYBUILD_INSTALL_DIR=/usr/share/dupeguru
+
 %:
-	dh $@
+	dh $@ --buildsystem=pybuild
+
+# Prevent the project's build.py from shadowing the Python 'build' frontend.
+# PYTHONSAFEPATH removes the source directory from sys.path for the child
+# python -m build, so keep pybuild's own /usr/share/dh-python import path.
+override_dh_auto_build:
+	make qt/dg_rc.py build/help i18n
+	PYTHONSAFEPATH=1 PYTHONPATH="/usr/share/dh-python$${PYTHONPATH:+:$${PYTHONPATH}}" dh_auto_build
+
+execute_after_dh_install:
+	rm -fr debian/dupeguru/usr/include/
+	rm -fr debian/dupeguru/usr/share/dupeguru/core/pe/modules/
+	rm -fr debian/dupeguru/usr/share/dupeguru/core/tests/
+	rm -fr debian/dupeguru/usr/share/dupeguru/hscommon/tests/
+	rm -fr debian/dupeguru/usr/share/dupeguru/qt/tests/
+	rm -fr debian/dupeguru/usr/share/dupeguru/dupeguru
+	rm -f debian/dupeguru/usr/bin/dupeguru
+	rm -fr debian/dupeguru/usr/share/dupeguru/.pytest_cache/
+	mv debian/dupeguru/usr/share/dupeguru/core/pe \
+		debian/dupeguru/usr/lib/dupeguru/core
+	find debian/dupeguru/usr/share/dupeguru/locale/ \
+		! -name "*.mo" -type f -delete
+
+execute_after_dh_fixperms:
+	chmod +x debian/dupeguru/usr/share/dupeguru/run.py
