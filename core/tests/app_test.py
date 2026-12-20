@@ -76,6 +76,30 @@ class TestCaseDupeGuru:
             eq_(call["dest_path"], Path(tmp_dir, "foo"))
             eq_(call["source_path"], f.path)
 
+    def test_copy_or_move_relative_without_scanned_directory(self, tmpdir, monkeypatch):
+        # Results loaded from a saved file are not under any scanned directory, so
+        # there is no location to make the destination relative to. The copy must
+        # still happen (falling back to the source's full parent path) instead of
+        # crashing on the missing location.
+        p = Path(str(tmpdir))
+        p.joinpath("foo").touch()
+        monkeypatch.setattr(
+            hscommon.conflict,
+            "smart_copy",
+            log_calls(lambda source_path, dest_path: None),
+        )
+        monkeypatch.setattr(app, "smart_copy", hscommon.conflict.smart_copy)
+        dgapp = TestApp().app
+        # Note: the file's folder is deliberately not added to dgapp.directories.
+        f = fs.File(p.joinpath("foo"))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            dgapp.copy_or_move(f, True, tmp_dir, app.DestType.RELATIVE)
+            eq_(1, len(hscommon.conflict.smart_copy.calls))
+            call = hscommon.conflict.smart_copy.calls[0]
+            expected = Path(tmp_dir).joinpath(*p.parts[1:], "foo")
+            eq_(call["dest_path"], expected)
+            eq_(call["source_path"], f.path)
+
     def test_copy_or_move_clean_empty_dirs(self, tmpdir, monkeypatch):
         tmppath = Path(str(tmpdir))
         sourcepath = tmppath.joinpath("source")
