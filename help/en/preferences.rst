@@ -1,6 +1,9 @@
 Preferences
 ===========
 
+The General tab of the Options dialog shows options specific to the currently selected
+Application Mode (Standard, Music, or Picture) and changes when another mode is selected.
+
 **Tags to scan:**
     When using the **Tags** scan type, you can select the tags that will be used for comparison.
 
@@ -14,9 +17,14 @@ Preferences
     If you check this box, pictures of different dimensions will be allowed in the same
     duplicate group.
 
-**Match pictures of different rotations:**
-    If you check this box, pictures of different rotations will be allowed in the same
-    duplicate group.
+**Match rotated pictures (max rotation):**
+    Choose how much rotation is allowed between matched pictures. **Off** (the default) only
+    matches pictures with the same orientation. **Up to 90°** also matches pictures rotated a
+    quarter turn either way, which covers photos rotated by their camera; **Up to 180°** adds
+    upside-down pictures. **All orientations** additionally matches mirrored pictures. Larger
+    settings compare more orientations per picture pair, so matching is slower. Only the upright
+    block grid is stored in the picture cache; rotated variants are derived during matching, so
+    this setting does not multiply the cache database size.
 
 .. _filter-hardness:
 
@@ -25,6 +33,61 @@ Preferences
     duplicates. The meaning of the threshold depends on the scanning type (see :doc:`scan`).
     Only works for :ref:`worded <worded-scan>` and :ref:`picture blocks <picture-blocks-scan>`
     scans.
+
+**Picture analysis workers:**
+    Maximum number of worker processes used for Picture mode analysis and chunk comparison.
+    **Automatic** uses all available CPU cores. Lower this value if dupeGuru makes the system
+    too busy or if a very large photo library uses too much memory.
+
+**Use faster picture downscale:** (General preferences tab)
+    Downscale supported picture formats before extracting picture blocks to speed up analysis.
+    JPEG uses Pillow's reduced-scale decoding; HEIC/HEIF/AVIF can use an embedded thumbnail when
+    the optional ``pillow-heif`` plugin is installed; other formats (PNG, WebP, GIF, BMP, TIFF,
+    JPEG XL) are decoded normally. This is on by default; disabling it restores full-resolution
+    decoding. Enabling it can result in a ~1% difference in results: matched pairs near the
+    threshold may appear or disappear and scores may differ by about a point. Downscaled analysis
+    uses a separate picture cache
+    (``cached_pictures_draft.db``) so full-resolution and downscaled blocks are never mixed.
+
+**Checkering in Results table:** (Display tab, General Interface group)
+    Alternate row background colors in the Results table, similar to the Directories list.
+    This is on by default. The **Group checkering** option in the Result Table section (only
+    available when checkering is enabled) alternates colors between duplicate groups instead
+    of every row. Reference rows use the reference background color below, which defaults to
+    the default background color.
+
+**Use dark style:** (Display tab, Windows only)
+    On Windows, forces the dark Fusion palette. On other platforms this option is not shown
+    and the platform theme is used as-is.
+
+**External tools:** (Tools preferences tab)
+    Tools that the context menu offers on result files as **Open with …** entries (the first
+    nine also get number-key shortcuts 1–9; the rest are under an overflow **Open with ...**
+    submenu). The first row is the fixed diff tool: it cannot be removed, and an empty
+    command uses the automatically detected diff tool (Git's configured diff tool, otherwise
+    meld/kdiff3/kompare/vimdiff). A tool is a command with placeholders: ``%a`` is the
+    selected file path, ``%f`` its name, ``%x`` its extension, ``%b`` its stem, ``%d`` its
+    directory, and likewise ``%A``/``%F``/``%X``/``%B``/``%D`` for the group's reference file;
+    ``%T`` is the tool name, ``%O`` its options, and ``%%`` a literal percent. The editor's
+    **Run in** selector (also switchable directly in the Tools table's Mode column) chooses
+    **Detached** (background, no console), **Terminal** (opens the system terminal emulator
+    and keeps it open after the command finishes so output stays visible), or **Console**
+    (shows the command's output in a dupeGuru text box that stays open after completion,
+    remembers its last window size, and closes on Esc or the Close button). Double-clicking
+    (or pressing Enter on) a text file runs the first enabled tool; picture files open the
+    comparison pop-up instead, and other files open with their associated application.
+
+**Debug mode / Profile scan operation / Logs location:** (Advanced preferences tab, Debug section)
+    Debug options are grouped in the Debug section of the Advanced tab. **Debug mode** adds
+    detailed debug logging after a restart; **Profile scan operation** records scan stage timings
+    and saves a ``.profile`` file for performance analysis; the logs link opens the application
+    data folder.
+
+**Clear Picture Cache / Clear File Hash Cache:**
+    Buttons on the Advanced preferences tab remove the picture analysis block and match caches
+    (``cached_pictures.db``) and/or the file hash cache (``hash_cache.db``). Clearing them forces
+    the corresponding data to be recomputed on the next scan. These actions are disabled while a
+    scan or other operation is running.
 
 **Can mix file kind:**
     If you check this box, duplicate groups are allowed to have files with different extensions. If
