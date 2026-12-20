@@ -5,7 +5,9 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 import logging
+import os
 
+import sqlite3
 from pytest import raises, skip
 from hscommon.testutil import eq_
 
@@ -84,7 +86,7 @@ class BaseTestCaseCache:
         c["foo"] = [[]] * 8
         c["bar"] = [[]] * 8
         c["baz"] = [[]] * 8
-        c.filter(lambda p: p != "bar")  # only 'bar' is removed
+        c.filter(lambda p: not p.endswith("bar"))  # only 'bar' is removed
         eq_(2, len(c))
         assert "foo" in c
         assert "baz" in c
@@ -116,6 +118,141 @@ class TestCaseSqliteCache(BaseTestCaseCache):
             return SqliteCache(dbname)
         else:
             return SqliteCache()
+
+    def test_update_existing_entry(self):
+        c = self.get_cache()
+        c["foo"] = [[(1, 2, 3)]] * 8
+        c["foo"] = [[(4, 5, 6)]] * 8
+        eq_([[(4, 5, 6)]] * 8, c["foo"])
+
+    def test_batch_commit_persists_entries(self, tmpdir):
+        dbname = str(tmpdir.join("batch.db"))
+        c = self.get_cache(dbname)
+        c.begin()
+        c["foo"] = [[(1, 2, 3)]] * 8
+        c["bar"] = [[(4, 5, 6)]] * 8
+        c.commit()
+        c.close()
+        c = self.get_cache(dbname)
+        try:
+            eq_([[(1, 2, 3)]] * 8, c["foo"])
+            eq_([[(4, 5, 6)]] * 8, c["bar"])
+        finally:
+            c.close()
+
+    def test_raw_access(self, tmpdir):
+        dbname = str(tmpdir.join("raw.db"))
+        c = self.get_cache(dbname)
+        blocks = [[(1, 2, 3), (4, 5, 6)]] + [[]] * 7
+        c["foo"] = blocks
+        try:
+            eq_(b"\x01\x02\x03\x04\x05\x06", c.get_raw("foo")[0])
+            eq_([(1, c.get_raw("foo"))], list(c.get_multiple_raw([c.get_id("foo")])))
+            eq_([], list(c.get_multiple_raw([])))
+        finally:
+            c.close()
+
+    def test_get_incomplete_paths(self):
+        c = self.get_cache()
+        c["full"] = [[(1, 2, 3)]] * 8
+        c["partial"] = [[(1, 2, 3)]] + [[]] * 7
+        eq_({os.path.realpath("partial")}, c.get_incomplete_paths())
+
+    def test_readonly_rejects_writes(self, tmpdir):
+        dbname = str(tmpdir.join("pictures.db"))
+        c = SqliteCache(dbname)
+        c["foo"] = [[(1, 2, 3)]] * 8
+        c.close()
+        c = SqliteCache(dbname, readonly=True)
+        try:
+            eq_([[(1, 2, 3)]] * 8, c["foo"])
+            with raises(sqlite3.OperationalError):
+                c["bar"] = [[]] * 8
+        finally:
+            c.close()
+
+    def test_purge_outdated_detects_subsecond_mtime(self, tmpdir):
+        path = tmpdir.join("picture.png")
+        path.write("not really an image")
+        c = self.get_cache()
+        c[str(path)] = [[(1, 2, 3)]] * 8
+        stat = os.stat(str(path))
+        os.utime(str(path), ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
+        c.purge_outdated()
+        assert str(path) not in c
+
+    def test_purge_outdated_detects_older_mtime_at_reused_path(self, tmpdir):
+        path = tmpdir.join("picture.png")
+        path.write("first version of the file")
+        c = self.get_cache()
+        c[str(path)] = [[(1, 2, 3)]] * 8
+        stored_mtime_ns = os.stat(str(path)).st_mtime_ns
+        path.write("different file occupying the same path")
+        # Simulate a rename/reuse where the replacement file has an older mtime.
+        os.utime(str(path), ns=(stored_mtime_ns - 1_000_000_000, stored_mtime_ns - 1_000_000_000))
+        c.purge_outdated()
+        assert str(path) not in c
+
+    def test_purge_outdated_keeps_unchanged_entry(self, tmpdir):
+        path = tmpdir.join("picture.png")
+        path.write("not really an image")
+        c = self.get_cache()
+        c[str(path)] = [[(1, 2, 3)]] * 8
+        c.purge_outdated()
+        assert str(path) in c
+
+    def test_canonical_path_key_unifies_symlink(self, tmpdir):
+        real = tmpdir.join("real.png")
+        real.write("not really an image")
+        link = tmpdir.join("link.png")
+        try:
+            os.symlink(str(real), str(link))
+        except OSError:
+            skip("symlinks not available")
+        dbname = str(tmpdir.join("symlink.db"))
+        blocks = [[(1, 2, 3)]] * 8
+        c = SqliteCache(dbname)
+        c[str(link)] = blocks
+        assert str(real) in c
+        assert str(link) in c
+        eq_(blocks, c[str(real)])
+        eq_({os.path.realpath(str(real))}, set(c))
+        c.close()
+
+    def test_purge_migrates_legacy_symlink_key_and_deduplicates(self, tmpdir):
+        real = tmpdir.join("real.png")
+        real.write("not really an image")
+        link = tmpdir.join("link.png")
+        try:
+            os.symlink(str(real), str(link))
+        except OSError:
+            skip("symlinks not available")
+        dbname = str(tmpdir.join("legacykey.db"))
+        c = SqliteCache(dbname)
+        mtime_ns = os.stat(str(real)).st_mtime_ns
+        encoded = [b"\x01\x02\x03"] * 8
+        for stored_path in (str(link), str(real)):
+            c.con.execute(
+                "INSERT INTO pictures(path, mtime_ns, blocks, blocks2, blocks3, blocks4, blocks5, blocks6, "
+                "blocks7, blocks8) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [stored_path, mtime_ns] + encoded,
+            )
+        c.purge_outdated()
+        eq_({os.path.realpath(str(real))}, set(c))
+        eq_([[(1, 2, 3)]] * 8, c[str(real)])
+        c.close()
+
+    def test_purge_vacuums_after_mass_invalidation(self, tmpdir):
+        dbname = str(tmpdir.join("mass.db"))
+        c = SqliteCache(dbname)
+        blocks = [[(1, 2, 3)] * 100] * 8
+        for i in range(200):
+            c[f"missing{i}.png"] = blocks
+        size_before = os.path.getsize(dbname)
+        c.purge_outdated()
+        c.close()
+        assert len(SqliteCache(dbname)) == 0
+        assert os.path.getsize(dbname) < size_before
 
     def test_corrupted_db(self, tmpdir, monkeypatch):
         # If we don't do this monkeypatching, we get a weird exception about trying to flush a
@@ -157,3 +294,45 @@ class TestCaseCacheSQLEscape:
             del c["foo'bar"]
         except KeyError:
             assert False
+
+
+class TestCaseMatchCache:
+    def test_save_load_roundtrip_and_fingerprint(self, tmpdir):
+        from core.pe.match_cache import MatchCache
+
+        path = str(tmpdir.join("cached_pictures.db"))
+        key_a = ("/photos/a.png", 111, 0)
+        key_b = ("/photos/b.png", 222, 0)
+        key_c = ("/photos/c.png", 333, 1)
+        cache = MatchCache(path)
+        # Pair given in reverse order must be stored canonically once.
+        assert cache.save("fp1", [key_a, key_b, key_c], [(key_b, key_a, 98), (key_a, key_b, 10)])
+        loaded = MatchCache(path)
+        assert loaded.load("fp1") is True
+        eq_({key_a, key_b, key_c}, loaded.manifest)
+        eq_([(key_a, key_b, 98)], loaded.matches)
+        # A different fingerprint (e.g. threshold changed) is not usable.
+        mismatched = MatchCache(path)
+        assert mismatched.load("fp2") is False
+        eq_(set(), mismatched.manifest)
+        eq_([], mismatched.matches)
+
+    def test_save_replaces_previous_manifest(self, tmpdir):
+        from core.pe.match_cache import MatchCache
+
+        path = str(tmpdir.join("cached_pictures.db"))
+        key_a = ("/photos/a.png", 111, 0)
+        key_b = ("/photos/b.png", 222, 0)
+        cache = MatchCache(path)
+        assert cache.save("fp1", [key_a, key_b], [(key_a, key_b, 95)])
+        assert cache.save("fp2", [key_a], [])
+        loaded = MatchCache(path)
+        assert loaded.load("fp2") is True
+        eq_({key_a}, loaded.manifest)
+        eq_([], loaded.matches)
+
+    def test_missing_file_loads_empty(self, tmpdir):
+        from core.pe.match_cache import MatchCache
+
+        cache = MatchCache(str(tmpdir.join("nope.db")))
+        assert cache.load("fp1") is False

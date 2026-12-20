@@ -9,7 +9,7 @@ from pytest import raises, skip
 from hscommon.testutil import eq_
 
 try:
-    from core.pe.block import avgdiff, getblocks2, NoBlocksError, DifferentBlockCountError
+    from core.pe.block import avgdiff, compare_packed, getblocks2, similarity, NoBlocksError, DifferentBlockCountError
 except ImportError:
     skip("Can't import the block module, probably hasn't been compiled.")
 
@@ -187,3 +187,127 @@ class TestCaseavgdiff:
         blocks1 = [ref, ref]
         blocks2 = [ref, ref]
         eq_(0, my_avgdiff(blocks1, blocks2))
+
+
+class TestCaseSimilarity:
+    def test_identical_blocks(self):
+        blocks = [(i % 256, (i * 3) % 256, (i * 7) % 256) for i in range(225)]
+        eq_(100, similarity(blocks, blocks))
+
+    def test_identical_flat_blocks(self):
+        red = [(255, 0, 0)] * 225
+        eq_(100, similarity(red, red))
+
+    def test_different_colors_score_below_identical(self):
+        black = [(0, 0, 0)] * 225
+        white = [(255, 255, 255)] * 225
+        assert similarity(black, white) < 80
+
+    def test_uniform_images_with_different_colors_do_not_match(self):
+        # A 1x1 solid image should not match a large differently-coloured image
+        # merely because both have zero luminance variance.
+        red = [(255, 0, 0)] * 225
+        dark_red = [(200, 20, 20)] * 225
+        assert similarity(red, dark_red) < 80
+
+    def test_similarity_penalizes_different_localized_colors_in_same_layout(self):
+        # Two landscape-style images can share the same luminance layout while
+        # differing in their block colors. They should not pass a 95% threshold.
+        base = []
+        different_colors = []
+        for y in range(15):
+            for x in range(15):
+                lum = 240 - y * 10
+                base.append((lum, lum, lum))
+                shift = ((x * 17 + y * 31) % 41) - 20
+                different_colors.append(
+                    (
+                        max(0, min(255, lum + shift)),
+                        max(0, min(255, lum - shift)),
+                        max(0, min(255, lum + shift // 2)),
+                    )
+                )
+        assert similarity(base, different_colors) < 95
+        bright = [(min(255, r + 3), min(255, g + 3), min(255, b + 3)) for r, g, b in base]
+        assert similarity(base, bright) >= 95
+
+    def test_compare_packed_matches_list_similarity(self):
+        def pack(blocks):
+            return b"".join(bytes(pixel) for pixel in blocks)
+
+        base = [(i % 256, (i * 3) % 256, (i * 7) % 256) for i in range(225)]
+        bright = [(min(255, r + 3), min(255, g + 3), min(255, b + 3)) for r, g, b in base]
+        different = [(255 - r, g, b) for r, g, b in base]
+        pictures = [
+            (1, False, (pack(base),) + (b"",) * 7),
+            (2, False, (pack(bright),) + (b"",) * 7),
+            (3, False, (pack(different),) + (b"",) * 7),
+        ]
+        threshold = similarity(base, bright)
+        results, pairs, prefiltered, calls, _, _ = compare_packed(pictures, None, threshold, False, True, None)
+        eq_([(1, 2, threshold)], results)
+        eq_(3, pairs)
+        eq_(3, calls)
+
+    def test_compare_packed_rotated_orientation(self):
+        def pack(blocks):
+            return b"".join(bytes(pixel) for pixel in blocks)
+
+        upright = [(i % 256, (i * 3) % 256, (i * 7) % 256) for i in range(225)]
+        rotated = list(reversed(upright))
+        ref_blocks = [pack(rotated), b"", b"", pack(upright), b"", b"", b"", b""]
+        other_blocks = [pack(upright)] + [b""] * 7
+        results = compare_packed(
+            [(1, False, tuple(ref_blocks))],
+            [(2, False, tuple(other_blocks))],
+            95,
+            True,
+            False,
+            None,
+        )
+        eq_([(1, 2, 100)], results)
+
+    def test_compare_packed_rotation_modes_limit_orientations(self):
+        def pack(blocks):
+            return b"".join(bytes(pixel) for pixel in blocks)
+
+        upright = [(i % 256, (i * 3) % 256, (i * 7) % 256) for i in range(225)]
+        rotated = list(reversed(upright))
+        other = [(2, False, tuple([pack(upright)] + [b""] * 7))]
+
+        def ref_with_slot(slot):
+            blocks = [pack(rotated)] + [b""] * 7
+            blocks[slot] = pack(upright)
+            return [(1, False, tuple(blocks))]
+
+        def matches(ref, mode):
+            return compare_packed(ref, other, 95, mode, False, None)
+
+        # Slot 5 is a ±90° rotation (orientation 6): only modes >= 1 match.
+        eq_([], matches(ref_with_slot(5), 0))
+        eq_([(1, 2, 100)], matches(ref_with_slot(5), 1))
+        # Slot 2 is a 180° rotation (orientation 3): needs mode >= 2.
+        eq_([], matches(ref_with_slot(2), 1))
+        eq_([(1, 2, 100)], matches(ref_with_slot(2), 2))
+        # Slot 3 is a mirrored orientation (orientation 4): only mode 3
+        # (and legacy True) matches.
+        eq_([], matches(ref_with_slot(3), 2))
+        eq_([(1, 2, 100)], matches(ref_with_slot(3), 3))
+        eq_([(1, 2, 100)], matches(ref_with_slot(3), True))
+
+    def test_compare_packed_pause_callback_errors_propagate(self):
+        packed = bytes([128, 64, 32]) * 225
+        pictures = [(i, False, (packed,) + (b"",) * 7) for i in range(200)]
+
+        def fail_pause():
+            raise RuntimeError("paused")
+
+        with raises(RuntimeError):
+            compare_packed(pictures, pictures, 95, False, False, fail_pause)
+
+    def test_errors(self):
+        b = (0, 0, 0)
+        with raises(NoBlocksError):
+            similarity([], [])
+        with raises(DifferentBlockCountError):
+            similarity([b, b], [b])

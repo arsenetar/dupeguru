@@ -5,11 +5,13 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 import logging
+from PIL import Image
+
 from hscommon.util import get_file_ext, format_size
 
 from core.util import format_timestamp, format_perc, format_dupe_count
 from core import fs
-from core.pe import exif
+from core.pe import exif, image
 
 # This global value is set by the platform-specific subclasser of the Photo base class
 PLAT_SPECIFIC_PHOTO_CLASS = None
@@ -26,27 +28,20 @@ def get_delta_dimensions(value, ref_value):
 class Photo(fs.File):
     INITIAL_INFO = fs.File.INITIAL_INFO.copy()
     INITIAL_INFO.update({"dimensions": (0, 0), "exif_timestamp": ""})
-    __slots__ = fs.File.__slots__ + tuple(INITIAL_INFO.keys())
+    __slots__ = fs.File.__slots__ + tuple(INITIAL_INFO.keys()) + ("_cached_orientation", "cache_id")
 
-    # These extensions are supported on all platforms
-    HANDLED_EXTS = {"png", "jpg", "jpeg", "gif", "bmp", "tiff", "tif", "webp"}
+    # These extensions are supported on all platforms (plus optional plugin formats)
+    HANDLED_EXTS = image.get_supported_extensions()
 
     def _plat_get_dimensions(self):
-        raise NotImplementedError()
+        return image.get_dimensions(self.path)
 
-    def _plat_get_blocks(self, block_count_per_side, orientation):
-        raise NotImplementedError()
+    def _plat_get_blocks(self, block_count_per_side, orientation, jpeg_downscale=False):
+        return image.get_blocks(self.path, block_count_per_side, orientation, jpeg_downscale=jpeg_downscale)
 
     def get_orientation(self):
         if not hasattr(self, "_cached_orientation"):
-            try:
-                with self.path.open("rb") as fp:
-                    exifdata = exif.get_fields(fp)
-                    # the value is a list (probably one-sized) of ints
-                    orientations = exifdata["Orientation"]
-                    self._cached_orientation = orientations[0]
-            except Exception:  # Couldn't read EXIF data, no transforms
-                self._cached_orientation = 0
+            self._cached_orientation = image.get_orientation(self.path)
         return self._cached_orientation
 
     def _get_exif_timestamp(self):
@@ -55,7 +50,15 @@ class Photo(fs.File):
                 exifdata = exif.get_fields(fp)
                 return exifdata["DateTimeOriginal"]
         except Exception:
-            logging.info("Couldn't read EXIF of picture: %s", self.path)
+            try:
+                with Image.open(self.path) as im:
+                    exif_data = im.getexif()
+                    timestamp = exif_data.get(36867) or exif_data.get(306)
+                    if timestamp:
+                        return str(timestamp)
+            except Exception:
+                pass
+            logging.info("Couldn't read EXIF of picture")
         return ""
 
     @classmethod
@@ -94,14 +97,15 @@ class Photo(fs.File):
     def _read_info(self, field):
         fs.File._read_info(self, field)
         if field == "dimensions":
+            # _plat_get_dimensions() already accounts for EXIF orientation.
             self.dimensions = self._plat_get_dimensions()
-            if self.get_orientation() in {5, 6, 7, 8}:
-                self.dimensions = (self.dimensions[1], self.dimensions[0])
         elif field == "exif_timestamp":
             self.exif_timestamp = self._get_exif_timestamp()
 
-    def get_blocks(self, block_count_per_side, orientation: int = None):
+    def get_blocks(self, block_count_per_side, orientation: int | None = None, jpeg_downscale: bool = False):
         if orientation is None:
-            return self._plat_get_blocks(block_count_per_side, self.get_orientation())
-        else:
-            return self._plat_get_blocks(block_count_per_side, orientation)
+            orientation = 1  # images are already auto-oriented by the decoder
+        return self._plat_get_blocks(block_count_per_side, orientation, jpeg_downscale=jpeg_downscale)
+
+    def get_blocks_for_orientations(self, block_count_per_side, orientations):
+        return image.get_blocks_for_orientations(self.path, block_count_per_side, orientations)

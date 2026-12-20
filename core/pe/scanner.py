@@ -15,6 +15,10 @@ class ScannerPE(Scanner):
     cache_path = None
     match_scaled = False
     match_rotated = False
+    match_rotation = 0
+    max_workers = 0
+    profile_scan = False
+    use_jpeg_downscale = True
 
     @staticmethod
     def get_scan_options():
@@ -25,13 +29,17 @@ class ScannerPE(Scanner):
 
     def _getmatches(self, files, j):
         if self.scan_type == ScanType.FUZZYBLOCK:
+            rotation_mode = matchblock._rotation_mode(self.match_rotated, self.match_rotation or None)
             return matchblock.getmatches(
                 files,
                 cache_path=self.cache_path,
                 threshold=self.min_match_percentage,
                 match_scaled=self.match_scaled,
-                match_rotated=self.match_rotated,
+                match_rotation=rotation_mode,
                 j=j,
+                max_workers=self.max_workers,
+                profile_scan=self.profile_scan,
+                jpeg_downscale=self.use_jpeg_downscale,
             )
         elif self.scan_type == ScanType.EXIFTIMESTAMP:
             return matchexif.getmatches(files, self.match_scaled, j)
