@@ -7,9 +7,9 @@
 import sys
 import os.path as op
 
-from PyQt5.QtCore import QTimer, QObject, QUrl, pyqtSignal, Qt
-from PyQt5.QtGui import QColor, QDesktopServices, QPalette
-from PyQt5.QtWidgets import QApplication, QFileDialog, QDialog, QMessageBox, QStyleFactory, QToolTip
+from PyQt6.QtCore import QTimer, QObject, QUrl, pyqtSignal, Qt
+from PyQt6.QtGui import QColor, QDesktopServices, QPalette
+from PyQt6.QtWidgets import QApplication, QFileDialog, QDialog, QMessageBox, QStyleFactory, QToolTip
 
 from hscommon.trans import trget
 from hscommon import desktop, plat
@@ -99,6 +99,7 @@ class DupeGuru(QObject):
 
         parent_window.show()
         self.model.load()
+        self.directories_dialog.sync_from_model()
 
         self.SIGTERM.connect(self.handleSIGTERM)
 
@@ -115,7 +116,7 @@ class DupeGuru(QObject):
             ("actionQuit", "Ctrl+Q", "", tr("Quit"), self.quitTriggered),
             (
                 "actionPreferences",
-                "Ctrl+P",
+                "Ctrl+,",
                 "",
                 tr("Options"),
                 self.preferencesTriggered,
@@ -172,9 +173,7 @@ class DupeGuru(QObject):
         )  # threshold is in MB. The Scanner wants bytes
         big_file_size_threshold = self.prefs.big_file_size_threshold if self.prefs.big_file_partial_hashes else 0
         self.model.options["big_file_size_threshold"] = (
-            big_file_size_threshold
-            * 1024
-            * 1024
+            big_file_size_threshold * 1024 * 1024
             # threshold is in MiB. The scanner wants bytes
         )
         scanned_tags = set()
@@ -193,11 +192,18 @@ class DupeGuru(QObject):
         self.model.options["scanned_tags"] = scanned_tags
         self.model.options["match_scaled"] = self.prefs.match_scaled
         self.model.options["match_rotated"] = self.prefs.match_rotated
+        self.model.options["match_rotation"] = self.prefs.match_rotation_mode
         self.model.options["include_exists_check"] = self.prefs.include_exists_check
         self.model.options["rehash_ignore_mtime"] = self.prefs.rehash_ignore_mtime
+        self.model.options["max_workers"] = self.prefs.max_workers
+        self.model.options["use_jpeg_downscale"] = self.prefs.use_jpeg_downscale
 
         if self.details_dialog:
             self.details_dialog.update_options()
+
+        result_window = getattr(self, "resultWindow", None)
+        if result_window is not None and hasattr(result_window, "apply_checkering"):
+            result_window.apply_checkering()
 
         self._set_style("dark" if self.prefs.use_dark_style else "light")
 
@@ -226,18 +232,18 @@ class DupeGuru(QObject):
             QApplication.setStyle(QStyleFactory.create("Fusion"))
             palette = QApplication.style().standardPalette()
             palette.setColor(QPalette.ColorRole.Window, QColor(53, 53, 53))
-            palette.setColor(QPalette.ColorRole.WindowText, Qt.white)
+            palette.setColor(QPalette.ColorRole.WindowText, Qt.GlobalColor.white)
             palette.setColor(QPalette.ColorRole.Base, QColor(25, 25, 25))
             palette.setColor(QPalette.ColorRole.AlternateBase, QColor(53, 53, 53))
             palette.setColor(QPalette.ColorRole.ToolTipBase, QColor(53, 53, 53))
-            palette.setColor(QPalette.ColorRole.ToolTipText, Qt.white)
-            palette.setColor(QPalette.ColorRole.Text, Qt.white)
+            palette.setColor(QPalette.ColorRole.ToolTipText, Qt.GlobalColor.white)
+            palette.setColor(QPalette.ColorRole.Text, Qt.GlobalColor.white)
             palette.setColor(QPalette.ColorRole.Button, QColor(53, 53, 53))
-            palette.setColor(QPalette.ColorRole.ButtonText, Qt.white)
-            palette.setColor(QPalette.ColorRole.BrightText, Qt.red)
+            palette.setColor(QPalette.ColorRole.ButtonText, Qt.GlobalColor.white)
+            palette.setColor(QPalette.ColorRole.BrightText, Qt.GlobalColor.red)
             palette.setColor(QPalette.ColorRole.Link, QColor(42, 130, 218))
             palette.setColor(QPalette.ColorRole.Highlight, QColor(42, 130, 218))
-            palette.setColor(QPalette.ColorRole.HighlightedText, Qt.black)
+            palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.black)
             palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor(164, 166, 168))
             palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(164, 166, 168))
             palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(164, 166, 168))
@@ -258,11 +264,11 @@ class DupeGuru(QObject):
     def remove_selected(self):
         self.model.remove_selected(self)
 
-    def confirm(self, title, msg, default_button=QMessageBox.Yes):
+    def confirm(self, title, msg, default_button=QMessageBox.StandardButton.Yes):
         active = QApplication.activeWindow()
-        buttons = QMessageBox.Yes | QMessageBox.No
+        buttons = QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         answer = QMessageBox.question(active, title, msg, buttons, default_button)
-        return answer == QMessageBox.Yes
+        return answer == QMessageBox.StandardButton.Yes
 
     def invokeCustomCommand(self):
         self.model.invoke_custom_command()
@@ -270,6 +276,7 @@ class DupeGuru(QObject):
     def show_details(self):
         if self.details_dialog is not None:
             if not self.details_dialog.isVisible():
+                self.details_dialog.set_embedded(self.prefs.details_dialog_embedded)
                 self.details_dialog.show()
             else:
                 self.details_dialog.hide()
@@ -329,7 +336,7 @@ class DupeGuru(QObject):
     def clearCacheTriggered(self):
         title = tr("Clear Cache")
         msg = tr("Do you really want to clear the cache? This will remove all cached file hashes and picture analysis.")
-        if self.confirm(title, msg, QMessageBox.No):
+        if self.confirm(title, msg, QMessageBox.StandardButton.No):
             self.model.clear_picture_cache()
             self.model.clear_hash_cache()
             active = QApplication.activeWindow()
@@ -366,7 +373,7 @@ class DupeGuru(QObject):
         )
         preferences_dialog.load()
         result = preferences_dialog.exec()
-        if result == QDialog.Accepted:
+        if result == QDialog.DialogCode.Accepted:
             preferences_dialog.save()
             self.prefs.save()
             self._update_options()
@@ -410,26 +417,48 @@ class DupeGuru(QObject):
     def ask_yes_no(self, prompt):
         return self.confirm("", prompt)
 
-    def create_results_window(self):
-        """Creates resultWindow and details_dialog depending on the selected ``app_mode``."""
+    def _remove_result_tab(self):
+        if self.use_tabs and self.main_window is not None:
+            # Remove the old page now (deleteLater is deferred, so the
+            # stale tab and its disabled menu copies would otherwise
+            # linger alongside the new results window).
+            old_index = self.main_window.indexOfWidget(self.resultWindow)
+            if old_index >= 0:
+                if isinstance(self.main_window, TabBarWindow):
+                    self.main_window.removeWidget(self.resultWindow)
+                else:
+                    self.main_window.removeTab(old_index)
+            self.resultWindow.deleteLater()
+        elif not self.use_tabs:
+            self.resultWindow.setParent(None)
+
+    def _close_old_result_windows(self):
         if self.details_dialog is not None:
             # The object is not deleted entirely, avoid saving its geometry in the future
             # self.willSavePrefs.disconnect(self.details_dialog.appWillSavePrefs)
             # or simply delete it on close which is probably cleaner:
-            self.details_dialog.setAttribute(Qt.WA_DeleteOnClose)
+            self.details_dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             self.details_dialog.close()
             # if we don't do the following, Qt will crash when we recreate the Results dialog
             self.details_dialog.setParent(None)
         if self.resultWindow is not None:
             self.resultWindow.close()
-            # This is better for tabs, as it takes care of duplicate items in menu bar
-            self.resultWindow.deleteLater() if self.use_tabs else self.resultWindow.setParent(None)
-        if self.use_tabs:
+            self._remove_result_tab()
+
+    def create_results_window(self):
+        """Creates resultWindow and details_dialog depending on the selected ``app_mode``."""
+        self._close_old_result_windows()
+        if self.use_tabs and self.main_window is not None:
             self.resultWindow = self.main_window.createPage("ResultWindow", parent=self.main_window, app=self)
         else:  # We don't use a tab widget, regular floating QMainWindow
             self.resultWindow = ResultWindow(self.directories_dialog, self)
             self.directories_dialog._updateActionsState()
         self.details_dialog = self._get_details_dialog_class()(self.resultWindow, self)
+        if self.use_tabs:
+            # Docking the details dialog into the results page may lazily
+            # create the page's own empty menu bar; drop it (see
+            # ResultWindow.showEvent).
+            self.resultWindow.setMenuBar(None)
 
     def show_results_window(self):
         self.showResultsWindow()
@@ -438,7 +467,7 @@ class DupeGuru(QObject):
         self.problemDialog.show()
 
     def select_dest_folder(self, prompt):
-        flags = QFileDialog.ShowDirsOnly
+        flags = QFileDialog.Option.ShowDirsOnly
         return QFileDialog.getExistingDirectory(self.resultWindow, prompt, "", flags)
 
     def select_dest_file(self, prompt, extension):

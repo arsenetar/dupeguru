@@ -6,8 +6,8 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QHeaderView
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QHeaderView
 
 
 class Column:
@@ -16,10 +16,11 @@ class Column:
         attrname,
         default_width,
         editor=None,
-        alignment=Qt.AlignLeft,
+        alignment=Qt.AlignmentFlag.AlignLeft,
         cant_truncate=False,
         painter=None,
         resize_to_fit=False,
+        fixed_width=None,
     ):
         self.attrname = attrname
         self.default_width = default_width
@@ -31,13 +32,16 @@ class Column:
         # This is to indicate, during printing, that a column can't have its data truncated.
         self.cant_truncate = cant_truncate
         self.resize_to_fit = resize_to_fit
+        # When set, the column stays at this exact width (used e.g. for the
+        # checkbox-only "marked" column) regardless of saved preferences.
+        self.fixed_width = fixed_width
 
 
 class Columns:
     def __init__(self, model, columns, header_view):
         self.model = model
         self._header_view = header_view
-        self._header_view.setDefaultAlignment(Qt.AlignLeft)
+        self._header_view.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft)
 
         def setspecs(col, modelcol):
             modelcol.default_width = col.default_width
@@ -46,6 +50,7 @@ class Columns:
             modelcol.resize_to_fit = col.resize_to_fit
             modelcol.alignment = col.alignment
             modelcol.cant_truncate = col.cant_truncate
+            modelcol.fixed_width = getattr(col, "fixed_width", None)
 
         if columns:
             for col in columns:
@@ -61,8 +66,16 @@ class Columns:
 
         # See moneyguru #14 and #15.  This was added in order to allow automatic resizing of columns.
         for column in self.model.column_list:
-            if column.resize_to_fit:
-                self._header_view.setSectionResizeMode(column.logical_index, QHeaderView.ResizeToContents)
+            if getattr(column, "fixed_width", None):
+                self._header_view.setSectionResizeMode(column.logical_index, QHeaderView.ResizeMode.Fixed)
+            elif column.resize_to_fit:
+                self._header_view.setSectionResizeMode(column.logical_index, QHeaderView.ResizeMode.ResizeToContents)
+
+    def _apply_fixed_widths(self):
+        for column in self.model.column_list:
+            fixed_width = getattr(column, "fixed_width", None)
+            if fixed_width:
+                self._header_view.resizeSection(column.logical_index, fixed_width)
 
     # --- Public
     def set_columns_width(self, widths):
@@ -71,7 +84,10 @@ class Columns:
         if not widths:
             widths = [column.default_width for column in columns]
         for column, width in zip(columns, widths):
-            if width == 0:  # column was hidden before.
+            fixed_width = getattr(column, "fixed_width", None)
+            if fixed_width:
+                width = fixed_width
+            elif width == 0:  # column was hidden before.
                 width = column.default_width
             self._header_view.resizeSection(column.logical_index, width)
 
@@ -101,6 +117,7 @@ class Columns:
         if not any(widths):
             widths = None
         self.set_columns_width(widths)
+        self._apply_fixed_widths()
         for column in self.model.column_list:
             visible = self.model.column_is_visible(column.name)
             self._header_view.setSectionHidden(column.logical_index, not visible)

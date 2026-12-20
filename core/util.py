@@ -13,7 +13,6 @@ import urllib.error
 import json
 import semantic_version
 import logging
-from typing import Union
 
 from hscommon.util import escape, format_time_decimal
 
@@ -90,10 +89,12 @@ def fix_surrogate_encoding(s, encoding="utf-8"):
 
 
 def executable_folder():
-    return os.path.dirname(os.path.abspath(sys.argv[0]))
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def check_for_update(current_version: str, include_prerelease: bool = False) -> Union[None, dict]:
+def check_for_update(current_version: str, include_prerelease: bool = False) -> dict | None:
     request = urllib.request.Request(
         "https://api.github.com/repos/arsenetar/dupeguru/releases",
         headers={"Accept": "application/vnd.github.v3+json"},

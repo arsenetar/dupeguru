@@ -4,16 +4,16 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtWidgets import QApplication, QDockWidget
-from PyQt5.QtCore import Qt, QRect, QObject, pyqtSignal
-from PyQt5.QtGui import QColor
+from PyQt6.QtWidgets import QApplication, QDockWidget
+from PyQt6.QtCore import Qt, QRect, QObject, pyqtSignal
+from PyQt6.QtGui import QColor, QPalette
 
 from hscommon import trans
-from hscommon.plat import ISLINUX
+from qt.util import create_qsettings, REFERENCE_GREEN
+from hscommon.plat import ISLINUX, ISWINDOWS
 from core.app import AppMode
 from core.scanner import ScanType
 from hscommon.util import tryint
-from qt.util import create_qsettings
 
 
 def get_langnames():
@@ -66,6 +66,20 @@ def _adjust_after_deserialization(v):
         else:
             return tryint(v, v)
     return v
+
+
+def _deserialize_dock_area(value):
+    # QSettings can return Qt6 enum values as plain ints (or strings from older configs).
+    if isinstance(value, Qt.DockWidgetArea):
+        return value
+    if isinstance(value, str):
+        member = getattr(Qt.DockWidgetArea, value, None)
+        if member is not None:
+            return member
+    try:
+        return Qt.DockWidgetArea(int(value))
+    except (TypeError, ValueError):
+        return Qt.DockWidgetArea.NoDockWidgetArea
 
 
 class PreferencesBase(QObject):
@@ -133,30 +147,127 @@ class PreferencesBase(QObject):
         # and the other 4 are (x, y, w, h).
         m = 1 if widget.isMaximized() else 0
         d = 1 if isinstance(widget, QDockWidget) and not widget.isFloating() else 0
-        area = widget.parent.dockWidgetArea(widget) if d else 0
+        area = _deserialize_dock_area(widget.parent.dockWidgetArea(widget) if d else 0)
         r = widget.geometry()
         rect_as_list = [r.x(), r.y(), r.width(), r.height()]
-        self.set_value(name, [m, d, area] + rect_as_list)
+        self.set_value(name, [m, d, area.value] + rect_as_list)
 
     def restoreGeometry(self, name, widget):
         geometry = self.get_value(name)
         if geometry and len(geometry) == 7:
             m, d, area, x, y, w, h = geometry
             if m:
-                widget.setWindowState(Qt.WindowMaximized)
+                widget.setWindowState(Qt.WindowState.WindowMaximized)
             else:
                 r = QRect(x, y, w, h)
                 widget.setGeometry(r)
                 if isinstance(widget, QDockWidget):
                     # Inform of the previous dock state and the area used
-                    return bool(d), area
-        return False, 0
+                    return bool(d), _deserialize_dock_area(area)
+        return False, Qt.DockWidgetArea.NoDockWidgetArea
 
 
 class Preferences(PreferencesBase):
+    @staticmethod
+    def _default_background_color():
+        app = QApplication.instance()
+        if app is not None:
+            return app.palette().color(QPalette.ColorRole.Base)
+        return QColor(Qt.GlobalColor.white)
+
+    def _set_match_rotation(self, value):
+        """Set the maximum picture rotation to match ("off"/"90"/"180"/"all").
+
+        The legacy boolean ``match_rotated`` is kept in sync: True meant all
+        eight orientations, so it maps to "all".
+        """
+        if value is True:
+            rotation = "all"
+        elif value is False or value is None:
+            rotation = "off"
+        elif isinstance(value, int):
+            rotation = {0: "off", 1: "90", 2: "180", 3: "all", 90: "90", 180: "180", 360: "all"}.get(value, "off")
+        else:
+            text = str(value).strip().lower()
+            rotation = {
+                "off": "off",
+                "none": "off",
+                "false": "off",
+                "0": "off",
+                "90": "90",
+                "±90": "90",
+                "180": "180",
+                "all": "all",
+                "true": "all",
+                "360": "all",
+            }.get(text, "off")
+        self.match_rotation = rotation
+        self.match_rotated = rotation != "off"
+
+    @property
+    def match_rotation_mode(self):
+        return {"off": 0, "90": 1, "180": 2, "all": 3}.get(getattr(self, "match_rotation", "off"), 0)
+
+    def _load_platform_values(self, get):
+        # The dark-style option only exists (and is only applied) on Windows;
+        # elsewhere the platform theme is used as-is, so don't persist the key.
+        if ISWINDOWS:
+            self.use_dark_style = get("UseDarkStyle", False)
+        else:
+            self.use_dark_style = False
+            if self._settings.contains("UseDarkStyle"):
+                self._settings.remove("UseDarkStyle")
+        # On Windows and MacOS, use internal icons by default
+        self.details_dialog_override_theme_icons = (
+            get("DetailsDialogOverrideThemeIcons", self.details_dialog_override_theme_icons) if ISLINUX else True
+        )
+
+    def _load_rotation(self, get):
+        rotation = get("MatchRotation", None)
+        if rotation is None:
+            # Legacy boolean: True allowed all eight orientations.
+            rotation = get("MatchRotated", False)
+        self._set_match_rotation(rotation)
+
+    def _snapshot_result_column_widths(self):
+        # Snapshot saved result-column widths as of this load. Later saves
+        # during the session (recreated result windows) must not change
+        # whether the saved widths count as user-customized.
+        self._result_column_saved_widths = {}
+        for key in self._settings.allKeys():
+            parts = key.split(".")
+            if len(parts) == 3 and parts[0].startswith("ResultTable") and parts[1] == "Columns":
+                value = self._settings.value(key)
+                if isinstance(value, dict) and "width" in value:
+                    self._result_column_saved_widths[(parts[0], parts[2])] = value["width"]
+
+    def _apply_default_migrations(self, get):
+        if not get("DefaultsMigration2", False):
+            # One-time migration to the new defaults for configs saved by
+            # earlier builds: reference rows use the default background
+            # color instead of light gray, and details start embedded.
+            # The marker saved below lets users change these afterwards.
+            if self.result_table_ref_background_color == QColor(Qt.GlobalColor.lightGray):
+                self.result_table_ref_background_color = self._default_background_color()
+            self.details_dialog_embedded = True
+        if not get("DefaultsMigration3", False):
+            # One-time migration from the old pure-blue reference foreground.
+            if self.result_table_ref_foreground_color == QColor(Qt.GlobalColor.blue):
+                self.result_table_ref_foreground_color = REFERENCE_GREEN
+        if not get("DefaultsMigration4", False):
+            # One-time migration from the interim lighter blue to green;
+            # green does not clash with the selection highlight color.
+            if self.result_table_ref_foreground_color in (
+                QColor(Qt.GlobalColor.blue),
+                QColor(100, 170, 255),
+            ):
+                self.result_table_ref_foreground_color = REFERENCE_GREEN
+
     def _load_values(self, settings):
         get = self.get_value
         self.filter_hardness = get("FilterHardness", self.filter_hardness)
+        self.max_workers = get("MaxWorkers", self.max_workers)
+        self.use_jpeg_downscale = get("UsePictureDownscale", self.use_jpeg_downscale)
         self.mix_file_kind = get("MixFileKind", self.mix_file_kind)
         self.ignore_hardlink_matches = get("IgnoreHardlinkMatches", self.ignore_hardlink_matches)
         self.use_regexp = get("UseRegexp", self.use_regexp)
@@ -171,19 +282,13 @@ class Preferences(PreferencesBase):
         if not self.language and trans.installed_lang:
             self.language = trans.installed_lang
         self.portable = get("Portable", False)
-        self.use_dark_style = get("UseDarkStyle", False)
+        self._load_platform_values(get)
         self.use_native_dialogs = get("UseNativeDialogs", True)
 
         self.tableFontSize = get("TableFontSize", self.tableFontSize)
         self.reference_bold_font = get("ReferenceBoldFont", self.reference_bold_font)
         self.details_dialog_titlebar_enabled = get("DetailsDialogTitleBarEnabled", self.details_dialog_titlebar_enabled)
-        self.details_dialog_vertical_titlebar = get(
-            "DetailsDialogVerticalTitleBar", self.details_dialog_vertical_titlebar
-        )
-        # On Windows and MacOS, use internal icons by default
-        self.details_dialog_override_theme_icons = (
-            get("DetailsDialogOverrideThemeIcons", self.details_dialog_override_theme_icons) if ISLINUX else True
-        )
+        self.details_dialog_embedded = get("DetailsDialogEmbedded", self.details_dialog_embedded)
         self.details_table_delta_foreground_color = get(
             "DetailsTableDeltaForegroundColor", self.details_table_delta_foreground_color
         )
@@ -225,10 +330,16 @@ class Preferences(PreferencesBase):
         self.scan_tag_genre = get("ScanTagGenre", self.scan_tag_genre)
         self.scan_tag_year = get("ScanTagYear", self.scan_tag_year)
         self.match_scaled = get("MatchScaled", self.match_scaled)
-        self.match_rotated = get("MatchRotated", self.match_rotated)
+        self._load_rotation(get)
+        self.result_table_checkering = get("ResultTableCheckering", self.result_table_checkering)
+        self.result_table_group_checkering = get("ResultTableGroupCheckering", self.result_table_group_checkering)
+        self._snapshot_result_column_widths()
+        self._apply_default_migrations(get)
 
     def reset(self):
         self.filter_hardness = 95
+        self.max_workers = 0
+        self.use_jpeg_downscale = True
         self.mix_file_kind = True
         self.use_regexp = False
         self.ignore_hardlink_matches = False
@@ -246,13 +357,15 @@ class Preferences(PreferencesBase):
         self.tableFontSize = QApplication.font().pointSize()
         self.reference_bold_font = True
         self.details_dialog_titlebar_enabled = True
-        self.details_dialog_vertical_titlebar = True
+        self.details_dialog_embedded = True
         self.details_table_delta_foreground_color = QColor(250, 20, 20)  # red
         # By default use internal icons on platforms other than Linux for now
         self.details_dialog_override_theme_icons = False if not ISLINUX else True
         self.details_dialog_viewers_show_scrollbars = True
-        self.result_table_ref_foreground_color = QColor(Qt.blue)
-        self.result_table_ref_background_color = QColor(Qt.lightGray)
+        self.result_table_ref_foreground_color = REFERENCE_GREEN
+        self.result_table_ref_background_color = self._default_background_color()
+        self.result_table_checkering = True
+        self.result_table_group_checkering = False
         self.result_table_delta_foreground_color = QColor(255, 142, 40)  # orange
         self.resultWindowIsMaximized = False
         self.resultWindowRect = None
@@ -278,11 +391,13 @@ class Preferences(PreferencesBase):
         self.scan_tag_genre = False
         self.scan_tag_year = False
         self.match_scaled = False
-        self.match_rotated = False
+        self._set_match_rotation("off")
 
     def _save_values(self, settings):
         set_ = self.set_value
         set_("FilterHardness", self.filter_hardness)
+        set_("MaxWorkers", self.max_workers)
+        set_("UsePictureDownscale", self.use_jpeg_downscale)
         set_("MixFileKind", self.mix_file_kind)
         set_("IgnoreHardlinkMatches", self.ignore_hardlink_matches)
         set_("UseRegexp", self.use_regexp)
@@ -295,18 +410,24 @@ class Preferences(PreferencesBase):
         set_("CustomCommand", self.custom_command)
         set_("Language", self.language)
         set_("Portable", self.portable)
-        set_("UseDarkStyle", self.use_dark_style)
+        if ISWINDOWS:
+            set_("UseDarkStyle", self.use_dark_style)
+        set_("DefaultsMigration2", True)
+        set_("DefaultsMigration3", True)
+        set_("DefaultsMigration4", True)
         set_("UseNativeDialogs", self.use_native_dialogs)
 
         set_("TableFontSize", self.tableFontSize)
         set_("ReferenceBoldFont", self.reference_bold_font)
         set_("DetailsDialogTitleBarEnabled", self.details_dialog_titlebar_enabled)
-        set_("DetailsDialogVerticalTitleBar", self.details_dialog_vertical_titlebar)
+        set_("DetailsDialogEmbedded", self.details_dialog_embedded)
         set_("DetailsDialogOverrideThemeIcons", self.details_dialog_override_theme_icons)
         set_("DetailsDialogViewersShowScrollbars", self.details_dialog_viewers_show_scrollbars)
         set_("DetailsTableDeltaForegroundColor", self.details_table_delta_foreground_color)
         set_("ResultTableRefForegroundColor", self.result_table_ref_foreground_color)
         set_("ResultTableRefBackgroundColor", self.result_table_ref_background_color)
+        set_("ResultTableCheckering", self.result_table_checkering)
+        set_("ResultTableGroupCheckering", self.result_table_group_checkering)
         set_("ResultTableDeltaForegroundColor", self.result_table_delta_foreground_color)
         set_("ResultWindowIsMaximized", self.resultWindowIsMaximized)
         set_("MainWindowIsMaximized", self.mainWindowIsMaximized)
@@ -333,6 +454,7 @@ class Preferences(PreferencesBase):
         set_("ScanTagYear", self.scan_tag_year)
         set_("MatchScaled", self.match_scaled)
         set_("MatchRotated", self.match_rotated)
+        set_("MatchRotation", self.match_rotation)
 
     # scan_type is special because we save it immediately when we set it.
     def get_scan_type(self, app_mode):

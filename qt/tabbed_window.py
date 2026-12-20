@@ -2,14 +2,15 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import QRect, pyqtSlot, Qt, QEvent
-from PyQt5.QtWidgets import (
+from PyQt6.QtCore import QCoreApplication, QRect, pyqtSlot, Qt, QEvent
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
     QMainWindow,
     QTabWidget,
     QMenu,
+    QMenuBar,
     QTabBar,
     QStackedWidget,
 )
@@ -32,6 +33,7 @@ class TabWindow(QMainWindow):
         self.menuList = set()
         self.last_index = -1
         self.previous_widget_actions = set()
+        self._known_specific_actions = set()
         self._setupUi()
         self.app.willSavePrefs.connect(self.appWillSavePrefs)
 
@@ -45,10 +47,19 @@ class TabWindow(QMainWindow):
                 tr("Show tab bar"),
                 self.toggleTabBar,
             ),
+            ("actionNextTab", "Ctrl+Tab", "", tr("Next Tab"), self.nextTab),
+            ("actionPreviousTab", "Ctrl+Shift+Tab", "", tr("Previous Tab"), self.previousTab),
+            ("actionCloseTab", "Ctrl+W", "", tr("Close Tab"), self.closeCurrentTab),
         ]
         create_actions(ACTIONS, self)
         self.actionToggleTabs.setCheckable(True)
         self.actionToggleTabs.setChecked(True)
+        # Register the tab actions on the window so their shortcuts are
+        # active (an unregistered QAction's shortcut never fires), with
+        # application-wide context so they work from any focused widget.
+        for action in (self.actionNextTab, self.actionPreviousTab, self.actionCloseTab):
+            action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+            self.addAction(action)
 
     def _setupUi(self):
         self.setWindowTitle(self.app.NAME)
@@ -108,45 +119,123 @@ class TabWindow(QMainWindow):
         self.menuList.add(self.menuColumns)
         self.menuList.add(self.menuView)
         self.menuList.add(self.menuHelp)
+        self._ordered_menus = [
+            self.menuFile,
+            self.menuMark,
+            self.menuActions,
+            self.menuColumns,
+            self.menuView,
+            self.menuHelp,
+        ]
+
+    def _ensureMenuBar(self):
+        """Re-assert the six menus in this window's menu bar, in order.
+
+        Tab pages are embedded QMainWindows and are recreated on every
+        scan; desktop menu integration (macOS native menu bar, DBus app
+        menus) can lose track of this window's menu bar when such a page
+        is shown/deleted, leaving the desktop menus gone until restart.
+        Desktop global menu integration (Qt's DBusMenu platform menu bar)
+        registers the window when a menu bar is created/attached and
+        unregisters it when that menu bar is destroyed. An embedded page's
+        empty menu bar (created during its own showEvent, then removed by
+        the page) replaces this window's registration and then unregisters
+        it, leaving the global menu empty. Merely changing actions or
+        toggling visibility does not trigger re-registration under global
+        menus, so replace the menu bar with a fresh one after the page
+        cleanup; the old bar is destroyed first so its unregister happens
+        before the fresh bar registers this window.
+        """
+        old_bar = getattr(self, "menubar", None)
+        ordered = getattr(
+            self,
+            "_ordered_menus",
+            [self.menuFile, self.menuMark, self.menuActions, self.menuColumns, self.menuView, self.menuHelp],
+        )
+        if old_bar is not None:
+            for menu in ordered:
+                menu.setParent(None)
+                try:
+                    old_bar.removeAction(menu.menuAction())
+                except RuntimeError:
+                    pass
+            self.setMenuBar(None)
+            # Detach the old bar and delete it right now, processing its
+            # deferred deletion before attaching the new bar. Its platform
+            # (global) menu destruction unregisters this window; doing that
+            # before the new bar is attached leaves the fresh registration
+            # as the last word. Deleting the old bar later would unregister
+            # the window again and make the desktop global menu vanish.
+            QCoreApplication.sendPostedEvents(old_bar, QEvent.Type.DeferredDelete)
+        bar = QMenuBar(self)
+        bar.setGeometry(QRect(0, 0, 100, 22))
+        for menu in ordered:
+            menu.setParent(bar)
+        self._rebuild_menus(bar)
+        # Attaching a fresh menu bar re-creates the platform (global) menu
+        # bar and registers this window again with desktop menu integration.
+        self.setMenuBar(bar)
+        self.menubar = bar
+
+    def _rebuild_menus(self, bar):
+        ordered = getattr(
+            self,
+            "_ordered_menus",
+            [self.menuFile, self.menuMark, self.menuActions, self.menuColumns, self.menuView, self.menuHelp],
+        )
+        for menu in ordered:
+            bar.removeAction(menu.menuAction())
+        for menu in ordered:
+            bar.addAction(menu.menuAction())
 
     @pyqtSlot(int)
     def updateMenuBar(self, page_index=-1):
         if page_index < 0:
             return
         current_index = self.getCurrentIndex()
-        active_widget = self.getWidgetAtIndex(current_index)
-        if self.last_index < 0:
-            self.last_index = current_index
-            self.previous_widget_actions = active_widget.specific_actions
+        if current_index < 0:
             return
+        active_widget = self.getWidgetAtIndex(current_index)
+        if active_widget is None:
+            return
+        self._ensureMenuBar()
+
+        # Recompute the whole menu state from the active page instead of
+        # only touching actions that belonged to the previous page. The
+        # previous-page bookkeeping left stale copies (e.g. a disabled
+        # "Save Results..." from an earlier results window) in the shared
+        # menus and could leave menus enabled/disabled for the wrong
+        # page. Actions belonging to some page are enabled exactly when
+        # that page is active; shared actions stay enabled.
+        specific_actions = set(getattr(active_widget, "specific_actions", set()))
+        self._known_specific_actions |= specific_actions
+        self._known_specific_actions |= set(self.previous_widget_actions)
+        known_specific_actions = self._known_specific_actions | specific_actions
 
         page_type = type(active_widget).__name__
         for menu in self.menuList:
             if menu is self.menuColumns or menu is self.menuActions or menu is self.menuMark:
-                if not isinstance(active_widget, ResultWindow):
-                    menu.setEnabled(False)
-                    continue
-                else:
-                    menu.setEnabled(True)
+                menu.setEnabled(isinstance(active_widget, ResultWindow))
             for action in menu.actions():
-                if action not in active_widget.specific_actions:
-                    if action in self.previous_widget_actions:
-                        action.setEnabled(False)
+                if action.isSeparator():
                     continue
-                action.setEnabled(True)
+                if action in known_specific_actions:
+                    action.setEnabled(action in specific_actions)
+                else:
+                    action.setEnabled(True)
 
-        self.app.directories_dialog.actionShowResultsWindow.setEnabled(
-            False if page_type == "ResultWindow" else self.app.resultWindow is not None
-        )
-        self.app.actionIgnoreList.setEnabled(
-            True if self.app.ignoreListDialog is not None and not page_type == "IgnoreListDialog" else False
-        )
-        self.app.actionDirectoriesWindow.setEnabled(False if page_type == "DirectoriesDialog" else True)
-        self.app.actionExcludeList.setEnabled(
-            True if self.app.excludeListDialog is not None and not page_type == "ExcludeListDialog" else False
-        )
+        directories_dialog = getattr(self.app, "directories_dialog", None)
+        if directories_dialog is not None:
+            directories_dialog.actionShowResultsWindow.setEnabled(
+                False if page_type == "ResultWindow" else self.app.resultWindow is not None
+            )
+        ignore_list_dialog = getattr(self.app, "ignoreListDialog", None)
+        self.app.actionIgnoreList.setEnabled(ignore_list_dialog is not None and page_type != "IgnoreListDialog")
+        self.app.actionDirectoriesWindow.setEnabled(page_type != "DirectoriesDialog")
+        exclude_list_dialog = getattr(self.app, "excludeListDialog", None)
+        self.app.actionExcludeList.setEnabled(exclude_list_dialog is not None and page_type != "ExcludeListDialog")
 
-        self.previous_widget_actions = active_widget.specific_actions
+        self.previous_widget_actions = specific_actions
         self.last_index = current_index
 
     def createPage(self, cls, **kwargs):
@@ -175,7 +264,7 @@ class TabWindow(QMainWindow):
         # Warning: this supposedly takes ownership of the page
         index = self.tabWidget.addTab(page, title)
         if isinstance(page, DirectoriesDialog):
-            self.tabWidget.tabBar().setTabButton(index, QTabBar.RightSide, None)
+            self.tabWidget.tabBar().setTabButton(index, QTabBar.ButtonPosition.RightSide, None)
         if switch:
             self.setCurrentIndex(index)
         return index
@@ -221,7 +310,7 @@ class TabWindow(QMainWindow):
         super().showEvent(event)
 
     def changeEvent(self, event):
-        if event.type() == QEvent.WindowStateChange and not self.isMaximized():
+        if event.type() == QEvent.Type.WindowStateChange and not self.isMaximized():
             move_to_screen_center(self)
         super().changeEvent(event)
 
@@ -232,6 +321,25 @@ class TabWindow(QMainWindow):
             self.getWidgetAtIndex(index).closeEvent(close_event)
         self.appWillSavePrefs()
 
+    def _confirm_close_results_tab(self, widget):
+        """Confirm discarding unsaved results before closing the Results tab.
+
+        Returns True when the tab may be closed. When the user confirms,
+        the modified flag is cleared so the next scan does not ask again
+        about results that can no longer be saved (the tab is gone).
+        """
+        if not isinstance(widget, ResultWindow):
+            return True
+        if not self.app.model.results.is_modified:
+            return True
+        if not self.app.confirm(
+            tr("Unsaved results"),
+            tr("You have unsaved results, do you really want to close this tab?"),
+        ):
+            return False
+        self.app.model.results.is_modified = False
+        return True
+
     @pyqtSlot(int)
     def onTabCloseRequested(self, index):
         current_widget = self.getWidgetAtIndex(index)
@@ -239,6 +347,8 @@ class TabWindow(QMainWindow):
             # if we close this one, the application quits. Force user to use the
             # menu or shortcut. But this is useless if we don't have a button
             # set up to make a close request anyway. This check could be removed.
+            return
+        if not self._confirm_close_results_tab(current_widget):
             return
         self.removeTab(index)
 
@@ -256,6 +366,23 @@ class TabWindow(QMainWindow):
         self.actionToggleTabs.setChecked(value)
         self.tabWidget.tabBar().setVisible(value)
 
+    def _activate_relative_tab(self, offset):
+        count = self.getCount()
+        if count <= 1:
+            return
+        self.setCurrentIndex((self.getCurrentIndex() + offset) % count)
+
+    def nextTab(self):
+        self._activate_relative_tab(1)
+
+    def previousTab(self):
+        self._activate_relative_tab(-1)
+
+    def closeCurrentTab(self):
+        index = self.getCurrentIndex()
+        if index >= 0:
+            self.onTabCloseRequested(index)
+
 
 class TabBarWindow(TabWindow):
     """Implementation which uses a separate QTabBar and QStackedWidget.
@@ -263,6 +390,33 @@ class TabBarWindow(TabWindow):
 
     def __init__(self, app, **kwargs):
         super().__init__(app, **kwargs)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        # Our real menu bar is the layout widget next to the tab bar; Qt
+        # lazily creates a separate empty menuBar() for this QMainWindow
+        # on show, which desktop global-menu integration would export
+        # instead of the real one. Remove it.
+        self.setMenuBar(None)
+
+    def _ensureMenuBar(self):
+        """Re-register the layout menu bar with desktop global-menu integration.
+
+        ``self.menubar`` lives in the horizontal layout next to the tab bar
+        rather than being attached with QMainWindow.setMenuBar(), so detach
+        and reattach it in the layout (detach/re-attach triggers the global
+        menu exporter to re-register this window).
+        """
+        bar = getattr(self, "menubar", None)
+        if bar is None:
+            return
+        layout = self.horizontalLayout
+        layout.removeWidget(bar)
+        bar.setParent(None)
+        self._rebuild_menus(bar)
+        bar.setParent(self.centralWidget)
+        layout.insertWidget(0, bar, 0, Qt.AlignmentFlag.AlignTop)
+        bar.show()
 
     def _setupUi(self):
         self.setWindowTitle(self.app.NAME)
@@ -278,8 +432,8 @@ class TabBarWindow(TabWindow):
         self.stackedWidget = QStackedWidget()
         self.centralWidget.setLayout(self.verticalLayout)
         self.horizontalLayout = QHBoxLayout()
-        self.horizontalLayout.addWidget(self.menubar, 0, Qt.AlignTop)
-        self.horizontalLayout.addWidget(self.tabBar, 0, Qt.AlignTop)
+        self.horizontalLayout.addWidget(self.menubar, 0, Qt.AlignmentFlag.AlignTop)
+        self.horizontalLayout.addWidget(self.tabBar, 0, Qt.AlignmentFlag.AlignTop)
         self.verticalLayout.addLayout(self.horizontalLayout)
         self.verticalLayout.addWidget(self.stackedWidget)
 
@@ -297,7 +451,7 @@ class TabBarWindow(TabWindow):
         self.tabBar.insertTab(stack_index, title)
 
         if isinstance(page, DirectoriesDialog):
-            self.tabBar.setTabButton(stack_index, QTabBar.RightSide, None)
+            self.tabBar.setTabButton(stack_index, QTabBar.ButtonPosition.RightSide, None)
         if switch:  # switch to the added tab immediately upon creation
             self.setTabIndex(stack_index)
         return stack_index
@@ -365,6 +519,8 @@ class TabBarWindow(TabWindow):
             # On MacOS, the tab has a close button even though we explicitely
             # set it to None in order to hide it. This should prevent
             # the "Directories" tab from closing by mistake.
+            return
+        if not self._confirm_close_results_tab(target_widget):
             return
         # target_widget.close()  # seems unnecessary
         # Removing the widget should trigger tab removal via the signal

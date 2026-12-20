@@ -8,7 +8,7 @@
 
 import logging
 
-from PyQt5.QtCore import QAbstractItemModel, QModelIndex
+from PyQt6.QtCore import QAbstractItemModel, QModelIndex
 
 
 class NodeContainer:
@@ -113,10 +113,9 @@ class TreeModel(QAbstractItemModel, NodeContainer):
             return self.createIndex(row, column, node.subnodes[row])
         except IndexError:
             logging.debug(
-                "Wrong tree index called (%r, %r, %r). Returning DummyNode",
+                "Wrong tree index called (%r, %r). Returning DummyNode",
                 row,
                 column,
-                node,
             )
             parent_node = parent.internalPointer() if parent.isValid() else None
             dummy = self._create_dummy_node(parent_node, row)

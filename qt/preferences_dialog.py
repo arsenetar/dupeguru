@@ -4,8 +4,10 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import Qt, QSize, pyqtSlot
-from PyQt5.QtWidgets import (
+import os
+
+from PyQt6.QtCore import Qt, QSize, pyqtSlot
+from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QVBoxLayout,
@@ -28,11 +30,12 @@ from PyQt5.QtWidgets import (
     QGroupBox,
     QFormLayout,
 )
-from PyQt5.QtGui import QPixmap, QIcon
+from PyQt6.QtGui import QColor, QIcon, QPixmap
 from hscommon import desktop, plat
 
 from hscommon.trans import trget
 from hscommon.plat import ISLINUX
+from core.app import AppMode
 from qt.util import horizontal_wrap, move_to_screen_center
 from qt.preferences import get_langnames
 from enum import Flag, auto
@@ -53,8 +56,10 @@ class Sections(Flag):
 
 
 class PreferencesDialogBase(QDialog):
+    APP_MODE = None
+
     def __init__(self, parent, app, **kwargs):
-        flags = Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowSystemMenuHint
+        flags = Qt.WindowType.CustomizeWindowHint | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowSystemMenuHint
         super().__init__(parent, flags, **kwargs)
         self.app = app
         self.supportedLanguages = dict(sorted(get_langnames().items(), key=lambda item: item[1]))
@@ -77,7 +82,7 @@ class PreferencesDialogBase(QDialog):
         self.filterHardnessHLayoutSub1 = QHBoxLayout()
         self.filterHardnessHLayoutSub1.setSpacing(12)
         self.filterHardnessSlider = QSlider(self)
-        size_policy = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        size_policy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         size_policy.setHorizontalStretch(0)
         size_policy.setVerticalStretch(0)
         size_policy.setHeightForWidth(self.filterHardnessSlider.sizePolicy().hasHeightForWidth())
@@ -85,7 +90,7 @@ class PreferencesDialogBase(QDialog):
         self.filterHardnessSlider.setMinimum(1)
         self.filterHardnessSlider.setMaximum(100)
         self.filterHardnessSlider.setTracking(True)
-        self.filterHardnessSlider.setOrientation(Qt.Horizontal)
+        self.filterHardnessSlider.setOrientation(Qt.Orientation.Horizontal)
         self.filterHardnessHLayoutSub1.addWidget(self.filterHardnessSlider)
         self.filterHardnessLabel = QLabel(self)
         self.filterHardnessLabel.setText("100")
@@ -97,7 +102,7 @@ class PreferencesDialogBase(QDialog):
         self.moreResultsLabel = QLabel(self)
         self.moreResultsLabel.setText(tr("More Results"))
         self.filterHardnessHLayoutSub2.addWidget(self.moreResultsLabel)
-        spacer_item = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
+        spacer_item = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         self.filterHardnessHLayoutSub2.addItem(spacer_item)
         self.fewerResultsLabel = QLabel(self)
         self.fewerResultsLabel.setText(tr("Fewer Results"))
@@ -151,6 +156,14 @@ Some native dialogs have limited functionality."
             )
         )
         layout.addWidget(self.use_native_dialogs)
+        self._setupAddCheckbox(
+            "result_table_checkering",
+            tr("Checkering in Results table"),
+        )
+        self.result_table_checkering.setToolTip(
+            tr("Alternate row background colors in the Results table, like in the Directories list.")
+        )
+        layout.addWidget(self.result_table_checkering)
         if plat.ISWINDOWS:
             self._setupAddCheckbox("use_dark_style", tr("Use dark style"))
             layout.addWidget(self.use_dark_style)
@@ -166,6 +179,13 @@ Some native dialogs have limited functionality."
         formlayout.addRow(tr("Font size:"), self.fontSizeSpinBox)
         self._setupAddCheckbox("reference_bold_font", tr("Use bold font for references"))
         formlayout.addRow(self.reference_bold_font)
+        self._setupAddCheckbox("result_table_group_checkering", tr("Group checkering"))
+        self.result_table_group_checkering.setToolTip(
+            tr("Alternate background colors between duplicate groups instead of every row.")
+        )
+        formlayout.addRow(self.result_table_group_checkering)
+        self.result_table_checkering.toggled.connect(self.result_table_group_checkering.setEnabled)
+        self.result_table_group_checkering.setEnabled(False)
 
         self.result_table_ref_foreground_color = ColorPickerButton(self)
         formlayout.addRow(tr("Reference foreground color:"), self.result_table_ref_foreground_color)
@@ -173,7 +193,7 @@ Some native dialogs have limited functionality."
         formlayout.addRow(tr("Reference background color:"), self.result_table_ref_background_color)
         self.result_table_delta_foreground_color = ColorPickerButton(self)
         formlayout.addRow(tr("Delta foreground color:"), self.result_table_delta_foreground_color)
-        formlayout.setLabelAlignment(Qt.AlignLeft)
+        formlayout.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
 
         # Keep same vertical spacing as parent layout for consistency
         formlayout.setVerticalSpacing(self.displayVLayout.spacing())
@@ -196,13 +216,6 @@ use the modifier key to drag the floating window around"
             else tr("The title bar can only be disabled while the window is docked")
         )
         self.details_groupbox_layout.addWidget(self.details_dialog_titlebar_enabled)
-        self._setupAddCheckbox("details_dialog_vertical_titlebar", tr("Vertical title bar"))
-        self.details_dialog_vertical_titlebar.setToolTip(
-            tr("Change the title bar from horizontal on top, to vertical on the left side")
-        )
-        self.details_groupbox_layout.addWidget(self.details_dialog_vertical_titlebar)
-        self.details_dialog_vertical_titlebar.setEnabled(self.details_dialog_titlebar_enabled.isChecked())
-        self.details_dialog_titlebar_enabled.stateChanged.connect(self.details_dialog_vertical_titlebar.setEnabled)
         gridlayout = QGridLayout()
         formlayout = QFormLayout()
         self.details_table_delta_foreground_color = ColorPickerButton(self)
@@ -228,18 +241,117 @@ most users should not have to modify these."
         self.advanced_vlayout.addWidget(self.include_exists_check_box)
         self._setupAddCheckbox("rehash_ignore_mtime_box", tr("Ignore difference in mtime when loading cached digests"))
         self.advanced_vlayout.addWidget(self.rehash_ignore_mtime_box)
+        worker_form = QFormLayout()
+        self.max_workers_spinbox = QSpinBox(self)
+        self.max_workers_spinbox.setRange(0, max(1, os.cpu_count() or 1))
+        self.max_workers_spinbox.setSpecialValueText(tr("Automatic"))
+        self.max_workers_spinbox.setToolTip(
+            tr("Maximum number of worker processes used for picture analysis (Automatic uses all CPU cores).")
+        )
+        worker_form.addRow(tr("Picture analysis workers:"), self.max_workers_spinbox)
+        self.advanced_vlayout.addLayout(worker_form)
 
-    def _setupDebugPage(self):
-        self._setupAddCheckbox("debugModeBox", tr("Debug mode (restart required)"))
-        self._setupAddCheckbox("profile_scan_box", tr("Profile scan operation"))
-        self.profile_scan_box.setToolTip(tr("Profile the scan operation and save logs for optimization."))
-        self.debugVLayout.addWidget(self.debugModeBox)
-        self.debugVLayout.addWidget(self.profile_scan_box)
+        cache_group = QGroupBox(tr("Cache databases"))
+        cache_layout = QVBoxLayout()
+        cache_label = QLabel(
+            tr(
+                "Picture analysis blocks and file hashes are cached in databases in the application data folder. "
+                "Clearing a cache forces the corresponding data to be recomputed on the next scan."
+            ),
+            wordWrap=True,
+        )
+        cache_layout.addWidget(cache_label)
+        cache_buttons = QHBoxLayout()
+        self.clearPictureCacheButton = QPushButton(tr("Clear Picture Cache"))
+        self.clearPictureCacheButton.setToolTip(
+            tr("Delete the cached picture analysis blocks and cached picture matches.")
+        )
+        self.clearPictureCacheButton.clicked.connect(self.clearPictureCacheTriggered)
+        cache_buttons.addWidget(self.clearPictureCacheButton)
+        self.clearHashCacheButton = QPushButton(tr("Clear File Hash Cache"))
+        self.clearHashCacheButton.setToolTip(tr("Delete cached file hashes used by Contents scans."))
+        self.clearHashCacheButton.clicked.connect(self.clearHashCacheTriggered)
+        cache_buttons.addWidget(self.clearHashCacheButton)
+        cache_layout.addLayout(cache_buttons)
+        cache_group.setLayout(cache_layout)
+        self.advanced_vlayout.addWidget(cache_group)
+        self._setupDebugSection()
+
+    def _setupDebugSection(self):
+        self.debug_group = QGroupBox(tr("Debug"))
+        debug_layout = QVBoxLayout()
+        self._setupAddCheckbox("debugModeBox", tr("Debug mode (restart required)"), self.debug_group)
+        self._setupAddCheckbox("profile_scan_box", tr("Profile scan operation"), self.debug_group)
+        self.profile_scan_box.setToolTip(
+            tr(
+                "Profile the scan operation and write stage timings to the debug log and a .profile file "
+                "for optimization."
+            )
+        )
+        debug_layout.addWidget(self.debugModeBox)
+        debug_layout.addWidget(self.profile_scan_box)
         self.debug_location_label = QLabel(
             tr('Logs located in: <a href="{}">{}</a>').format(self.app.model.appdata, self.app.model.appdata),
             wordWrap=True,
         )
-        self.debugVLayout.addWidget(self.debug_location_label)
+        debug_layout.addWidget(self.debug_location_label)
+        self.debug_group.setLayout(debug_layout)
+        self.advanced_vlayout.addWidget(self.debug_group)
+
+    def _cache_operation_running(self):
+        progress_window = getattr(self.app.model, "progress_window", None)
+        return bool(getattr(progress_window, "_job_running", False))
+
+    def clearPictureCacheTriggered(self):
+        title = tr("Clear Picture Cache")
+        if self._cache_operation_running():
+            QMessageBox.information(
+                self,
+                title,
+                tr("Wait for the current operation to finish before clearing the cache."),
+            )
+            return
+        if not self.app.confirm(
+            title,
+            tr(
+                "Do you really want to clear the picture analysis cache? "
+                "Pictures will be analyzed again on the next scan."
+            ),
+            QMessageBox.StandardButton.No,
+        ):
+            return
+        self.app.model.clear_picture_cache()
+        QMessageBox.information(self, title, tr("Picture analysis cache cleared."))
+
+    def clearHashCacheTriggered(self):
+        title = tr("Clear File Hash Cache")
+        if self._cache_operation_running():
+            QMessageBox.information(
+                self,
+                title,
+                tr("Wait for the current operation to finish before clearing the cache."),
+            )
+            return
+        if not self.app.confirm(
+            title,
+            tr("Do you really want to clear the file hash cache? Files will be hashed again on the next scan."),
+            QMessageBox.StandardButton.No,
+        ):
+            return
+        self.app.model.clear_hash_cache()
+        QMessageBox.information(self, title, tr("File hash cache cleared."))
+
+    def _setupPictureDownscaleCheckbox(self, layout=None, parent=None):
+        if layout is None:
+            layout = self.widgetsVLayout
+        self._setupAddCheckbox("use_jpeg_downscale_box", tr("Use faster picture downscale"), parent)
+        self.use_jpeg_downscale_box.setToolTip(
+            tr(
+                "Decode supported pictures at reduced resolution for faster analysis. "
+                "Results near the threshold may differ by ~1%."
+            )
+        )
+        layout.addWidget(self.use_jpeg_downscale_box)
 
     def _setupAddCheckbox(self, name, label, parent=None):
         if parent is None:
@@ -261,7 +373,6 @@ most users should not have to modify these."
         self.page_general = QWidget()
         self.page_display = QWidget()
         self.page_advanced = QWidget()
-        self.page_debug = QWidget()
         self.widgetsVLayout = QVBoxLayout()
         self.page_general.setLayout(self.widgetsVLayout)
         self.displayVLayout = QVBoxLayout()
@@ -269,28 +380,38 @@ most users should not have to modify these."
         self.page_display.setLayout(self.displayVLayout)
         self.advanced_vlayout = QVBoxLayout()
         self.page_advanced.setLayout(self.advanced_vlayout)
-        self.debugVLayout = QVBoxLayout()
-        self.page_debug.setLayout(self.debugVLayout)
+        mode = self.APP_MODE
+        if mode is None:
+            mode = getattr(self.app.model, "app_mode", AppMode.STANDARD)
+        mode_name = {
+            AppMode.STANDARD: tr("Standard"),
+            AppMode.MUSIC: tr("Music"),
+            AppMode.PICTURE: tr("Picture"),
+        }.get(mode, tr("Standard"))
+        self.generalModeLabel = QLabel(
+            tr("Specific to Application Mode: {}. This page will change for other modes.").format(mode_name),
+            self.page_general,
+        )
+        self.generalModeLabel.setWordWrap(True)
+        self.widgetsVLayout.addWidget(self.generalModeLabel)
         self._setupPreferenceWidgets()
         self._setupDisplayPage()
         self._setup_advanced_page()
-        self._setupDebugPage()
-        # self.mainVLayout.addLayout(self.widgetsVLayout)
         self.buttonBox = QDialogButtonBox(self)
         self.buttonBox.setStandardButtons(
-            QDialogButtonBox.Cancel | QDialogButtonBox.Ok | QDialogButtonBox.RestoreDefaults
+            QDialogButtonBox.StandardButton.Cancel
+            | QDialogButtonBox.StandardButton.Ok
+            | QDialogButtonBox.StandardButton.RestoreDefaults
         )
         self.mainVLayout.addWidget(self.tabwidget)
         self.mainVLayout.addWidget(self.buttonBox)
-        self.layout().setSizeConstraint(QLayout.SetFixedSize)
+        self.layout().setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
         self.tabwidget.addTab(self.page_general, tr("General"))
         self.tabwidget.addTab(self.page_display, tr("Display"))
         self.tabwidget.addTab(self.page_advanced, tr("Advanced"))
-        self.tabwidget.addTab(self.page_debug, tr("Debug"))
         self.displayVLayout.addStretch(0)
         self.widgetsVLayout.addStretch(0)
         self.advanced_vlayout.addStretch(0)
-        self.debugVLayout.addStretch(0)
 
     def _load(self, prefs, setchecked, section):
         # Edition-specific
@@ -305,7 +426,7 @@ most users should not have to modify these."
             prefs = self.app.prefs
 
         def setchecked(cb, b):
-            cb.setCheckState(Qt.Checked if b else Qt.Unchecked)
+            cb.setCheckState(Qt.CheckState.Checked if b else Qt.CheckState.Unchecked)
 
         if section & Sections.GENERAL:
             self.filterHardnessSlider.setValue(prefs.filter_hardness)
@@ -316,19 +437,19 @@ most users should not have to modify these."
             setchecked(self.ignoreHardlinkMatches, prefs.ignore_hardlink_matches)
             self.copyMoveDestinationComboBox.setCurrentIndex(prefs.destination_type)
             self.customCommandEdit.setText(prefs.custom_command)
+            setchecked(self.use_jpeg_downscale_box, prefs.use_jpeg_downscale)
         if section & Sections.DISPLAY:
             setchecked(self.reference_bold_font, prefs.reference_bold_font)
             setchecked(self.tabs_default_pos, prefs.tabs_default_pos)
             setchecked(self.use_native_dialogs, prefs.use_native_dialogs)
             if plat.ISWINDOWS:
                 setchecked(self.use_dark_style, prefs.use_dark_style)
+            setchecked(self.result_table_checkering, prefs.result_table_checkering)
+            setchecked(self.result_table_group_checkering, prefs.result_table_group_checkering)
+            self.result_table_group_checkering.setEnabled(prefs.result_table_checkering)
             setchecked(
                 self.details_dialog_titlebar_enabled,
                 prefs.details_dialog_titlebar_enabled,
-            )
-            setchecked(
-                self.details_dialog_vertical_titlebar,
-                prefs.details_dialog_vertical_titlebar,
             )
             self.fontSizeSpinBox.setValue(prefs.tableFontSize)
             self.details_table_delta_foreground_color.setColor(prefs.details_table_delta_foreground_color)
@@ -343,6 +464,7 @@ most users should not have to modify these."
         if section & Sections.ADVANCED:
             setchecked(self.rehash_ignore_mtime_box, prefs.rehash_ignore_mtime)
             setchecked(self.include_exists_check_box, prefs.include_exists_check)
+            self.max_workers_spinbox.setValue(prefs.max_workers)
         if section & Sections.DEBUG:
             setchecked(self.debugModeBox, prefs.debug_mode)
             setchecked(self.profile_scan_box, prefs.profile_scan)
@@ -353,7 +475,7 @@ most users should not have to modify these."
         prefs.filter_hardness = self.filterHardnessSlider.value()
 
         def ischecked(cb):
-            return cb.checkState() == Qt.Checked
+            return cb.checkState() == Qt.CheckState.Checked
 
         prefs.mix_file_kind = ischecked(self.mixFileKindBox)
         prefs.use_regexp = ischecked(self.useRegexpBox)
@@ -361,11 +483,12 @@ most users should not have to modify these."
         prefs.ignore_hardlink_matches = ischecked(self.ignoreHardlinkMatches)
         prefs.rehash_ignore_mtime = ischecked(self.rehash_ignore_mtime_box)
         prefs.include_exists_check = ischecked(self.include_exists_check_box)
+        prefs.use_jpeg_downscale = ischecked(self.use_jpeg_downscale_box)
+        prefs.max_workers = self.max_workers_spinbox.value()
         prefs.debug_mode = ischecked(self.debugModeBox)
         prefs.profile_scan = ischecked(self.profile_scan_box)
         prefs.reference_bold_font = ischecked(self.reference_bold_font)
         prefs.details_dialog_titlebar_enabled = ischecked(self.details_dialog_titlebar_enabled)
-        prefs.details_dialog_vertical_titlebar = ischecked(self.details_dialog_vertical_titlebar)
         prefs.details_table_delta_foreground_color = self.details_table_delta_foreground_color.color
         prefs.result_table_ref_foreground_color = self.result_table_ref_foreground_color.color
         prefs.result_table_ref_background_color = self.result_table_ref_background_color.color
@@ -375,6 +498,8 @@ most users should not have to modify these."
         prefs.tableFontSize = self.fontSizeSpinBox.value()
         prefs.tabs_default_pos = ischecked(self.tabs_default_pos)
         prefs.use_native_dialogs = ischecked(self.use_native_dialogs)
+        prefs.result_table_checkering = ischecked(self.result_table_checkering)
+        prefs.result_table_group_checkering = ischecked(self.result_table_group_checkering)
         if plat.ISWINDOWS:
             prefs.use_dark_style = ischecked(self.use_dark_style)
         lang_code = self.languageComboBox.currentData()
@@ -396,15 +521,15 @@ most users should not have to modify these."
     # --- Events
     def buttonClicked(self, button):
         role = self.buttonBox.buttonRole(button)
-        if role == QDialogButtonBox.ResetRole:
+        if role == QDialogButtonBox.ButtonRole.ResetRole:
             current_tab = self.tabwidget.currentWidget()
             section_to_update = Sections.ALL
             if current_tab is self.page_general:
                 section_to_update = Sections.GENERAL
             if current_tab is self.page_display:
                 section_to_update = Sections.DISPLAY
-            if current_tab is self.page_debug:
-                section_to_update = Sections.DEBUG
+            if current_tab is self.page_advanced:
+                section_to_update = Sections.ADVANCED | Sections.DEBUG
             self.resetToDefaults(section_to_update)
 
     def showEvent(self, event):
@@ -422,7 +547,9 @@ class ColorPickerButton(QPushButton):
 
     @pyqtSlot()
     def onClicked(self):
-        color = QColorDialog.getColor(self.color if self.color is not None else Qt.white, self.parent)
+        color = QColorDialog.getColor(
+            self.color if self.color is not None else QColor(Qt.GlobalColor.white), self.parent
+        )
         self.setColor(color)
 
     def setColor(self, color):
