@@ -9,6 +9,9 @@ import os
 import os.path as op
 import compileall
 import shutil
+import site
+import subprocess
+import sysconfig
 import json
 from argparse import ArgumentParser
 import platform
@@ -18,12 +21,9 @@ import re
 from hscommon.build import (
     print_and_do,
     copy_packages,
-    build_debian_changelog,
     get_module_version,
     filereplace,
-    copy,
     setup_package_argparser,
-    copy_all,
 )
 
 ENTRY_SCRIPT = "run.py"
@@ -70,44 +70,48 @@ def package_debian_distribution(distribution):
     app_version = get_module_version("core")
     version = "{}~{}".format(app_version, distribution)
     destpath = op.join("build", "dupeguru-{}".format(version))
-    srcpath = op.join(destpath, "src")
-    packages = ["hscommon", "core", "qt", "send2trash"]
-    copy_files_to_package(srcpath, packages, with_so=False)
-    os.mkdir(op.join(destpath, "modules"))
-    copy_all(op.join("core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
-    copy(
-        op.join("qt", "pe", "modules", "block.c"),
-        op.join(destpath, "modules", "block_qt.c"),
+    ignore = shutil.ignore_patterns(
+        ".git",
+        ".tox",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".pybuild",
+        ".eggs",
+        "__pycache__",
+        "*.pyc",
+        "*.so",
+        "*.mo",
+        "*.egg-info",
+        "*.deb",
+        "*.changes",
+        "*.buildinfo",
+        "build",
+        "dist",
+        "debian",
+        "env*",
+        "venv",
+        "dg_rc.py",
+        "conf.py",
     )
-    copy(
-        op.join("pkg", "debian", "build_pe_modules.py"),
-        op.join(destpath, "build_pe_modules.py"),
+    if op.exists(destpath):
+        shutil.rmtree(destpath)
+    shutil.copytree(".", destpath, ignore=ignore)
+    shutil.copytree(op.join("pkg", "debian"), op.join(destpath, "debian"))
+    # package.py packages the current Python environment, whose dependencies may be
+    # installed with pip/user-site rather than as Debian build-dependency packages.
+    env = os.environ.copy()
+    python_paths = [env.get("PYTHONPATH", "")]
+    python_paths.extend(site.getsitepackages())
+    python_paths.extend(
+        [
+            site.getusersitepackages(),
+            sysconfig.get_path("purelib"),
+            sysconfig.get_path("platlib"),
+        ]
     )
-    debdest = op.join(destpath, "debian")
-    debskel = op.join("pkg", "debian")
-    os.makedirs(debdest)
-    debopts = json.load(open(op.join(debskel, "dupeguru.json")))
-    for fn in ["compat", "copyright", "dirs", "rules", "source"]:
-        copy(op.join(debskel, fn), op.join(debdest, fn))
-    filereplace(op.join(debskel, "control"), op.join(debdest, "control"), **debopts)
-    filereplace(op.join(debskel, "Makefile"), op.join(destpath, "Makefile"), **debopts)
-    filereplace(op.join(debskel, "dupeguru.desktop"), op.join(debdest, "dupeguru.desktop"), **debopts)
-    changelogpath = op.join("help", "changelog")
-    changelog_dest = op.join(debdest, "changelog")
-    project_name = debopts["pkgname"]
-    from_version = "2.9.2"
-    build_debian_changelog(
-        changelogpath,
-        changelog_dest,
-        project_name,
-        from_version=from_version,
-        distribution=distribution,
-    )
-    shutil.copy(op.join("images", "dgse_logo_128.png"), srcpath)
-    os.chdir(destpath)
-    cmd = "dpkg-buildpackage -F -us -uc"
-    os.system(cmd)
-    os.chdir("../..")
+    env["PYTHONPATH"] = os.pathsep.join(p for p in dict.fromkeys(python_paths) if p and op.isdir(p))
+    subprocess.run(["dpkg-buildpackage", "-us", "-uc", "-b", "-d"], cwd=destpath, env=env, check=True)
 
 
 def package_debian():

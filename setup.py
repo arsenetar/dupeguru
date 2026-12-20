@@ -1,5 +1,7 @@
-from setuptools import setup, Extension
+import sys
 from pathlib import Path
+
+from setuptools import Extension, setup
 
 exts = [
     Extension(
@@ -9,6 +11,7 @@ exts = [
             str(Path("core", "pe", "modules", "common.c")),
         ],
         include_dirs=[str(Path("core", "pe", "modules"))],
+        libraries=[] if sys.platform == "win32" else ["m"],
     ),
     Extension(
         "core.pe._cache",
@@ -18,7 +21,6 @@ exts = [
         ],
         include_dirs=[str(Path("core", "pe", "modules"))],
     ),
-    Extension("qt.pe._block_qt", [str(Path("qt", "pe", "modules", "block.c"))]),
 ]
 
 headers = [str(Path("core", "pe", "modules", "common.h"))]
