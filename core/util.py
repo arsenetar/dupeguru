@@ -7,6 +7,7 @@
 import time
 import sys
 import os
+import re
 import urllib.request
 import urllib.error
 import json
@@ -14,7 +15,27 @@ import semantic_version
 import logging
 from typing import Union
 
-from hscommon.util import format_time_decimal
+from hscommon.util import escape, format_time_decimal
+
+
+def escape_filter_pattern(pattern: str) -> str:
+    """Convert a simple wildcard pattern (with * and ?) to a regex string."""
+    pattern = escape(pattern, "()[]\\.|+^")
+    pattern = pattern.replace("?", ".")
+    pattern = escape(pattern, "*", ".")
+    return pattern
+
+
+def compile_filter_pattern(pattern: str, escape_regexp: bool = True):
+    """Compile a result filter/search pattern, returning None when empty/invalid."""
+    if not pattern:
+        return None
+    if escape_regexp:
+        pattern = escape_filter_pattern(pattern)
+    try:
+        return re.compile(pattern, re.IGNORECASE)
+    except re.error:
+        return None
 
 
 def format_timestamp(t, delta):

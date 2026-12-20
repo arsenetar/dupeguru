@@ -18,10 +18,10 @@ import logging
 import sqlite3
 from sys import platform
 from threading import Lock
-from typing import Any, AnyStr, Union, Callable
+from typing import Any, AnyStr, Callable
 
 from pathlib import Path
-from hscommon.util import nonone, get_file_ext
+from hscommon.util import nonone, get_file_ext, sanitize_log_text
 
 hasher: Callable
 try:
@@ -76,11 +76,13 @@ class FSError(Exception):
 
 class AlreadyExistsError(FSError):
     "The directory or file name we're trying to add already exists"
+
     cls_message = "'{name}' already exists in '{parent}'"
 
 
 class InvalidPath(FSError):
     "The path of self is invalid, and cannot be worked with."
+
     cls_message = "'{name}' is invalid."
 
 
@@ -114,11 +116,15 @@ class FilesDB:
 
     ignore_mtime = False
 
+    @staticmethod
+    def _cache_key(path):
+        return os.path.realpath(str(path))
+
     def __init__(self):
         self.conn = None
         self.lock = None
 
-    def connect(self, path: Union[AnyStr, os.PathLike]) -> None:
+    def connect(self, path: AnyStr | os.PathLike) -> None:
         if platform.startswith("gnu0"):
             self.conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         else:
@@ -149,7 +155,7 @@ class FilesDB:
             conn.execute(self.drop_table_query)
             conn.execute(self.create_table_query)
 
-    def get(self, path: Path, key: str) -> Union[bytes, None]:
+    def get(self, path: Path, key: str) -> bytes | None:
         stat = path.stat()
         size = stat.st_size
         mtime_ns = stat.st_mtime_ns
@@ -157,12 +163,13 @@ class FilesDB:
             with self.conn as conn:
                 if self.ignore_mtime:
                     cursor = conn.execute(
-                        self.select_query_ignore_mtime.format(key=key), {"path": str(path), "size": size}
+                        self.select_query_ignore_mtime.format(key=key),
+                        {"path": self._cache_key(path), "size": size},
                     )
                 else:
                     cursor = conn.execute(
                         self.select_query.format(key=key),
-                        {"path": str(path), "size": size, "mtime_ns": mtime_ns},
+                        {"path": self._cache_key(path), "size": size, "mtime_ns": mtime_ns},
                     )
                 result = cursor.fetchone()
                 cursor.close()
@@ -170,7 +177,13 @@ class FilesDB:
             if result:
                 return result[0]
         except Exception as ex:
-            logging.warning(f"Couldn't get {key} for {path} w/{size}, {mtime_ns}: {ex}")
+            logging.warning(
+                "Couldn't get %s from file cache (size=%s, mtime_ns=%s): %s",
+                key,
+                size,
+                mtime_ns,
+                sanitize_log_text(ex),
+            )
 
         return None
 
@@ -182,10 +195,16 @@ class FilesDB:
             with self.lock, self.conn as conn:
                 conn.execute(
                     self.insert_query.format(key=key),
-                    {"path": str(path), "size": size, "mtime_ns": mtime_ns, "value": value},
+                    {"path": self._cache_key(path), "size": size, "mtime_ns": mtime_ns, "value": value},
                 )
         except Exception as ex:
-            logging.warning(f"Couldn't put {key} for {path} w/{size}, {mtime_ns}: {ex}")
+            logging.warning(
+                "Couldn't put %s in file cache (size=%s, mtime_ns=%s): %s",
+                key,
+                size,
+                mtime_ns,
+                sanitize_log_text(ex),
+            )
 
     def commit(self) -> None:
         with self.lock:
@@ -229,7 +248,11 @@ class File:
             try:
                 self._read_info(attrname)
             except Exception as e:
-                logging.warning("An error '%s' was raised while decoding '%s'", e, repr(self.path))
+                logging.warning(
+                    "An error occurred while reading file metadata (%s): %s",
+                    type(e).__name__,
+                    sanitize_log_text(e),
+                )
             result = object.__getattribute__(self, attrname)
             if result is NOT_SET:
                 result = self.INITIAL_INFO[attrname]
@@ -328,7 +351,7 @@ class File:
         try:
             return self.path.exists()
         except OSError as ex:
-            logging.warning(f"Checking {self.path} raised: {ex}")
+            logging.warning("Checking file existence failed: %s", sanitize_log_text(ex))
             return False
 
     def rename(self, newname):

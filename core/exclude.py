@@ -12,7 +12,7 @@ import re
 from os import sep
 import logging
 import functools
-from hscommon.util import FileOrPath
+from hscommon.util import FileOrPath, sanitize_log_text
 from hscommon.plat import ISWINDOWS
 import time
 
@@ -323,7 +323,7 @@ class ExcludeList(Markable):
         try:
             root = ET.parse(infile).getroot()
         except Exception as e:
-            logging.warning(f"Error while loading {infile}: {e}")
+            logging.warning("Error while loading exclude list: %s", sanitize_log_text(e))
             self.restore_defaults()
             return e
 
@@ -337,10 +337,7 @@ class ExcludeList(Markable):
                 # "forced" avoids compilation exceptions and adds anyway
                 self.add(regex_string, forced=True)
             except AlreadyThereException:
-                logging.error(
-                    f'Regex "{regex_string}" \
-loaded from XML was already present in the list.'
-                )
+                logging.error("Regex loaded from XML was already present in the list.")
                 continue
             if exclude_item.get("marked") == "y":
                 marked.add(regex_string)
@@ -414,8 +411,8 @@ class ExcludeDict(ExcludeList):
             return
         try:
             self._excluded_compiled.add(self._excluded.get(regex).get("compiled"))
-        except Exception as e:
-            logging.error(f"Exception while adding regex {regex} to compiled set: {e}")
+        except Exception:
+            logging.exception("Exception while adding regex to compiled set")
             return
 
     def is_compilable(self, regex):

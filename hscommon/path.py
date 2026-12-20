@@ -48,9 +48,9 @@ def log_io_error(func):
         try:
             return func(path, *args, **kwargs)
         except OSError as e:
-            msg = 'Error "{0}" during operation "{1}" on "{2}": "{3}"'
+            msg = 'Error "{0}" during operation "{1}"'
             classname = e.__class__.__name__
             funcname = func.__name__
-            logging.warning(msg.format(classname, funcname, str(path), str(e)))
+            logging.warning(msg.format(classname, funcname))
 
     return wrapper

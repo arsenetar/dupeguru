@@ -6,6 +6,7 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+import os
 import typing
 from os import urandom
 
@@ -104,6 +105,24 @@ def test_partial_digest_aggregate_subfile_sorted(tmpdir):
     folder_digest3 = hasher(digest3).digest()
     digest = hasher(folder_digest1 + folder_digest2 + folder_digest3 + digest4 + digest5 + digest6).digest()
     eq_(b.digest_samples, digest)
+
+
+def test_filesdb_key_unifies_symlink_spelling(tmp_path):
+    real = tmp_path / "real.bin"
+    real.write_bytes(b"payload")
+    link = tmp_path / "link.bin"
+    try:
+        os.symlink(real, link)
+    except OSError:
+        return
+    db = fs.FilesDB()
+    db.connect(str(tmp_path / "hash.db"))
+    try:
+        db.put(link, "digest", b"abc")
+        eq_(b"abc", db.get(real, "digest"))
+        eq_(b"abc", db.get(link, "digest"))
+    finally:
+        db.close()
 
 
 def test_has_file_attrs(tmpdir):

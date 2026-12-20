@@ -7,6 +7,7 @@
 import logging
 import re
 import os.path as op
+import time
 from collections import namedtuple
 
 from hscommon.jobprogress import job
@@ -73,6 +74,8 @@ def remove_dupe_paths(files):
 
 
 class Scanner:
+    profile_scan = False
+
     def __init__(self):
         self.discarded_file_count = 0
 
@@ -111,8 +114,8 @@ class Scanner:
                     if attrname in self.scanned_tags
                 ],
             }[self.scan_type]
-            for f in j.iter_with_progress(files, tr("Read metadata of %d/%d files")):
-                logging.debug("Reading metadata of %s", f.path)
+            for index, f in enumerate(j.iter_with_progress(files, tr("Read metadata of %d/%d files")), start=1):
+                logging.debug("Reading metadata of file #%d", index)
                 f.words = func(f)
             return engine.getmatches(files, j=j, **kw)
 
@@ -147,9 +150,12 @@ class Scanner:
             f.is_ref = False
         files = remove_dupe_paths(files)
         logging.info("Getting matches. Scan type: %d", self.scan_type)
+        matches_started = time.perf_counter()
         matches = self._getmatches(files, j)
-        logging.info("Found %d matches" % len(matches))
+        matching_seconds = time.perf_counter() - matches_started
+        logging.info("Found %d matches in %.2fs" % (len(matches), matching_seconds))
         j.set_progress(100, tr("Almost done! Fiddling with results..."))
+        grouping_started = time.perf_counter()
         # In removing what we call here "false matches", we first want to remove, if we scan by
         # folders, we want to remove folder matches for which the parent is also in a match (they're
         # "duplicated duplicates if you will). Then, we also don't want mixed file kinds if the
@@ -199,7 +205,8 @@ class Scanner:
             # reporting discarded matches.
             self.discarded_file_count = 0
         groups = [g for g in groups if any(not f.is_ref for f in g)]
-        logging.info("Created %d groups" % len(groups))
+        grouping_seconds = time.perf_counter() - grouping_started
+        logging.info("Created %d groups in %.2fs", len(groups), grouping_seconds)
         for g in groups:
             g.prioritize(self._key_func, self._tie_breaker)
         return groups
