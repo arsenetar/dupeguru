@@ -66,6 +66,8 @@ class DupeGuru(QObject):
         self._update_options()
         self.recentResults = Recent(self, "recentResults")
         self.recentResults.mustOpenItem.connect(self.model.load_from)
+        self.recentDirectories = Recent(self, "recentDirectories")
+        self.recentDirectories.mustOpenItem.connect(self.load_directories_file)
         self.resultWindow = None
         if self.use_tabs:
             self.main_window = TabBarWindow(self) if not self.prefs.tabs_default_pos else TabWindow(self)
@@ -213,6 +215,11 @@ class DupeGuru(QObject):
         self._set_style("dark" if self.prefs.use_dark_style else "light")
 
     # --- Private
+    def load_directories_file(self, path):
+        self.model.load_directories(path)
+        self.directories_dialog.sync_from_model()
+        self.recentDirectories.insertItem(path)
+
     def _get_details_dialog_class(self):
         if self.model.app_mode == AppMode.PICTURE:
             return DetailsDialogPicture

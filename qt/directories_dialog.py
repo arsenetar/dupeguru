@@ -50,10 +50,13 @@ class DirectoriesDialog(QMainWindow):
         self._setupColumns()
         self.app.recentResults.addMenu(self.menuLoadRecent)
         self.app.recentResults.addMenu(self.menuRecentResults)
+        self.app.recentDirectories.addMenu(self.menuLoadRecentDirectories)
+        self.app.recentDirectories.addMenu(self.menuRecentDirectories)
         self.recentFolders.addMenu(self.menuRecentFolders)
         self._updateAddButton()
         self._updateRemoveButton()
         self._updateLoadResultsButton()
+        self._updateLoadDirectoriesButton()
         self._updateActionsState()
         self._setupBindings()
         if self.app.use_tabs:
@@ -72,6 +75,7 @@ class DirectoriesDialog(QMainWindow):
         self.treeView.clicked.connect(self.treeViewClicked)
         self.treeView.selectionModel().selectionChanged.connect(self.selectionChanged)
         self.app.recentResults.itemsChanged.connect(self._updateLoadResultsButton)
+        self.app.recentDirectories.itemsChanged.connect(self._updateLoadDirectoriesButton)
         self.recentFolders.itemsChanged.connect(self._updateAddButton)
         self.recentFolders.mustOpenItem.connect(self.app.model.add_directory)
         self.directoriesModel.foldersAdded.connect(self.directoriesModelAddedFolders)
@@ -126,6 +130,8 @@ class DirectoriesDialog(QMainWindow):
 
         self.menuLoadRecent = QMenu(self.menuFile)
         self.menuLoadRecent.setTitle(tr("Load Recent Results"))
+        self.menuLoadRecentDirectories = QMenu(self.menuFile)
+        self.menuLoadRecentDirectories.setTitle(tr("Load Recent Directories"))
 
         self.menuFile.addAction(self.actionLoadResults)
         self.menuFile.addAction(self.menuLoadRecent.menuAction())
@@ -133,6 +139,7 @@ class DirectoriesDialog(QMainWindow):
         self.menuFile.addAction(self.app.actionClearCache)
         self.menuFile.addSeparator()
         self.menuFile.addAction(self.actionLoadDirectories)
+        self.menuFile.addAction(self.menuLoadRecentDirectories.menuAction())
         self.menuFile.addAction(self.actionSaveDirectories)
         self.menuFile.addSeparator()
         self.menuFile.addAction(self.app.actionQuit)
@@ -165,6 +172,11 @@ class DirectoriesDialog(QMainWindow):
         self.menuRecentResults = QMenu()
         self.menuRecentResults.addAction(self.actionLoadResults)
         self.menuRecentResults.addSeparator()
+
+        # Recent directories menu (button dropdown)
+        self.menuRecentDirectories = QMenu()
+        self.menuRecentDirectories.addAction(self.actionLoadDirectories)
+        self.menuRecentDirectories.addSeparator()
 
     def _setupUi(self):
         self.setWindowTitle(self.app.NAME)
@@ -337,6 +349,12 @@ class DirectoriesDialog(QMainWindow):
         else:
             self.loadResultsButton.setMenu(self.menuRecentResults)
 
+    def _updateLoadDirectoriesButton(self):
+        if self.app.recentDirectories.isEmpty():
+            self.loadDirectoriesButton.setMenu(None)
+        else:
+            self.loadDirectoriesButton.setMenu(self.menuRecentDirectories)
+
     def _updateScanTypeList(self):
         try:
             self.scanTypeComboBox.currentIndexChanged[int].disconnect(self.scanTypeChanged)
@@ -430,8 +448,7 @@ class DirectoriesDialog(QMainWindow):
         files = ";;".join([tr("dupeGuru Directories (*.dupegurudirs)"), tr("All Files (*.*)")])
         destination = QFileDialog.getOpenFileName(self, title, ensure_config_dir(), files)[0]
         if destination:
-            self.app.model.load_directories(destination)
-            self.sync_from_model()
+            self.app.load_directories_file(destination)
 
     def removeFolderButtonClicked(self):
         tree = self.directoriesModel.model
@@ -454,6 +471,7 @@ class DirectoriesDialog(QMainWindow):
             if not destination.endswith(".dupegurudirs"):
                 destination = f"{destination}.dupegurudirs"
             self.app.model.save_directories_as(destination)
+            self.app.recentDirectories.insertItem(destination)
 
     def scanButtonClicked(self):
         if self.app.model.results.is_modified:

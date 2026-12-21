@@ -313,6 +313,7 @@ class Preferences(PreferencesBase):
         self.directoriesWindowRect = self.get_rect("DirectoriesWindowRect", self.directoriesWindowRect)
 
         self.recentResults = get("RecentResults", self.recentResults)
+        self.recentDirectories = get("RecentDirectories", self.recentDirectories)
         self.recentFolders = get("RecentFolders", self.recentFolders)
         self.tabs_default_pos = get("TabsDefaultPosition", self.tabs_default_pos)
         self.word_weighting = get("WordWeighting", self.word_weighting)
@@ -373,6 +374,7 @@ class Preferences(PreferencesBase):
         self.mainWindowRect = None
         self.mainWindowIsMaximized = False
         self.recentResults = []
+        self.recentDirectories = []
         self.recentFolders = []
 
         self.tabs_default_pos = True
@@ -435,6 +437,7 @@ class Preferences(PreferencesBase):
         self.set_rect("MainWindowRect", self.mainWindowRect)
         self.set_rect("DirectoriesWindowRect", self.directoriesWindowRect)
         set_("RecentResults", self.recentResults)
+        set_("RecentDirectories", self.recentDirectories)
         set_("RecentFolders", self.recentFolders)
 
         set_("TabsDefaultPosition", self.tabs_default_pos)

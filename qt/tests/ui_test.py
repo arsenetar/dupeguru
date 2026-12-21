@@ -327,6 +327,77 @@ def test_directories_dialog_controls_and_metadata_sync(qapp, monkeypatch, tmp_pa
         qapp.processEvents()
 
 
+def test_recent_directories_loading_and_menus(qapp, monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setattr(
+        desktop,
+        "special_folder_path",
+        lambda special_folder, portable=False: str(tmp_path / "appdata"),
+    )
+    monkeypatch.setattr("qt.preferences.create_qsettings", lambda: QSettings())
+    settings = QSettings()
+    settings.remove("RecentDirectories")
+    settings.remove("DirectoriesWindowRect")
+    settings.sync()
+
+    from qt.app import DupeGuru
+
+    app = DupeGuru()
+    try:
+        dialog = app.directories_dialog
+        assert app.recentDirectories.isEmpty()
+        assert dialog.loadDirectoriesButton.menu() is None
+        assert dialog.menuLoadRecentDirectories.title() == "Load Recent Directories"
+        assert dialog.menuLoadRecentDirectories.menuAction() in dialog.menuFile.actions()
+
+        dir_a = tmp_path / "recent_a"
+        dir_b = tmp_path / "recent_b"
+        dir_a.mkdir()
+        dir_b.mkdir()
+        app.model.add_directory(str(dir_a))
+        saved = tmp_path / "recent.dupegurudirs"
+        app.model.save_directories_as(str(saved))
+
+        # Loading through the Load Directories button records the file.
+        monkeypatch.setattr(
+            "qt.directories_dialog.QFileDialog.getOpenFileName",
+            lambda *args, **kwargs: (str(saved), ""),
+        )
+        dialog.loadDirectoriesTriggered()
+        qapp.processEvents()
+        assert str(saved) in app.recentDirectories._items
+        assert dialog.loadDirectoriesButton.menu() is dialog.menuRecentDirectories
+        recent_titles = [action.text() for action in dialog.menuRecentDirectories.actions()]
+        assert str(saved) in recent_titles
+        assert "Clear List" in recent_titles
+        assert str(saved) in [action.text() for action in dialog.menuLoadRecentDirectories.actions()]
+
+        # Loading a recent directories file from the menu replaces the list
+        # and moves it to the top of the recents.
+        del app.model.directories[:]
+        app.model._recreate_result_table()
+        qapp.processEvents()
+        assert len(app.model.directories) == 0
+        action = next(action for action in dialog.menuRecentDirectories.actions() if action.data() == str(saved))
+        action.trigger()
+        qapp.processEvents()
+        assert [str(path) for path in app.model.directories] == [str(dir_a)]
+        assert app.recentDirectories._items[0] == str(saved)
+    finally:
+        app.model.results.is_modified = False
+        if app.details_dialog is not None:
+            app.details_dialog.close()
+        if app.resultWindow is not None:
+            app.resultWindow.close()
+        if app.main_window is not None:
+            app.main_window.close()
+        settings.remove("RecentDirectories")
+        settings.remove("DirectoriesWindowRect")
+        settings.sync()
+        qapp.processEvents()
+
+
 def test_details_dialog_restores_legacy_int_dock_area(qapp, monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
