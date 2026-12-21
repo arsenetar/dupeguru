@@ -649,6 +649,79 @@ def test_preferences_cache_clear_buttons(qapp, monkeypatch, tmp_path):
         assert app.prefs.match_rotation == "all"
         assert app.prefs.match_rotation_mode == 3
         app.prefs._set_match_rotation("off")
+        # Tools configured on the Tools tab persist through save/load;
+        # the fixed diff row (row zero) cannot be removed and defaults
+        # to an empty, auto-detecting command.
+        from core.external_tools import ExternalTool, load_diff_tool, load_tools
+
+        assert dialog.tools_panel.diff_tool().is_diff is True
+        assert dialog.tools_panel.diff_tool().command == ""
+        dialog.tools_panel.set_tools([ExternalTool("Kate", "kate %d/%f")])
+        dialog.tools_panel.set_diff_tool(
+            ExternalTool(name="Diff Tool", command="meld %A %a", terminal=True, is_diff=True)
+        )
+        dialog.save()
+        assert [tool.name for tool in load_tools(app.prefs._settings)] == ["Kate"]
+        loaded_diff = load_diff_tool(app.prefs._settings)
+        assert loaded_diff.command == "meld %A %a"
+        assert loaded_diff.terminal is True
+        assert loaded_diff.is_diff is True
+        # Mode selector is present in the new-tool dialog too and switching
+        # it maps to the right flags.
+        from qt.tools_panel import ExternalToolDialog
+
+        editor = ExternalToolDialog(None)
+        assert [editor.mode_combo.itemData(i) for i in range(editor.mode_combo.count())] == [
+            "detached",
+            "terminal",
+            "console",
+        ]
+        editor.name_edit.setText("Show")
+        editor.command_edit.setText("sha256sum %a")
+        editor.mode_combo.setCurrentIndex(editor.mode_combo.findData("console"))
+        edited = editor.tool()
+        assert edited.console is True
+        assert edited.terminal is False
+        editor.deleteLater()
+        editor = ExternalToolDialog(None, ExternalTool("Show", "sha256sum %a", console=True))
+        assert editor.mode_combo.currentData() == "console"
+        editor.tool()
+        editor.deleteLater()
+
+        # Mode column in the Tools table can be switched directly.
+        dialog.tools_panel.set_tools([ExternalTool("Show", "sha256sum %a")])
+        mode_combo = dialog.tools_panel.table.cellWidget(1, 4)
+        from PyQt6.QtWidgets import QComboBox
+
+        assert isinstance(mode_combo, QComboBox)
+        assert mode_combo.currentData() == "detached"
+        mode_combo.setCurrentIndex(mode_combo.findData("terminal"))
+        assert dialog.tools_panel.tools()[0].terminal is True
+        assert dialog.tools_panel.tools()[0].console is False
+
+        # Editing a tool through the dialog updates its stored mode.
+        from PyQt6.QtWidgets import QDialog
+
+        from qt import tools_panel as tools_panel_module
+
+        def accept_with_console(dialog_self):
+            dialog_self.mode_combo.setCurrentIndex(dialog_self.mode_combo.findData("console"))
+            return QDialog.DialogCode.Accepted
+
+        monkeypatch.setattr(tools_panel_module.ExternalToolDialog, "exec", accept_with_console)
+        dialog.tools_panel.table.selectRow(1)
+        dialog.tools_panel._edit_tool()
+        assert dialog.tools_panel.tools()[0].console is True
+        assert dialog.tools_panel.tools()[0].terminal is False
+        dialog.tools_panel.set_tools([ExternalTool("Show", "sha256sum %a", console=True)])
+        dialog.tools_panel.table.selectRow(0)
+        dialog.tools_panel._remove_tools()
+        assert dialog.tools_panel.diff_tool().is_diff is True
+        dialog.tools_panel.set_tools([])
+        dialog.tools_panel.set_diff_tool(ExternalTool(name="Diff Tool", command="", is_diff=True))
+        dialog.save()
+        assert load_tools(app.prefs._settings) == []
+        assert load_diff_tool(app.prefs._settings).command == ""
         # Checkering starts enabled; group checkering is tied to it.
         dialog.result_table_checkering.setChecked(True)
         dialog.result_table_group_checkering.setChecked(False)
@@ -938,6 +1011,8 @@ def test_result_search_context_and_compare_shortcuts(qapp, monkeypatch, tmp_path
         assert QApplication.clipboard().text() == str(objects[1].path.parent)
 
         # Alt+Enter opens the context menu.
+        app.diff_tool = None
+        app.external_tools = []
         opened = []
         from qt import result_window as result_window_module
 
@@ -958,9 +1033,12 @@ def test_result_search_context_and_compare_shortcuts(qapp, monkeypatch, tmp_path
                 self.menus[title] = menu
                 return menu
 
+            def register_key_action(self, action, key):
+                self.key_actions[key] = action
+
             def add_key_action(self, action, key):
                 self.actions.append(action)
-                self.key_actions[key] = action
+                self.register_key_action(action, key)
 
             def addSeparator(self):
                 pass
@@ -1853,6 +1931,147 @@ def test_compare_popup_enabled_for_picture_files_in_standard_mode(qapp, monkeypa
         qapp.processEvents()
 
 
+def test_text_file_double_click_runs_enabled_tools(qapp, monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setattr(
+        desktop,
+        "special_folder_path",
+        lambda special_folder, portable=False: str(tmp_path / "appdata"),
+    )
+    from core.tests.base import NamedObject
+
+    def display_info(self, group, delta):
+        return {
+            "name": self.name,
+            "folder_path": str(self.folder_path),
+            "size": "1",
+            "extension": self.extension,
+            "dimensions": "0 x 0",
+            "exif_timestamp": "",
+            "mtime": "---",
+            "percentage": "100",
+            "dupe_count": "0",
+            "words": "",
+        }
+
+    monkeypatch.setattr(NamedObject, "get_display_info", display_info)
+
+    from core.engine import Group, Match
+    from core.external_tools import ExternalTool
+    from qt.app import DupeGuru
+
+    (tmp_path / "notes.txt").write_text("reference text\n")
+    (tmp_path / "other.txt").write_text("selected text\n")
+    txt_ref = NamedObject("notes.txt", folder=str(tmp_path))
+    txt_dupe = NamedObject("other.txt", folder=str(tmp_path))
+    group = Group()
+    group.add_match(Match(txt_ref, txt_dupe, 100))
+    app = DupeGuru()
+    try:
+        app.model._recreate_result_table()
+        app.model.results.groups = [group]
+        app.model._recreate_result_table()
+        app.show_results_window()
+        qapp.processEvents()
+        rw = app.resultWindow
+        for row in range(len(app.model.result_table)):
+            if app.model.result_table[row]._dupe.name == "other.txt":
+                rw.resultsView.selectRow(row)
+                break
+        qapp.processEvents()
+
+        # Double-clicking a text file runs the first enabled tool (the diff
+        # tool, which comes first), passing the selected file and reference.
+        app.diff_tool = ExternalTool("Diff Tool", "diffcmd %a %A", is_diff=True)
+        app.external_tools = [ExternalTool("Echo", "echo %a %A")]
+        calls = []
+        monkeypatch.setattr(
+            "qt.result_window.subprocess.Popen",
+            lambda argv, cwd=None, start_new_session=False: calls.append((argv, cwd)),
+        )
+        rw.resultsActivated()
+        qapp.processEvents()
+        assert calls
+        argv, _cwd = calls[0]
+        assert argv[0] == "diffcmd"
+        assert argv[1].endswith("other.txt")
+        assert argv[2].endswith("notes.txt")
+
+        # Console mode opens the output text-box dialog instead of Popen.
+        console_calls = []
+
+        class FakeConsoleDialog:
+            def __init__(self, parent, title, argv, working_directory=None):
+                console_calls.append((title, argv, working_directory))
+
+            def setAttribute(self, attribute):
+                pass
+
+            def show(self):
+                pass
+
+        monkeypatch.setattr("qt.result_window.ToolConsoleDialog", FakeConsoleDialog)
+        calls.clear()
+        rw._run_external_tool(ExternalTool("Show", "echo %a", console=True))
+        assert not calls
+        assert len(console_calls) == 1
+        title, argv, _cwd = console_calls[0]
+        assert title == "Show"
+        assert argv[0] == "echo"
+        assert argv[1].endswith("other.txt")
+    finally:
+        app.model.results.is_modified = False
+        if app.details_dialog is not None:
+            app.details_dialog.close()
+        if app.resultWindow is not None:
+            app.resultWindow.close()
+        if app.main_window is not None:
+            app.main_window.close()
+        qapp.processEvents()
+
+
+def test_tool_console_dialog_streams_output_and_closes_on_escape(qapp):
+    import sys
+
+    from PyQt6.QtCore import QEvent, QSettings, Qt
+    from PyQt6.QtGui import QKeyEvent
+    from PyQt6.QtWidgets import QApplication
+
+    from qt.tool_console import ToolConsoleDialog
+
+    settings = QSettings()
+    settings.remove("ToolConsoleSize")
+    settings.sync()
+    dialog = ToolConsoleDialog(None, "Echo", [sys.executable, "-c", "print('console output')"])
+    dialog.resize(820, 510)
+    dialog.show()
+    qapp.processEvents()
+    assert dialog._process.waitForFinished(5000)
+    qapp.processEvents()
+    assert "console output" in dialog.output_edit.toPlainText()
+    assert dialog.closeButton.text() == "Close"
+    QApplication.sendEvent(
+        dialog,
+        QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier),
+    )
+    qapp.processEvents()
+    assert not dialog.isVisible()
+    # The next console restores the previous window size.
+    dialog2 = ToolConsoleDialog(None, "Echo", [sys.executable, "-c", "print('second')"])
+    assert (dialog2.width(), dialog2.height()) == (820, 510)
+    dialog2.show()
+    qapp.processEvents()
+    assert dialog2._process.waitForFinished(5000)
+    qapp.processEvents()
+    assert "second" in dialog2.output_edit.toPlainText()
+    dialog2.closeButton.click()
+    qapp.processEvents()
+    assert not dialog2.isVisible()
+    settings.remove("ToolConsoleSize")
+    settings.sync()
+
+
 def test_kde_auto_extension_default(tmp_path):
     import sys
 
@@ -1885,3 +2104,98 @@ def test_kde_auto_extension_default(tmp_path):
     cfg.write_text("[General]\nfoo=bar\n")
     assert util.ensure_kde_auto_extension_default(str(tmp_path)) is False
     assert cfg.read_text() == "[General]\nfoo=bar\n"
+
+
+def test_results_context_menu_offers_numbered_tools_and_overflow(qapp, monkeypatch, tmp_path):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QAction
+
+    from core.external_tools import ExternalTool
+
+    calls = []
+
+    class FakeMenu:
+        def __init__(self, parent=None):
+            self._actions = []
+            self.submenus = {}
+            self.key_actions = {}
+
+        def addAction(self, action):
+            if isinstance(action, str):
+                action = QAction(action)
+            self._actions.append(action)
+            return action
+
+        def actions(self):
+            return self._actions
+
+        def addMenu(self, title):
+            menu = FakeMenu()
+            self.submenus[title] = menu
+            return menu
+
+        def register_key_action(self, action, key):
+            self.key_actions[key] = action
+
+        def add_key_action(self, action, key):
+            self._actions.append(action)
+            self.register_key_action(action, key)
+
+        def addSeparator(self):
+            pass
+
+        def exec(self, pos):
+            calls.append(self)
+
+    class FakeResultWindow:
+        def __init__(self):
+            self.app = type("A", (), {})()
+            self._view_selected_dupes = lambda: [object()]
+            self._can_compare_popup = lambda: False
+            self._enabled_tools = lambda: [ExternalTool(f"Tool{i}", f"cmd{i} %a") for i in range(1, 12)]
+            self._compare_target = lambda: ("dupe", "group")
+            self.actionCompare = QAction("Compare")
+            self.actionOpenSelected = QAction("Open")
+            self.actionRevealSelected = QAction("Reveal")
+            self.actionSelectAll = QAction("Select All")
+            self.actionMarkSelected = QAction("Mark Selected")
+            self.actionCopyFilename = QAction("Copy filename")
+            self.actionCopyFullPath = QAction("Copy full path")
+            self.actionCopyParentDir = QAction("Copy parent dir")
+            self.actionActions = type("Actions", (), {"menu": lambda _self: FakeMenu()})()
+
+    from qt.result_window import ResultWindow
+
+    monkeypatch.setattr("qt.result_window.ResultContextMenu", FakeMenu)
+    rw = FakeResultWindow()
+    ResultWindow.showContextMenu(rw, (0, 0))
+    menu = calls[-1]
+    direct = [action for action in menu.actions() if action.text().startswith("Open with")]
+    assert [action.text() for action in direct[:3]] == ["Open with Tool1", "Open with Tool2", "Open with Tool3"]
+    assert len(direct) == 9
+    assert direct[0].text() == "Open with Tool1"
+    assert direct[-1].text() == "Open with Tool9"
+    # Digits 1-9 are registered as menu key accelerators like F/P/D.
+    for position in range(9):
+        key = int(Qt.Key.Key_1) + position
+        assert menu.key_actions[key] is direct[position]
+    overflow = menu.submenus["Open with ..."]
+    assert [action.text() for action in overflow.actions()] == ["Open with Tool10", "Open with Tool11"]
+
+
+def test_result_context_menu_digit_shortcut_triggers_tool(qapp):
+    from PyQt6.QtCore import QEvent, Qt
+    from PyQt6.QtGui import QAction, QKeyEvent
+    from PyQt6.QtWidgets import QApplication
+
+    from qt.result_window import ResultContextMenu
+
+    menu = ResultContextMenu()
+    triggered = []
+    action = QAction("Open with Tool1", menu)
+    action.triggered.connect(lambda: triggered.append(True))
+    menu.add_key_action(action, int(Qt.Key.Key_1))
+    key_event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_1, Qt.KeyboardModifier.NoModifier, "1")
+    QApplication.sendEvent(menu, key_event)
+    qapp.processEvents()
+    assert triggered == [True]

@@ -6,6 +6,10 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+from pathlib import Path
+import shlex
+import subprocess
+
 from PyQt6.QtCore import Qt, QRect, QItemSelectionModel, QTimer
 from PyQt6.QtGui import QGuiApplication, QKeySequence
 from PyQt6.QtWidgets import (
@@ -32,12 +36,21 @@ from qt.util import move_to_screen_center, horizontal_wrap, create_actions, ensu
 from qt.search_edit import SearchEdit
 
 from core.app import AppMode
+from core.external_tools import (
+    ExternalToolError,
+    build_terminal_invocation,
+    build_tool_command,
+    file_context,
+    is_text_file,
+    resolve_diff_tool,
+)
 from core.pe.image import get_supported_extensions
 from core.util import compile_filter_pattern
 from qt.results_model import ResultsView
 from qt.stats_label import StatsLabel
 from qt.prioritize_dialog import PrioritizeDialog
 from qt.pe.compare_dialog import CompareDialog
+from qt.tool_console import ToolConsoleDialog
 from qt.se.results_model import ResultsModel as ResultsModelStandard
 from qt.me.results_model import ResultsModel as ResultsModelMusic
 from qt.pe.results_model import ResultsModel as ResultsModelPicture
@@ -54,9 +67,12 @@ class ResultContextMenu(QMenu):
         super().__init__(parent)
         self._key_actions = {}
 
+    def register_key_action(self, action, key):
+        self._key_actions[key] = action
+
     def add_key_action(self, action, key):
         self.addAction(action)
-        self._key_actions[key] = action
+        self.register_key_action(action, key)
 
     def exec(self, pos, *args, **kwargs):  # noqa: A003 - mirrors QMenu.exec
         # Temporarily expose F/P/D as native right-aligned menu shortcuts
@@ -78,6 +94,27 @@ class ResultContextMenu(QMenu):
                 event.accept()
                 return
         super().keyPressEvent(event)
+
+
+def _add_tool_actions(menu, result_window):
+    # External tools, flattened like qpy-rsync: direct entries (keys
+    # 1-9) first, the rest under an "Open with ..." submenu.
+    tools = result_window._enabled_tools()
+    if not tools or result_window._compare_target() is None:
+        return
+    menu.addSeparator()
+    overflow_menu = None
+    for position, tool in enumerate(tools):
+        if position < 9:
+            target_menu = menu
+        else:
+            if overflow_menu is None:
+                overflow_menu = menu.addMenu(tr("Open with ..."))
+            target_menu = overflow_menu
+        action = target_menu.addAction(f"{tr('Open with')} {tool.name}")
+        if position < 9:
+            menu.register_key_action(action, int(Qt.Key.Key_1) + position)
+        action.triggered.connect(lambda _checked=False, t=tool: result_window._run_external_tool(t))
 
 
 class ResultWindow(QMainWindow):
@@ -651,6 +688,87 @@ class ResultWindow(QMainWindow):
         if hasattr(self, "actionCompare"):
             self.actionCompare.setEnabled(self._can_compare_popup())
 
+    def _enabled_tools(self):
+        # The diff tool comes first (like qpy-rsync), then external tools.
+        tools = []
+        diff_tool = getattr(self.app, "diff_tool", None)
+        if diff_tool is not None and diff_tool.enabled:
+            tools.append(diff_tool)
+        tools.extend(tool for tool in getattr(self.app, "external_tools", []) if tool.enabled)
+        return tools
+
+    def _diff_tool_argv(self, tool, context):
+        executable = resolve_diff_tool()
+        if executable is None:
+            self.app.show_message(
+                tr(
+                    "No supported diff tool was found. Install meld, kdiff3, kompare, "
+                    "or vimdiff, or configure Git's diff.guitool."
+                )
+            )
+            return None
+        try:
+            extra_options = shlex.split(tool.options)
+        except ValueError as exc:
+            self.app.show_message(str(exc))
+            return None
+        return [executable, *extra_options, context.picked_full_path, context.other_full_path]
+
+    def _tool_argv(self, tool, context):
+        if tool.is_diff and not tool.command.strip():
+            return self._diff_tool_argv(tool, context)
+        try:
+            return build_tool_command(tool, context)
+        except ExternalToolError as exc:
+            self.app.show_message(str(exc))
+            return None
+
+    def _launch_tool(self, tool, argv, working_directory):
+        if tool.console:
+            dialog = ToolConsoleDialog(self, tool.name, argv, working_directory or None)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.show()
+            return
+        if tool.terminal:
+            terminal = build_terminal_invocation(argv)
+            if terminal is None:
+                self.app.show_message(
+                    tr(
+                        "No terminal emulator found. Install x-terminal-emulator, "
+                        "konsole, xfce4-terminal, gnome-terminal or xterm."
+                    )
+                )
+                return
+            try:
+                subprocess.Popen(terminal, cwd=working_directory or None, start_new_session=True)
+            except OSError as exc:
+                self.app.show_message(tr("Could not start terminal: {}").format(exc))
+            return
+        try:
+            subprocess.Popen(argv, cwd=working_directory or None, start_new_session=True)
+        except OSError as exc:
+            self.app.show_message(tr("Could not start {}: {}").format(tool.name, exc))
+
+    def _run_external_tool(self, tool):
+        """Run one configured external tool on the selected file pair."""
+        target = self._compare_target()
+        if target is None:
+            return
+        dupe, group = target
+        context = file_context(
+            dupe.path,
+            group.ref.path,
+            tool_name=tool.name,
+            options=tool.options,
+        )
+        argv = self._tool_argv(tool, context)
+        if argv is None:
+            return
+        working_directory = context.picked_directory
+        if working_directory and not Path(working_directory).is_dir():
+            working_directory = ""
+        self._launch_tool(tool, argv, working_directory)
+
     def selectAllTriggered(self):
         self.resultsView.selectAll()
 
@@ -918,6 +1036,7 @@ class ResultWindow(QMainWindow):
             menu.addAction(self.actionCompare)
         menu.addAction(self.actionOpenSelected)
         menu.addAction(self.actionRevealSelected)
+        _add_tool_actions(menu, self)
         menu.addSeparator()
         menu.add_key_action(self.actionSelectAll, Qt.Key.Key_A)
         menu.add_key_action(self.actionMarkSelected, Qt.Key.Key_Space)
@@ -946,8 +1065,18 @@ class ResultWindow(QMainWindow):
     def resultsActivated(self):
         if self._can_compare_popup():
             self.compareTriggered()
-        else:
-            self.app.model.open_selected()
+            return
+        # Double-clicking (or Enter on) a text file runs the first enabled
+        # external tool, when one is configured; pictures use the compare
+        # pop-up above and everything else opens with the default app.
+        tools = self._enabled_tools()
+        target = self._compare_target()
+        if tools and target is not None:
+            dupe, _group = target
+            if not self._is_picture_file(dupe) and is_text_file(dupe.path):
+                self._run_external_tool(tools[0])
+                return
+        self.app.model.open_selected()
 
     def resultsSpacePressed(self):
         # Toggle based on the view's actual row selection rather than the

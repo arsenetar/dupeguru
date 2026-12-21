@@ -20,6 +20,7 @@ from qt.util import create_actions
 from qt.progress_window import ProgressWindow
 
 from core.app import AppMode, DupeGuru as DupeGuruModel
+from core.external_tools import load_diff_tool, load_tools
 import core.pe.photo
 from qt import platform
 from qt.preferences import Preferences
@@ -49,6 +50,8 @@ class DupeGuru(QObject):
         super().__init__(**kwargs)
         self.prefs = Preferences()
         self.prefs.load()
+        self.external_tools = load_tools(self.prefs._settings)
+        self.diff_tool = load_diff_tool(self.prefs._settings)
         # Enable tabs instead of separate floating windows for each dialog
         # Could be passed as an argument to this class if we wanted
         self.use_tabs = True
@@ -197,6 +200,8 @@ class DupeGuru(QObject):
         self.model.options["rehash_ignore_mtime"] = self.prefs.rehash_ignore_mtime
         self.model.options["max_workers"] = self.prefs.max_workers
         self.model.options["use_jpeg_downscale"] = self.prefs.use_jpeg_downscale
+        self.external_tools = load_tools(self.prefs._settings)
+        self.diff_tool = load_diff_tool(self.prefs._settings)
 
         if self.details_dialog:
             self.details_dialog.update_options()

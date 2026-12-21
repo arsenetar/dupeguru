@@ -37,6 +37,8 @@ from hscommon.trans import trget
 from hscommon.plat import ISLINUX
 from core.app import AppMode
 from qt.util import horizontal_wrap, move_to_screen_center
+from qt.tools_panel import ToolsPanel
+from core.external_tools import ExternalTool, load_diff_tool, load_tools, save_diff_tool, save_tools
 from qt.preferences import get_langnames
 from enum import Flag, auto
 
@@ -52,7 +54,8 @@ class Sections(Flag):
     DISPLAY = auto()
     ADVANCED = auto()
     DEBUG = auto()
-    ALL = GENERAL | DISPLAY | ADVANCED | DEBUG
+    TOOLS = auto()
+    ALL = GENERAL | DISPLAY | ADVANCED | DEBUG | TOOLS
 
 
 class PreferencesDialogBase(QDialog):
@@ -397,6 +400,11 @@ most users should not have to modify these."
         self._setupPreferenceWidgets()
         self._setupDisplayPage()
         self._setup_advanced_page()
+        self.page_tools = QWidget()
+        tools_layout = QVBoxLayout(self.page_tools)
+        tools_layout.setContentsMargins(0, 0, 0, 0)
+        self.tools_panel = ToolsPanel(self.page_tools)
+        tools_layout.addWidget(self.tools_panel)
         self.buttonBox = QDialogButtonBox(self)
         self.buttonBox.setStandardButtons(
             QDialogButtonBox.StandardButton.Cancel
@@ -408,6 +416,7 @@ most users should not have to modify these."
         self.layout().setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
         self.tabwidget.addTab(self.page_general, tr("General"))
         self.tabwidget.addTab(self.page_display, tr("Display"))
+        self.tabwidget.addTab(self.page_tools, tr("Tools"))
         self.tabwidget.addTab(self.page_advanced, tr("Advanced"))
         self.displayVLayout.addStretch(0)
         self.widgetsVLayout.addStretch(0)
@@ -468,6 +477,16 @@ most users should not have to modify these."
         if section & Sections.DEBUG:
             setchecked(self.debugModeBox, prefs.debug_mode)
             setchecked(self.profile_scan_box, prefs.profile_scan)
+        if section & Sections.TOOLS:
+            # A fresh Preferences (reset-to-defaults) shares the same settings
+            # file, so detect that case and start from an empty tool list
+            # with the default (auto-detecting) diff tool.
+            if prefs is not self.app.prefs:
+                self.tools_panel.set_tools([], ExternalTool(name="Diff Tool", command="", is_diff=True))
+            else:
+                self.tools_panel.set_tools(
+                    load_tools(self.app.prefs._settings), load_diff_tool(self.app.prefs._settings)
+                )
         self._load(prefs, setchecked, section)
 
     def save(self):
@@ -514,6 +533,8 @@ most users should not have to modify these."
             )
         self.app.prefs.language = lang_code
         self._save(prefs, ischecked)
+        save_tools(self.tools_panel.tools(), prefs._settings)
+        save_diff_tool(self.tools_panel.diff_tool(), prefs._settings)
 
     def resetToDefaults(self, section_to_update):
         self.load(Preferences(), section_to_update)
@@ -530,6 +551,8 @@ most users should not have to modify these."
                 section_to_update = Sections.DISPLAY
             if current_tab is self.page_advanced:
                 section_to_update = Sections.ADVANCED | Sections.DEBUG
+            if current_tab is self.page_tools:
+                section_to_update = Sections.TOOLS
             self.resetToDefaults(section_to_update)
 
     def showEvent(self, event):
