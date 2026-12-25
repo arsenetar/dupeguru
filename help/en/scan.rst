@@ -8,6 +8,14 @@ dupeGuru has 3 basic ways of scanning: :ref:`worded-scan` and :ref:`contents-sca
 modes, the last is for the Picture mode. The scanning process is configured through the
 :doc:`Preference pane <preferences>`.
 
+During processing, dupeGuru shows a single progress dialog with the overall progress bar and a line
+for each stage reached (for example file collection, picture analysis, matching, verification and
+finalization). Picture-mode stage shares are estimated dynamically from the picture cache state
+(uncached pictures to decode, dimension-only reads, cache hits) and the estimated number of
+comparisons, so a fully cached library spends almost all of the bar on matching instead of showing
+a fixed analysis share. The dialog can be paused/resumed and cancelled. Its title is also displayed
+inside the dialog so long titles are not truncated on narrow title bars.
+
 .. _worded-scan:
 
 Worded scans
@@ -131,29 +139,65 @@ dupeGuru Picture mode stands apart of its two friends. Its scan types are comple
 The first one is its "Contents" scan, which is a bit too generic, hence the name we use here,
 "Picture blocks".
 
-We start by opening every picture in RGB bitmap mode, then we "blockify" the picture. We create a
+We start by opening every picture with Pillow in RGB mode. EXIF orientation is applied, alpha
+transparency is composited over white, and the first frame is used for animated images. Supported
+formats include PNG, JPEG, GIF, BMP, TIFF and WebP. We then "blockify" the picture: we create a
 15x15 grid and compute the average color of each grid tile. This is the "picture analysis" phase.
-It's very time consuming and the result is cached in a database (the "picture cache").
+
+Optional HEIF and JPEG XL support
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+HEIC/HEIF/AVIF (``.heic``, ``.heif``, ``.hif``, ``.avif``) and JPEG XL
+(``.jxl``) decoding is provided by optional Pillow plugins:
+
+* `pillow-heif <https://github.com/bigcat88/pillow_heif>`_ for HEIC/HEIF/AVIF
+* `pillow-jxl-plugin <https://github.com/Isotr0py/pillow-jpegxl-plugin>`_ for JPEG XL
+
+Install them into the Python environment that runs dupeGuru, for example with
+``pip install pillow-heif pillow-jxl-plugin`` or ``pip install "dupeguru[formats]"``.
+The Debian package does not bundle these plugins; use the commands above or
+distro packages when available. When a plugin is installed, matching Picture
+files are recognized automatically; when it is missing, those files are ignored
+by Picture mode instead of causing scan errors.
+It's time consuming and the result is cached in a database (the "picture cache"). Analysis itself
+is parallelized across worker processes (configurable in the Advanced preferences tab). Optionally,
+**Use faster picture downscale** (General preferences tab, on by default) requests reduced-scale
+decoding from formats that support it: JPEGs decode at a lower scale and HEIC/HEIF/AVIF can use an
+embedded thumbnail when ``pillow-heif`` is installed; other formats are unaffected. Enabling it can
+result in a ~1% difference in results near the threshold, and it uses a separate picture cache so
+full-resolution and downscaled blocks are never mixed.
+
+The picture analysis phase is resumable across scans. The cache stores each analyzed picture's
+blocks keyed by its full path and nanosecond modification time. Completed pictures are written to
+the cache as they finish, so cancelling or quitting during analysis keeps already-analyzed
+pictures. On the next scan, unchanged pictures are loaded from the cache and only new, modified,
+renamed, or missing entries are analyzed again. The cache is invalidated when a picture's path or
+mtime changes, or when the cache schema itself changes.
 
 Once we've done that, we can start comparing them. Each tile in the grid (an average color) is
-compared to its corresponding grid on the other picture and a color diff is computer (it's simply
-a sum of the difference of R, G and B on each side). All these sums are added up to a final "score".
+compared to its corresponding grid on the other picture using both color difference and the
+correlation of the two block luminance grids, so images with similar colors but different layouts
+are less likely to be considered duplicates. Large uniform backgrounds are down-weighted so small
+foreground differences matter more.
 
-If that score is smaller or equal to ``100 - threshold``, we have a match.
+If the resulting similarity score is greater than or equal to the threshold, we have a match.
+A threshold of 100 means the decoded pictures are visually identical; differences in file
+metadata or container bytes do not lower the score. If you want to allow a bit of fuzzy
+difference, go for 99%.
 
-A threshold of 100 adds an additional constraint that pictures have to be exactly the same (it's
-possible, due to averaging, that the tile comparison yields ``0`` for pictures that aren't exactly
-the same, but since "100%" suggests "exactly the same", we discard those ocurrences). If you want
-to get pictures that are very, very similar but still allow a bit of fuzzy differences, go for 99%.
+The comparison phase is CPU intensive and can take quite a bit of time. It is chunked across
+multiple processes to take advantage of multi-core CPUs, but because the task is fuzzy, we still
+have to compare every picture to every other, making the algorithm quadratic (if ``N`` is the
+number of pictures to compare, the number of comparisons to perform is ``N*N``). Comparison
+results are kept in memory and are not cached, so after an interruption the comparison phase starts
+over, using the cached analysis blocks to get there faster.
 
-This second part of the scan is CPU intensive and can take quite a bit of time. This task has been
-made to take advatange of multi-core CPUs and has been optimized to the best of my abilities, but
-the fact of the matter is that, due to the fuzziness of the task, we still have to compare every picture
-to every other, making the algorithm quadratic (if ``N`` is the number of pictures to compare, the
-number of comparisons to perform is ``N*N``).
+While scanning, the progress window can pause and resume the analysis and comparison phases. Pausing
+stops worker processes between pictures/comparisons, keeping the current progress in memory for
+resuming where it left off. Cancelling the scan discards the in-progress comparison results but
+keeps the analysis cache described above.
 
-This algorithm is very naive, but in the field, it works rather well. If you master a better
-algorithm and want to improve dupeGuru, by all means, let me know!
+If you master a better algorithm and want to improve dupeGuru, by all means, let me know!
 
 EXIF Timestamp
 --------------

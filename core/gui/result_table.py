@@ -82,7 +82,14 @@ class ResultTable(GUITable, DupeGuruGUIObject):
     def __init__(self, app):
         GUITable.__init__(self)
         DupeGuruGUIObject.__init__(self, app)
-        self._columns = Columns(self, prefaccess=app, savename="ResultTable")
+        # Column widths/order persist per application mode so each mode's
+        # default arrangement can differ (handled in the Qt view layer).
+        savename = {
+            0: "ResultTableStandard",
+            1: "ResultTableMusic",
+            2: "ResultTablePicture",
+        }.get(getattr(app, "app_mode", 0), "ResultTable")
+        self._columns = Columns(self, prefaccess=app, savename=savename)
         self._power_marker = False
         self._delta_values = False
         self._sort_descriptors = ("name", True)

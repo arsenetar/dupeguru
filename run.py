@@ -9,16 +9,23 @@ import sys
 import os.path as op
 import gc
 
-from PyQt5.QtCore import QCoreApplication
-from PyQt5.QtGui import QIcon, QPixmap
-from PyQt5.QtWidgets import QApplication
+from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtGui import QIcon, QPixmap
+from PyQt6.QtWidgets import QApplication
 
 from hscommon.trans import install_gettext_trans_under_qt
 from qt.error_report_dialog import install_excepthook
-from qt.util import setup_qt_logging, create_qsettings
+from qt.util import (
+    setup_qt_logging,
+    create_qsettings,
+    offer_legacy_data_migration,
+    migrate_lowercase_config_file,
+    relocate_config_cache_databases,
+    ensure_kde_auto_extension_default,
+)
 from qt import dg_rc  # noqa: F401
 from qt.platform import BASE_PATH
-from core import __version__, __appname__
+from core import __version__, __appid__
 
 # SIGQUIT is not defined on Windows
 if sys.platform == "win32":
@@ -47,11 +54,18 @@ def setup_signals():
 
 
 def main():
+    if "--version" in sys.argv or "-V" in sys.argv:
+        print(__version__)
+        return 0
     app = QApplication(sys.argv)
     app.setDesktopFileName("dupeguru")
-    QCoreApplication.setOrganizationName("Hardcoded Software")
-    QCoreApplication.setApplicationName(__appname__)
+    QCoreApplication.setOrganizationName(__appid__)
+    QCoreApplication.setApplicationName(__appid__)
     QCoreApplication.setApplicationVersion(__version__)
+    ensure_kde_auto_extension_default()
+    relocate_config_cache_databases()
+    offer_legacy_data_migration()
+    migrate_lowercase_config_file()
     setup_qt_logging()
     settings = create_qsettings()
     lang = settings.value("Language")
@@ -62,7 +76,7 @@ def main():
     # Let the Python interpreter runs every 500ms to handle signals.  This is
     # required because Python cannot handle signals while the Qt event loop is
     # running.
-    from PyQt5.QtCore import QTimer
+    from PyQt6.QtCore import QTimer
 
     timer = QTimer()
     timer.start(500)

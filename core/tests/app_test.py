@@ -43,14 +43,65 @@ class TestCaseDupeGuru:
         monkeypatch.setattr(dgapp.results, "apply_filter", log_calls(dgapp.results.apply_filter))
         dgapp.apply_filter("()[]\\.|+?^abc")
         call = dgapp.results.apply_filter.calls[1]
-        eq_("\\(\\)\\[\\]\\\\\\.\\|\\+\\?\\^abc", call["filter_str"])
+        eq_(r"\(\)\[\]\\\.\|\+.\^abc", call["filter_str"])
         dgapp.apply_filter("(*)")  # In "simple mode", we want the * to behave as a wildcard
         call = dgapp.results.apply_filter.calls[3]
         eq_(r"\(.*\)", call["filter_str"])
+        dgapp.apply_filter("img202?-12*.jpg")  # ? is a single-character wildcard too
+        call = dgapp.results.apply_filter.calls[5]
+        eq_(r"img202.-12.*\.jpg", call["filter_str"])
         dgapp.options["escape_filter_regexp"] = False
         dgapp.apply_filter("(abc)")
-        call = dgapp.results.apply_filter.calls[5]
+        call = dgapp.results.apply_filter.calls[7]
         eq_("(abc)", call["filter_str"])
+
+    def test_picture_cache_path_separates_jpeg_downscale(self, tmpdir):
+        dgapp = TestApp().app
+        dgapp.appdata = str(tmpdir)
+        assert dgapp._get_picture_cache_path(False).endswith("cached_pictures.db")
+        assert dgapp._get_picture_cache_path(True).endswith("cached_pictures_draft.db")
+        dgapp.options["use_jpeg_downscale"] = True
+        assert dgapp._get_picture_cache_path().endswith("cached_pictures_draft.db")
+        for name in ("cached_pictures.db", "cached_pictures_draft.db"):
+            Path(str(tmpdir), name).touch()
+        dgapp.clear_picture_cache()
+        assert not Path(str(tmpdir), "cached_pictures.db").exists()
+        assert not Path(str(tmpdir), "cached_pictures_draft.db").exists()
+
+    def test_directories_store_and_restore_app_mode_and_scan_type(self, tmpdir, monkeypatch):
+        dgapp = TestApp().app
+        folder = Path(str(tmpdir))
+        dgapp.directories.add_path(folder)
+        dgapp.app_mode = app.AppMode.PICTURE
+        dgapp.options["scan_type"] = ScanType.FUZZYBLOCK
+
+        target = str(tmpdir.join("saved.dupegurudirs"))
+        dgapp.save_directories_as(target)
+        xml = Path(target).read_text()
+        assert 'app_mode="2"' in xml
+        assert 'scan_type="10"' in xml
+
+        dgapp.app_mode = app.AppMode.STANDARD
+        dgapp.options["scan_type"] = ScanType.CONTENTS
+        dgapp.load_directories(target)
+        eq_(app.AppMode.PICTURE, dgapp.app_mode)
+        eq_(ScanType.FUZZYBLOCK, dgapp.options["scan_type"])
+
+        # The default session file stores and restores the same metadata.
+        dgapp.appdata = str(tmpdir.mkdir("appdata"))
+        dgapp.app_mode = app.AppMode.PICTURE
+        dgapp.options["scan_type"] = ScanType.EXIFTIMESTAMP
+        dgapp.save()
+        last_directories = Path(dgapp.appdata, "last_directories.xml").read_text()
+        assert 'app_mode="2"' in last_directories
+        assert 'scan_type="11"' in last_directories
+        dgapp.app_mode = app.AppMode.STANDARD
+        dgapp.options["scan_type"] = ScanType.CONTENTS
+        monkeypatch.setattr(dgapp.ignore_list_dialog, "refresh", lambda: None)
+        monkeypatch.setattr(dgapp.exclude_list_dialog, "refresh", lambda: None)
+        dgapp.load()
+        eq_(app.AppMode.PICTURE, dgapp.app_mode)
+        eq_(ScanType.EXIFTIMESTAMP, dgapp.options["scan_type"])
 
     def test_copy_or_move(self, tmpdir, monkeypatch):
         # The goal here is just to have a test for a previous blowup I had. I know my test coverage
@@ -75,6 +126,18 @@ class TestCaseDupeGuru:
             call = hscommon.conflict.smart_copy.calls[0]
             eq_(call["dest_path"], Path(tmp_dir, "foo"))
             eq_(call["source_path"], f.path)
+
+    def test_copy_or_move_relative_without_base_directory(self, tmpdir):
+        # Saved results may be loaded without their original base directory.
+        tmppath = Path(str(tmpdir))
+        source = tmppath.joinpath("nested", "foo")
+        source.parent.mkdir()
+        source.touch()
+        destination = tmppath.joinpath("dest")
+        dgapp = TestApp().app
+        dupe = fs.File(source)
+        dgapp.copy_or_move(dupe, True, destination, app.DestType.RELATIVE)
+        assert destination.joinpath("foo").exists()
 
     def test_copy_or_move_clean_empty_dirs(self, tmpdir, monkeypatch):
         tmppath = Path(str(tmpdir))
@@ -297,12 +360,35 @@ class TestCaseDupeGuruWithResults:
         app.toggle_selected_mark_state()
         eq_(app.results.mark_count, 0)
 
+    def test_toggle_selected_mark_state_ignores_unmarkable(self, do_setup):
+        # An unmarkable dupe in the selection must not make it look
+        # heterogeneous forever (which would make Space always mark and
+        # never unmark the selected rows).
+        app = self.app
+        objects = self.objects
+        app.results.mark(objects[4])
+        objects[1].is_ref = True  # folder reference: not markable
+        try:
+            self.rtable.select([1, 4])
+            app.toggle_selected_mark_state()
+            eq_(app.results.mark_count, 0)
+            app.toggle_selected_mark_state()
+            eq_(app.results.mark_count, 1)
+            assert app.results.is_marked(objects[4])
+        finally:
+            objects[1].is_ref = False
+
     def test_refresh_details_with_selected(self, do_setup):
         self.rtable.select([1, 4])
-        eq_(self.dpanel.row(0), ("Filename", "bar bleh", "foo bar"))
+        eq_(self.dpanel.row(0), ("Filename", "foo bar", "bar bleh"))
         self.dpanel.view.check_gui_calls(["refresh"])
         self.rtable.select([])
         eq_(self.dpanel.row(0), ("Filename", "---", "---"))
+        self.dpanel.view.check_gui_calls(["refresh"])
+
+    def test_refresh_details_with_selected_reference(self, do_setup):
+        self.rtable.select([0])
+        eq_(self.dpanel.row(0), ("Filename", "foo bar", "---"))
         self.dpanel.view.check_gui_calls(["refresh"])
 
     def test_make_selected_reference(self, do_setup):

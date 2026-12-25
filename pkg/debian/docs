@@ -1,0 +1,4 @@
+help/changelog
+build/help/en/*.html
+build/help/en/*.js
+build/help/en/developer

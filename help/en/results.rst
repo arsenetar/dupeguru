@@ -22,7 +22,11 @@ Reviewing results
 
 Although you can just click on **Edit-->Mark All** and then **Actions-->Send Marked to Recycle bin** to quickly delete all duplicate files in your results, it is always recommended to review all duplicates before deleting them.
 
-To help you reviewing the results, you can bring up the **Details panel**. This panel shows all the details of the currently selected file as well as its reference's details. This is very handy to quickly determine if a duplicate really is a duplicate. You can also double-click on a file to open it with its associated application.
+To help you reviewing the results, you can bring up the **Details panel**. This panel shows all the details of the currently selected file as well as its reference's details, with the reference on the left and the selected file on the right. This is very handy to quickly determine if a duplicate really is a duplicate. You can also double-click on a file to open it with its associated application; for picture files (in any mode), double-click, Enter, or Ctrl+P opens the comparison pop-up instead, and for text files double-click/Enter runs the first enabled external tool from **Options → Tools** when one is configured. **Open Selected** is available from the actions/context menu or Ctrl+O, and configured tools are also offered there as **Open with …** entries (with 1–9 shortcuts).
+
+In Picture mode, the Details panel also shows a side-by-side preview with the **Reference** image on the left and the **Selected** image on the right (labels aligned above each image in the Details header). Under each image, left-aligned, it shows a compact summary without attribute labels: folder path and filename, then group position (`x/N`), kind abbreviation, size in KB, dimensions, modification time and match percentage; an EXIF timestamp, when present, is shown on its own line prefixed with "EXIF time". Use the **Embed Details** checkbox next to the Details button to dock the panel inside the results window instead of opening it as a separate window; the panel is embedded by default, and unchecking the box opens it as a separate window. The Details panel can also be opened as a separate window when this checkbox is unchecked. Pressing **Ctrl+P**, **Enter**, double-clicking, or choosing **Compare in Pop-up** opens a temporary fullscreen side-by-side comparison (activating a reference row compares its first regular duplicate); use **Up**/**Down**/**Left**/**Right**, **PgUp**/**PgDn**, **Home**/**End** or the mouse wheel to move through regular duplicate files (reference rows and, outside Picture mode, non-picture files/groups are skipped), with a delimited one-line `name · dimensions · size · x/N · match%` summary under each image (including group position and match percentage). Press **Esc** or the top-right **×** button to close the pop-up and jump back to the current file in the results.
+
+Right-clicking the results table (or pressing **Alt+Enter**) opens the context menu. It includes **Compare in Pop-up** (Ctrl+P, enabled when the selected file and its reference are pictures), **Open Selected**, **Select All** (A), **Mark Selected** (Space; toggles the marked state of the selected rows), and clipboard actions for the selected item(s): **Copy filename** (F), **Copy full path** (P), and **Copy parent dir** (D), shown with right-aligned shortcut text like other menu items. When external tools are configured, **Open with …** entries are listed with shortcuts **1–9**; tools beyond nine are under an **Open with ...** submenu.
 
 If you have more false duplicates than true duplicates (If your filter hardness is very low), the best way to proceed would be to review duplicates, mark true duplicates and then click on **Actions-->Send Marked to Recycle bin**. If you have more true duplicates than false duplicates, you can instead mark all files that are false duplicates, and use **Actions-->Remove Marked from Results**.
 
@@ -45,7 +49,9 @@ The dupeGuru results, when in normal mode, are sorted according to duplicate gro
 * Select it.
 * Scroll down the list to locate the last duplicate with a "exe" kind.
 * Hold Shift and click on it.
-* Press Space to mark all selected duplicates.
+* Press Space to mark all selected duplicates (press Space again with the same rows selected to unmark them; **Mark All**/Ctrl+A similarly toggles between marking everything and marking none).
+
+You can save the current results at any time with the **Save Results** button in the results toolbar, **File --> Save Results...**, or Ctrl+S.
 
 .. _deltavalues:
 
@@ -87,37 +93,23 @@ reference, the other will be ignored. And since you want the last modified file 
 having the sort order descending assures you that the first item of the list will be the last
 modified.
 
-Filtering
----------
+Searching and filtering
+-----------------------
 
-dupeGuru supports post-scan filtering. With it, you can narrow down your results so you can perform
-actions on a subset of it. For example, you could easily mark all duplicates with their filename
-containing "copy" from your results using the filter.
+Use **Ctrl+F** to focus the results search box and **Ctrl+G** (or the down-arrow button, or Enter in the
+search box) to move to the next matching row. The up-arrow button moves to the previous match. The
+summary next to the search box displays the current match and total, for example
+`2/117`.
 
-To use the filtering feature, type your filter in the "Filter" search field at the top-right corner
-of the results window. What you type in that box will be applied to the *whole path* of every
-duplicate in the results. Only duplicate *groups* having at least one duplicate matching the filter
-will be shown.
+Searching does not remove non-matching rows from the results table: rows stay in place, matching
+rows are highlighted, the matched text inside those rows is highlighted more strongly, and the
+current match is selected and scrolled into view. Clearing the search box (or pressing **Esc** in
+it) removes the highlights.
 
-When having groups where not all duplicates match the filter, we still show all duplicates of
-the group. However, non-matching duplicates are in "reference mode". Therefore, you can perform
-actions like "Mark All" and be sure to only mark filtered duplicates.
-
-To go back to unfiltered result, blank out the field or click on the "X".
-
-In simple mode (the default mode), whatever you type as the filter is the string used to perform the
-actual filtering, with the exception of one wildcard: **\***. Thus, if you type "[*]" as your
-filter, it will match anything with [] brackets in it, whatever is in between those brackets.
-
-For more advanced filtering, you can turn "Use regular expressions when filtering" on. The filtering
-feature will then use **regular expressions**. A regular expression is a language for matching text.
-Explaining them is beyond the scope of this document. A good place to start learning it is
-`regular-expressions.info`_.
-
-Matches are case insensitive in both simple and regexp mode.
-
-For the filter to match, your regular expression don't have to match the whole filename, it just
-have to contain a string matching the expression.
+In simple mode, `*` matches any sequence of characters and `?` matches a single character, so
+patterns such as `img202?-12*.jpg` work. For more advanced matching, turn on **Use regular
+expressions when filtering** to use regular expressions instead. Both modes are case-insensitive
+and match against the whole file path.
 
 Action Menu
 -----------

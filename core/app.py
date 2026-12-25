@@ -12,6 +12,7 @@ import logging
 import subprocess
 import re
 import shutil
+import time
 from pathlib import Path
 
 from send2trash import send2trash
@@ -19,13 +20,13 @@ from hscommon.jobprogress import job
 from hscommon.notify import Broadcaster
 from hscommon.conflict import smart_move, smart_copy
 from hscommon.gui.progress_window import ProgressWindow
-from hscommon.util import delete_if_empty, first, escape, nonone, allsame
+from hscommon.util import delete_if_empty, first, nonone, allsame, sanitize_log_text
 from hscommon.trans import tr
 from hscommon import desktop
 
 from core import se, me, pe
 from core.pe.photo import get_delta_dimensions
-from core.util import cmp_value, fix_surrogate_encoding
+from core.util import cmp_value, escape_filter_pattern, fix_surrogate_encoding
 from core import directories, results, export, fs, prioritize
 from core.ignore import IgnoreList
 from core.exclude import ExcludeDict as ExcludeList
@@ -153,6 +154,10 @@ class DupeGuru(Broadcaster):
             "copymove_dest_type": DestType.RELATIVE,
             "include_exists_check": True,
             "rehash_ignore_mtime": False,
+            "max_workers": 0,
+            "use_jpeg_downscale": True,
+            "match_rotation": 0,
+            "match_rotated": False,
         }
         self.selected_dupes = []
         self.details_panel = DetailsPanel(self)
@@ -181,8 +186,12 @@ class DupeGuru(Broadcaster):
         self.result_table.connect()
         self.view.create_results_window()
 
-    def _get_picture_cache_path(self):
-        cache_name = "cached_pictures.db"
+    def _get_picture_cache_path(self, jpeg_downscale=None):
+        if jpeg_downscale is None:
+            jpeg_downscale = self.options.get("use_jpeg_downscale", False)
+        # Downscaled JPEG blocks differ slightly from full-resolution blocks,
+        # so they live in a separate cache and are never mixed with full ones.
+        cache_name = "cached_pictures_draft.db" if jpeg_downscale else "cached_pictures.db"
         return op.join(self.appdata, cache_name)
 
     def _get_dupe_sort_key(self, dupe, get_group, key, delta):
@@ -234,7 +243,7 @@ class DupeGuru(Broadcaster):
     def _do_delete_dupe(self, dupe, link_deleted, use_hardlinks, direct_deletion):
         if not dupe.path.exists():
             return
-        logging.debug("Sending '%s' to trash", dupe.path)
+        logging.debug("Sending marked duplicate to trash")
         str_path = str(dupe.path)
         if direct_deletion:
             if op.isdir(str_path):
@@ -407,8 +416,7 @@ class DupeGuru(Broadcaster):
         """
         self.results.apply_filter(None)
         if self.options["escape_filter_regexp"]:
-            result_filter = escape(result_filter, set("()[]\\.|+?^"))
-            result_filter = escape(result_filter, "*", ".")
+            result_filter = escape_filter_pattern(result_filter)
         self.results.apply_filter(result_filter)
         self._results_changed()
 
@@ -418,10 +426,11 @@ class DupeGuru(Broadcaster):
                 path = path.parent
 
     def clear_picture_cache(self):
-        try:
-            os.remove(self._get_picture_cache_path())
-        except FileNotFoundError:
-            pass  # we don't care
+        for jpeg_downscale in (False, True):
+            try:
+                os.remove(self._get_picture_cache_path(jpeg_downscale))
+            except FileNotFoundError:
+                pass  # we don't care
 
     def clear_hash_cache(self):
         fs.filesdb.clear()
@@ -434,13 +443,18 @@ class DupeGuru(Broadcaster):
             # no filename, no windows drive letter
             source_base = source_path.relative_to(source_path.anchor).parent
             if dest_type == DestType.RELATIVE:
-                source_base = source_base.relative_to(location_path.relative_to(location_path.anchor))
+                if location_path is not None:
+                    source_base = source_base.relative_to(location_path.relative_to(location_path.anchor))
+                else:
+                    # Saved results loaded without their original base directories:
+                    # copy/move directly into the chosen destination.
+                    source_base = Path()
             dest_path = dest_path.joinpath(source_base)
         if not dest_path.exists():
             dest_path.mkdir(parents=True)
         # Add filename to dest_path. For file move/copy, it's not required, but for folders, yes.
         dest_path = dest_path.joinpath(source_path.name)
-        logging.debug("Copy/Move operation from '%s' to '%s'", source_path, dest_path)
+        logging.debug("Copy/Move operation (copy=%s)", copy)
         # Raises an EnvironmentError if there's a problem
         if copy:
             smart_copy(source_path, dest_path)
@@ -524,7 +538,11 @@ class DupeGuru(Broadcaster):
         try:
             return dupe.get_display_info(group, delta)
         except Exception as e:
-            logging.warning("Exception (type: %s) on GetDisplayInfo for %s: %s", type(e), str(dupe.path), str(e))
+            logging.warning(
+                "Exception (type: %s) on GetDisplayInfo: %s",
+                type(e).__name__,
+                sanitize_log_text(str(e)),
+            )
             return empty_data()
 
     def invoke_custom_command(self):
@@ -557,11 +575,11 @@ class DupeGuru(Broadcaster):
                     exename + args, shell=True, cwd=path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
                 )
                 output = p.stdout.read()
-                logging.info("Custom command %s %s: %s", exename, args, output)
+                logging.info("Custom command finished (%d output bytes)", len(output))
             else:
                 p = subprocess.Popen(dupe_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 output = p.stdout.read()
-                logging.info("Custom command %s: %s", dupe_cmd, output)
+                logging.info("Custom command finished (%d output bytes)", len(output))
 
     def load(self):
         """Load directory selection and ignore list from files in appdata.
@@ -571,6 +589,7 @@ class DupeGuru(Broadcaster):
         called).
         """
         self.directories.load_from_file(op.join(self.appdata, "last_directories.xml"))
+        self._apply_directories_metadata()
         self.notify("directories_changed")
         p = op.join(self.appdata, "ignore_list.xml")
         self.ignore_list.load_from_xml(p)
@@ -579,10 +598,17 @@ class DupeGuru(Broadcaster):
         self.exclude_list.load_from_xml(p)
         self.exclude_list_dialog.refresh()
 
+    def _apply_directories_metadata(self):
+        if self.directories.app_mode in (AppMode.STANDARD, AppMode.MUSIC, AppMode.PICTURE):
+            self.app_mode = self.directories.app_mode
+        if self.directories.scan_type is not None:
+            self.options["scan_type"] = self.directories.scan_type
+
     def load_directories(self, filepath):
         # Clear out previous entries
         self.directories.__init__()
         self.directories.load_from_file(filepath)
+        self._apply_directories_metadata()
         self.notify("directories_changed")
 
     def load_from(self, filename):
@@ -727,7 +753,7 @@ class DupeGuru(Broadcaster):
             d.rename(newname)
             return True
         except (IndexError, fs.FSError) as e:
-            logging.warning("dupeGuru Warning: %s" % str(e))
+            logging.warning("dupeGuru Warning: %s" % sanitize_log_text(str(e)))
         return False
 
     def reprioritize_groups(self, sort_key):
@@ -756,7 +782,11 @@ class DupeGuru(Broadcaster):
     def save(self):
         if not op.exists(self.appdata):
             os.makedirs(self.appdata)
-        self.directories.save_to_file(op.join(self.appdata, "last_directories.xml"))
+        self.directories.save_to_file(
+            op.join(self.appdata, "last_directories.xml"),
+            app_mode=self.app_mode,
+            scan_type=self.options.get("scan_type"),
+        )
         p = op.join(self.appdata, "ignore_list.xml")
         self.ignore_list.save_to_xml(p)
         p = op.join(self.appdata, "exclude_list.xml")
@@ -782,9 +812,63 @@ class DupeGuru(Broadcaster):
         :param str filename: path of the file to save directories (as XML) to.
         """
         try:
-            self.directories.save_to_file(filename)
+            self.directories.save_to_file(
+                filename,
+                app_mode=self.app_mode,
+                scan_type=self.options.get("scan_type"),
+            )
         except OSError as e:
             self.view.show_message(tr("Couldn't write to file: {}").format(str(e)))
+
+    def _scan_job(self, scanner, profile_scan, j):
+        scan_started = time.perf_counter()
+        pr = None
+        root_logger = logging.getLogger()
+        old_level = None
+        try:
+            if profile_scan:
+                pr = cProfile.Profile()
+                pr.enable()
+                old_level = root_logger.level
+                if old_level > logging.INFO:
+                    root_logger.setLevel(logging.INFO)
+                logging.info("Scan profiling enabled for this scan")
+            j.set_progress(0, tr("Collecting files to scan"))
+            collection_started = time.perf_counter()
+            if scanner.scan_type == ScanType.FOLDERS:
+                files = list(self.directories.get_folders(folderclass=se.fs.Folder, j=j))
+            else:
+                files = list(self.directories.get_files(fileclasses=self.fileclasses, j=j))
+            collection_seconds = time.perf_counter() - collection_started
+            if self.options["ignore_hardlink_matches"]:
+                files = self._remove_hardlink_dupes(files)
+            logging.info(
+                "Collected %d files in %.2fs%s",
+                len(files),
+                collection_seconds,
+                " [profile]" if profile_scan else "",
+            )
+            logging.info("Scanning %d files" % len(files))
+            self.results.groups = scanner.get_dupe_groups(files, self.ignore_list, j)
+            self.discarded_file_count = scanner.discarded_file_count
+            logging.info(
+                "Scan finished: %d files, %d duplicate groups in %.2fs%s",
+                len(files),
+                len(self.results.groups),
+                time.perf_counter() - scan_started,
+                " [profile]" if profile_scan else "",
+            )
+        finally:
+            if pr is not None:
+                pr.disable()
+                profile_path = op.join(
+                    self.appdata,
+                    f"{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.profile",
+                )
+                pr.dump_stats(profile_path)
+                logging.info("Scan profile saved to the application data folder")
+            if old_level is not None:
+                root_logger.setLevel(old_level)
 
     def start_scanning(self, profile_scan=False):
         """Starts an async job to scan for duplicates.
@@ -802,32 +886,29 @@ class DupeGuru(Broadcaster):
                 setattr(scanner, k, v)
         if self.app_mode == AppMode.PICTURE:
             scanner.cache_path = self._get_picture_cache_path()
+        scanner.profile_scan = profile_scan
         self.results.groups = []
         self._recreate_result_table()
         self._results_changed()
+        self._start_job(JobType.SCAN, lambda j: self._scan_job(scanner, profile_scan, j))
 
-        def do(j):
-            if profile_scan:
-                pr = cProfile.Profile()
-                pr.enable()
-            j.set_progress(0, tr("Collecting files to scan"))
-            if scanner.scan_type == ScanType.FOLDERS:
-                files = list(self.directories.get_folders(folderclass=se.fs.Folder, j=j))
-            else:
-                files = list(self.directories.get_files(fileclasses=self.fileclasses, j=j))
-            if self.options["ignore_hardlink_matches"]:
-                files = self._remove_hardlink_dupes(files)
-            logging.info("Scanning %d files" % len(files))
-            self.results.groups = scanner.get_dupe_groups(files, self.ignore_list, j)
-            self.discarded_file_count = scanner.discarded_file_count
-            if profile_scan:
-                pr.disable()
-                pr.dump_stats(op.join(self.appdata, f"{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.profile"))
-
-        self._start_job(JobType.SCAN, do)
-
-    def toggle_selected_mark_state(self):
-        selected = self.without_ref(self.selected_dupes)
+    def toggle_selected_mark_state(self, dupes=None):
+        candidates = self.selected_dupes if dupes is None else dupes
+        selected = []
+        seen = set()
+        for dupe in candidates:
+            if dupe in seen:
+                continue
+            seen.add(dupe)
+            group = self.results.get_group_of_duplicate(dupe)
+            if group is None or dupe is group.ref:
+                continue
+            # Unmarkable files (references, filtered-out dupes) must not make
+            # the selection look heterogeneous; otherwise toggling selected
+            # rows would always mark and could never mark-none.
+            if not self.results.is_markable(dupe):
+                continue
+            selected.append(dupe)
         if not selected:
             return
         if allsame(self.results.is_marked(d) for d in selected):

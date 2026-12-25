@@ -236,6 +236,20 @@ def test_save_and_load(tmpdir):
     eq_(DirectoryState.EXCLUDED, d2.get_state(p1.joinpath("dir1")))
 
 
+def test_save_and_load_metadata(tmpdir):
+    d1 = Directories()
+    d2 = Directories()
+    p1 = Path(str(tmpdir.join("p1")))
+    p1.mkdir()
+    d1.add_path(p1)
+    tmpxml = str(tmpdir.join("directories_metadata.xml"))
+    d1.save_to_file(tmpxml, app_mode=2, scan_type=10)
+    d2.load_from_file(tmpxml)
+    eq_(2, d2.app_mode)
+    eq_(10, d2.scan_type)
+    eq_(1, len(d2))
+
+
 def test_invalid_path():
     d = Directories()
     p = Path("does_not_exist")

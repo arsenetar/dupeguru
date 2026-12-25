@@ -162,19 +162,54 @@ If all you need to find is exact duplicates, just use the standard mode of dupeG
 Contents scan method. If your photos have EXIF tags, you can also try the "EXIF" scan method which
 is much faster.
 
+Picture analysis and comparison use multiple worker processes. If the scan is using too much CPU
+or memory, lower **Picture analysis workers** in the Advanced preferences tab (set it to
+**Automatic** to use all available cores). You can also pause the scan from its progress window and
+resume it later; pausing suspends the worker processes too.
+
+For diagnosing slow scans, enable **Profile scan operation** in the Advanced preferences tab
+(**Debug** section) to write scan stage timings and detailed picture-matching counts (pairs
+checked, color-prefiltered pairs, similarity calls, and worker cache-load, pair-loop and
+similarity times) to ``debug.log`` in dupeGuru's application data folder, and save a cProfile
+``.profile`` file there as well. Enable Debug mode for extra DEBUG detail. Without Debug mode or
+Profile scan enabled, ``debug.log`` only records warnings and errors. The ``.profile`` file contains
+cProfile data for the main process only; worker-process statistics are included in the
+``debug.log`` profile lines. Filesystem paths are redacted from ``debug.log`` entries to avoid
+exposing personal names and directory layout. These logs are useful when reporting performance
+problems with large picture libraries.
+
 Where are user files located?
 -----------------------------
 
 For some reason, you'd like to remove or edit dupeGuru's user files (debug logs, caches, etc.).
 Where they're located depends on your platform:
 
-* Linux: ``~/.local/share/data/Hardcoded Software/dupeGuru``
-* Mac OS X: ``~/Library/Application Support/dupeGuru``
+* Linux: ``~/.local/share/dupeguru``
+* Mac OS X: ``~/Library/Application Support/dupeguru``
+
+When the new ``dupeguru`` data/config folders do not exist yet but old
+``Hardcoded Software`` folders do, dupeGuru offers to copy the old files to the
+new locations on startup.
+
+The cache databases (``hash_cache.db`` and ``cached_pictures*.db``) belong in the data folder,
+not the config folder. If they are copied into the config folder by mistake, dupeGuru moves the
+known cache databases to the data folder on startup so existing caches are reused instead of
+creating a second set of databases. Note that **Use faster picture downscale** uses
+``cached_pictures_draft.db``; a full-resolution ``cached_pictures.db`` is only reused when that
+option is disabled. Moving a database file does not by itself invalidate it: picture-cache entries
+are keyed by the resolved absolute picture path and the picture's ``mtime_ns``, so a transferred
+cache only hits when the pictures are still at the same paths with unchanged modification times.
+Pre-4.4 ``cached_pictures.db`` files use an older block format and are discarded and rebuilt on
+first use. Completed picture scans also cache their resulting matches in the same
+``cached_pictures*.db`` databases: when a scan is repeated with the same
+Filter Hardness, rotation, scaling, and downscale settings, pairs of unchanged pictures are
+reused and only pairs involving new or changed pictures are compared. Changing those settings
+recomputes the matches.
 
 Preferences are stored elsewhere:
 
-* Linux: ``~/.config/Hardcoded Software/dupeGuru.conf``
-* Mac OS X: In the built-in ``defaults`` system, as ``com.hardcoded-software.dupeguru``
+* Linux: ``~/.config/dupeguru/dupeguru.conf``
+* Mac OS X: In the built-in ``defaults`` system, as ``com.dupeguru.dupeguru``
 
 .. _GitHub: https://github.com/arsenetar/dupeguru
 .. _open an issue: https://github.com/arsenetar/dupeguru/wiki/issue-labels

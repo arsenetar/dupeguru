@@ -1,0 +1,16 @@
+Description: Remove sys_platform tag from PyQt6 requirement so the dependency
+ can be provided by python3-pyqt6
+Author: Luca Falavigna <dktrkranz@debian.org>
+Forwarded: not-needed
+
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -31,7 +31,7 @@
+     "mutagen>=1.46.0,<2.0.0",
+     "Pillow>=10.0.0,<13.0.0",
+     "polib>=1.2.0,<2.0.0",
+-    "PyQt6>=6.5.0,<7.0.0; sys_platform != 'linux'",
++    "PyQt6>=6.5.0,<7.0.0",
+     "pywin32>=306; sys_platform == 'win32'",
+     "semantic-version>=2.10.0,<3.0.0",
+     "Send2Trash>=1.8.2,<2.0.0",

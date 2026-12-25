@@ -31,18 +31,28 @@ For windows instructions see the [Windows Instructions](Windows.md).
 For macos instructions (qt version) see the [macOS Instructions](macos.md).
 
 ### Prerequisites
-* [Python 3.7+][python]
-* PyQt5
+* [Python 3.11+][python]
+* PyQt6
+
+Optional: install the Pillow plugins
+[pillow-heif](https://github.com/bigcat88/pillow_heif) (HEIC/HEIF/AVIF) and
+[pillow-jxl-plugin](https://github.com/Isotr0py/pillow-jpegxl-plugin) (JPEG XL)
+to enable those image formats in Picture mode, for example with
+`pip install pillow-heif pillow-jxl-plugin` or `pip install ".[formats]"` from
+the source tree. The plugins are not bundled in the Debian package; install
+them into the Python environment that runs dupeGuru (or use distro packages
+when available). Without them, `.heic`/`.heif`/`.avif`/`.jxl` files are simply
+ignored by Picture mode.
 
 ### System Setup
 When running in a linux based environment the following system packages or equivalents are needed to build:
-* python3-pyqt5
-* pyqt5-dev-tools (on some systems, see note)
+* python3-pyqt6
+* qt6-base-dev-tools (provides the Qt 6 resource compiler, rcc)
 * python3-venv (only if using a virtual environment)
 * python3-dev
 * build-essential
 
-Note: On some linux systems pyrcc5 is not put on the path when installing python3-pyqt5, this will cause some issues with the resource files (and icons). These systems should have a respective pyqt5-dev-tools package, which should also be installed. The presence of pyrcc5 can be checked with `which pyrcc5`.  Debian based systems need the extra package, and Arch does not.
+Note: Qt 6 resource compilation uses `rcc` (not `pyrcc5`). On Debian/Ubuntu it is provided by `qt6-base-dev-tools`; on other distributions it comes with the Qt 6 development tools. The build scripts locate `rcc` automatically, or you can point `RCC` at the executable. Qt 6's `rcc -g python` output targets PySide6, so dupeGuru rewrites the generated import to PyQt6 during the build.
 
 To create packages the following are also needed:
 * python3-setuptools
@@ -58,7 +68,7 @@ dupeGuru comes with a makefile that can be used to build and run:
     $ cd <dupeGuru directory>
     $ python3 -m venv --system-site-packages ./env
     $ source ./env/bin/activate
-    $ pip install -r requirements.txt
+    $ pip install -e ".[test,lint,docs]"
     $ python build.py
     $ python run.py
 
@@ -85,9 +95,12 @@ don't even need to set up a virtualenv. Just `cd` into the root project folder a
 If you don't have Tox system-wide, install it in your virtualenv with `pip install tox` and then
 run `tox`.
 
-You can also run automated tests without Tox. Extra requirements for running tests are in
-`requirements-extra.txt`. So, you can do `pip install -r requirements-extra.txt` inside your
-virtualenv and then `py.test core hscommon`
+You can also run automated tests without Tox by installing the development extras and running
+pytest directly:
+
+    $ pip install -e ".[test,lint]"
+    $ python build.py --modules
+    $ pytest core hscommon qt
 
 [dupeguru]: https://dupeguru.voltaicideas.net/
 [cross-toolkit]: http://www.hardcoded.net/articles/cross-toolkit-software

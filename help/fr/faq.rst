@@ -174,15 +174,15 @@ Où sont les fichiers de configuration de dupeGuru?
 Si, pour une raison ou une autre, vous voulez effacer ou modifier les fichiers générés par dupeGuru,
 voici où ils sont:
 
-* Linux: ``~/.local/share/data/Hardcoded Software/dupeGuru``
-* Mac OS X: ``~/Library/Application Support/dupeGuru``
-* Windows: ``\Users\<username>\AppData\Local\Hardcoded Software\dupeGuru``
+* Linux: ``~/.local/share/dupeguru``
+* Mac OS X: ``~/Library/Application Support/dupeguru``
+* Windows: ``\Users\<username>\AppData\Local\dupeguru``
 
 Les fichiers de préférences sont ailleurs:
 
-* Linux: ``~/.config/Hardcoded Software/dupeGuru.conf``
-* Mac OS X: Dans le système ``defaults`` sous ``com.hardcoded-software.dupeguru``
-* Windows: Dans le Registre, sous ``HKEY_CURRENT_USER\Software\Hardcoded Software\dupeGuru``
+* Linux: ``~/.config/dupeguru/dupeguru.conf``
+* Mac OS X: Dans le système ``defaults`` sous ``com.dupeguru.dupeguru``
+* Windows: Dans ``\Users\<username>\AppData\Local\dupeguru\settings.ini``
 
 Pour la Music Edition et Picture Edition, remplacer "dupeGuru" par "dupeGuru Music Edition" et
 "dupeGuru Picture Edition", respectivement.

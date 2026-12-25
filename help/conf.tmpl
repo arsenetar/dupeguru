@@ -32,6 +32,8 @@ def setup(app):
     app.connect('autodoc-process-signature', fix_nulljob_in_sig)
 
 autodoc_member_order = 'groupwise'
+# Compiled C extensions are not required to build the API documentation.
+autodoc_mock_imports = ['core.pe._block', 'core.pe._cache']
 
 # -- General configuration -----------------------------------------------------
 

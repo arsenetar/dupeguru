@@ -102,9 +102,8 @@ class Results(Markable):
             if None in self.__dupes:
                 # This is debug logging to try to figure out #44
                 logging.warning(
-                    "There is a None value in the Results' dupe list. dupes: %r groups: %r",
-                    self.__dupes,
-                    self.groups,
+                    "There is a None value in the Results' dupe list (groups=%d).",
+                    len(self.groups),
                 )
             if self.__filtered_dupes:
                 self.__dupes = [dupe for dupe in self.__dupes if dupe in self.__filtered_dupes]
@@ -344,34 +343,37 @@ class Results(Markable):
         :param outfile: file object or path.
         """
         self.apply_filter(None)
-        root = ET.Element("results")
-        for g in self.groups:
-            group_elem = ET.SubElement(root, "group")
-            dupe2index = {}
-            for index, d in enumerate(g):
-                dupe2index[d] = index
-                try:
-                    words = engine.unpack_fields(d.words)
-                except AttributeError:
-                    words = ()
-                file_elem = ET.SubElement(group_elem, "file")
-                try:
-                    file_elem.set("path", str(d.path))
-                    file_elem.set("words", ",".join(words))
-                except ValueError:  # If there's an invalid character, just skip the file
-                    file_elem.set("path", "")
-                file_elem.set("is_ref", ("y" if d.is_ref else "n"))
-                file_elem.set("marked", ("y" if self.is_marked(d) else "n"))
-            for match in g.matches:
-                match_elem = ET.SubElement(group_elem, "match")
-                match_elem.set("first", str(dupe2index[match.first]))
-                match_elem.set("second", str(dupe2index[match.second]))
-                match_elem.set("percentage", str(int(match.percentage)))
-        tree = ET.ElementTree(root)
 
         def do_write(outfile):
+            # Write one group at a time so very large result sets do not require
+            # holding the entire XML tree in memory.
             with FileOrPath(outfile, "wb") as fp:
-                tree.write(fp, encoding="utf-8")
+                fp.write(b"<?xml version='1.0' encoding='utf-8'?>\n")
+                fp.write(b"<results>")
+                for g in self.groups:
+                    group_elem = ET.Element("group")
+                    dupe2index = {}
+                    for index, d in enumerate(g):
+                        dupe2index[d] = index
+                        try:
+                            words = engine.unpack_fields(d.words)
+                        except AttributeError:
+                            words = ()
+                        file_elem = ET.SubElement(group_elem, "file")
+                        try:
+                            file_elem.set("path", str(d.path))
+                            file_elem.set("words", ",".join(words))
+                        except ValueError:  # If there's an invalid character, just skip the file
+                            file_elem.set("path", "")
+                        file_elem.set("is_ref", ("y" if d.is_ref else "n"))
+                        file_elem.set("marked", ("y" if self.is_marked(d) else "n"))
+                    for match in g.matches:
+                        match_elem = ET.SubElement(group_elem, "match")
+                        match_elem.set("first", str(dupe2index[match.first]))
+                        match_elem.set("second", str(dupe2index[match.second]))
+                        match_elem.set("percentage", str(int(match.percentage)))
+                    fp.write(ET.tostring(group_elem, encoding="utf-8"))
+                fp.write(b"</results>")
 
         try:
             do_write(outfile)

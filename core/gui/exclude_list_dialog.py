@@ -5,10 +5,12 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+import logging
+
+from hscommon.util import sanitize_log_text
 from core.gui.exclude_list_table import ExcludeListTable
 from core.exclude import has_sep
 from os import sep
-import logging
 
 
 class ExcludeListDialogCore:
@@ -42,7 +44,7 @@ class ExcludeListDialogCore:
             self.refresh()
             return True
         except Exception as e:
-            logging.warning(f"Error while renaming regex to {newregex}: {e}")
+            logging.warning("Error while renaming regex: %s", sanitize_log_text(e))
         return False
 
     def add(self, regex):

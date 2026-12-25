@@ -7,10 +7,29 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 from math import ceil
+import re
 from pathlib import Path
 from hscommon.path import pathify, log_io_error
 
-from typing import IO, Any, Callable, Generator, Iterable, List, Tuple, Union
+from typing import IO, Any, Callable, Generator, Iterable, List, Tuple
+
+_LOG_PATH_RE = re.compile(r"(?:[A-Za-z]:)?[\\/][^\s'\"<>|]+")
+_QUOTED_PATH_RE = re.compile(r"(['\"])([^'\"\\/]*[\\/][^'\"]*)\1")
+
+
+def _redact_path_match(match: re.Match) -> str:
+    value = match.group(0)
+    suffix = ""
+    while value and value[-1] in ":.,;)]":
+        suffix = value[-1] + suffix
+        value = value[:-1]
+    return "<path>" + suffix
+
+
+def sanitize_log_text(value: Any) -> str:
+    """Redact filesystem paths from text destined for logs."""
+    text = _QUOTED_PATH_RE.sub(lambda match: match.group(1) + "<path>" + match.group(1), str(value))
+    return _LOG_PATH_RE.sub(_redact_path_match, text)
 
 
 def nonone(value: Any, replace_value: Any) -> Any:
@@ -134,7 +153,7 @@ def rem_file_ext(filename: str) -> str:
 
 
 # TODO type hint number
-def pluralize(number, word: str, decimals: int = 0, plural_word: Union[str, None] = None) -> str:
+def pluralize(number, word: str, decimals: int = 0, plural_word: str | None = None) -> str:
     """Returns a pluralized string with ``number`` in front of ``word``.
 
     Adds a 's' to s if ``number`` > 1.
@@ -234,7 +253,7 @@ def format_size(size: int, decimal: int = 0, forcepower: int = -1, showdesc: boo
     return result
 
 
-def multi_replace(s: str, replace_from: Union[str, List[str]], replace_to: Union[str, List[str]] = "") -> str:
+def multi_replace(s: str, replace_from: str | List[str], replace_to: str | List[str] = "") -> str:
     """A function like str.replace() with multiple replacements.
 
     ``replace_from`` is a list of things you want to replace. Ex: ['a','bc','d']
@@ -277,7 +296,7 @@ def delete_if_empty(path: Path, files_to_delete: List[str] = []) -> bool:
 
 
 def open_if_filename(
-    infile: Union[Path, str, IO],
+    infile: Path | str | IO,
     mode: str = "rb",
 ) -> Tuple[IO, bool]:
     """If ``infile`` is a string, it opens and returns it. If it's already a file object, it simply returns it.
@@ -308,11 +327,11 @@ class FileOrPath:
             dostuff()
     """
 
-    def __init__(self, file_or_path: Union[Path, str], mode: str = "rb") -> None:
+    def __init__(self, file_or_path: Path | str, mode: str = "rb") -> None:
         self.file_or_path = file_or_path
         self.mode = mode
         self.mustclose = False
-        self.fp: Union[IO, None] = None
+        self.fp: IO | None = None
 
     def __enter__(self) -> IO:
         self.fp, self.mustclose = open_if_filename(self.file_or_path, self.mode)

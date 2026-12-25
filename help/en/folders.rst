@@ -35,18 +35,31 @@ types.
 Folder List
 -----------
 
-To add a folder, click on the **+** button. If you added folder before, a popup
+To add a folder, click on the **Add Directory** button. If you added folder before, a popup
 menu with a list of recent folders you added will pop. You can click on one of
 them to add it directly to your list. If you click on the first item of the
 popup menu, **Add New Folder...**, you will be prompted for a folder to add. If
 you never added a folder, no menu will pop and you will directly be prompted
 for a new folder to add.
 
-An alternate way to add folders to the list is to drag them in the list.
+An alternate way to add folders to the list is to drag them in the list. The **Load Directories**
+button next to **Add Directory** loads a saved directories file, and **Save Directories** saves the
+current folder list to a file. Loaded and saved directories files are remembered: the **Load
+Directories** button offers a dropdown of recent directories files, and the same list is under
+**File → Load Recent Directories** in the App Menu.
 
-To remove a folder, select the folder to remove and click on **-**. If a subfolder is selected when
-you click the button, the selected folder will be set to **excluded** state (see below) instead of
-being removed.
+The **Options** button next to the Scan Type selector opens the preferences dialog, and the
+hamburger-style **App Menu** button at the top right duplicates the desktop application menu
+(File, Mark, Actions, Columns, View, and Help) for environments where the global menu bar is
+not available. The General page of the Options dialog is specific to the selected Application
+Mode and changes when another mode is selected.
+
+To remove a folder, select the folder to remove and click on **Remove Directory**. Removing a
+top-level directory asks for confirmation. If a subfolder is selected when you click the button,
+the selected folder will be set to **excluded** state (see below) instead of being removed.
+
+The application mode and scan type are stored in saved directories files and in the default
+directories session, and are restored when those directories are loaded.
 
 Folder states
 -------------
@@ -74,3 +87,9 @@ Scan
 
 When you're ready, click on the **Scan** button to initiate the scanning process. When it's done,
 you'll be shown the :doc:`results`.
+
+While a scan is running, the progress window lets you **Pause** and **Resume** it. Pausing stops
+the scan at its next progress checkpoint and also suspends Picture mode worker processes, so CPU and
+memory use drop while paused. Cancelling stops the scan; results from the current scan are
+discarded, but Picture mode's analysis cache is kept so a later scan doesn't have to re-analyze
+pictures that were already processed.

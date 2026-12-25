@@ -1,3 +1,47 @@
+=== 4.4.0 (2026-12-19)
+* Replace Qt image analysis with a Pillow-backed imaging pipeline
+* Add WebP and extended PNG/TIFF support, including alpha compositing and EXIF orientation
+* Improve picture matching with structure-aware similarity and upright/rotated block handling
+* Parallelize picture analysis and add a configurable picture worker limit
+* Add Pause/Resume support to scan progress and suspend picture worker processes while paused
+* Improve picture matching performance with dimension grouping and precomputed color averages
+* Batch picture cache writes in transactions to reduce SQLite journal churn
+* Show per-stage progress lines in a stable-size progress dialog
+* Add optional HEIC/HEIF/AVIF and JPEG XL decoding via Pillow plugins
+* Tighten picture similarity color-structure scoring to reduce landscape false positives
+* Add fullscreen picture comparison pop-up, result context menu actions, and copy shortcuts
+* Rework result search into highlighted navigation with Ctrl+F/Ctrl+G and ? wildcard support
+* Add keyboard/wheel navigation to the fullscreen compare pop-up and compact picture details summaries
+* Highlight matched search text inside result rows and optimize packed matching with arena luminance buffers
+* Allocate picture scan progress dynamically from cached/uncached work estimates
+* Add faster picture downscaling for picture analysis (JPEG draft and HEIF/AVIF embedded thumbnails, on by default, separate cache)
+* Snap the last results column to the pane edge, narrow the checkbox column, and refine picture details summaries and Reference/Selected header alignment
+* Add group position and match percentage to the Compare in Pop-up image summaries
+* Streamline preferences: move the picture downscale option up with other checkboxes, and move Debug options into a Debug section on the Advanced tab
+* Improve the Directories tab: Results-like spacing, hamburger App Menu button, Options button (renamed from More Options), clearer labeled buttons, Save Directories button, remove confirmation, Load Directories button, immediate/sized State selector, alternating rows, and stored Application Mode/Scan Type metadata
+* Note on the Options General page that its contents are specific to the selected Application Mode
+* Move cache databases mistakenly copied to the config folder into the data folder on startup so existing caches are reused
+* Canonicalize picture and hash cache keys by resolved path, migrate legacy symlinked picture-cache keys, and reclaim space after mass cache invalidation so transferred caches do not miss or double in size
+* Cache completed picture-scan matches (in the same picture-cache databases) so re-scans of mostly unchanged libraries only compare pairs involving new or changed pictures
+* Default reference rows to the default background color and the Details panel to embedded; add Ctrl+Tab/Ctrl+Shift+Tab/Ctrl+W tab shortcuts, adaptive Filename/Folder result-column widths, and optional Results-table checkering with per-group striping; stop persisting the Windows-only dark-style flag on other platforms
+* Fix plain checkering so reference rows join the stripe pattern, use green for reference rows/folders by default (instead of blue, which clashed with the selection highlight), shrink header-fit result columns by dropping sort-arrow padding, make Ctrl+W tab closing actually fire, arrange result column widths the same in Standard/Music modes as in Picture mode (per-mode column persistence), align the Standard/Music details panes with Picture mode, and enable Compare in Pop-up for picture files in any mode
+* Add configurable external tools (Tools preferences tab, results context-menu entries, double-click on text files) adapted from qpy-rsync, including a preconfigured auto-detected diff tool in first position and Detached/Terminal/Console run modes selectable in the table and new/edit dialogs (Terminal stays open after the command; Console streams output in a text box closed with Esc or Close and remembers its last window size); skip non-picture files/groups when navigating the Compare pop-up in Standard/Music results; fix 1–9 tool shortcuts in the context menu and enable KDE's automatic filename extension option by default for save dialogs; remember recent directories files with a Load Directories dropdown and File/App Menu Load Recent Directories submenu
+* Store only the upright picture block grid in the cache and derive rotated variants during matching, so *Match pictures of different rotations* no longer multiplies the picture cache size; existing schema-3 caches are migrated in place
+* Replace the rotated-matching checkbox with a maximum-rotation selector (Off / Up to 90° / Up to 180° / All orientations), so quarter-turn photo rotations can be matched without trying mirrored orientations
+* Use lowercase `dupeguru` for application XDG/config/cache paths and files, default file dialogs to the config directory, and offer migration from legacy `Hardcoded Software` folders with lowercase renaming
+* Fix disabled/duplicate results menu entries and desktop global menus disappearing during scan progress dialogs, cancellation, and Results tab transitions, add a Save Results toolbar button, add Select All (A) and Mark Selected (Space) to the results context menu, and make select-all + Space and Mark All toggle marking on and off
+* Eliminate main-process busy-wait during picture matching
+* Reimplement picture chunk matching in C over packed block bytes, with leaner single-decode analysis and finer worker profile timings
+* Add cache-clearing buttons and detailed scan profiling logging with redacted paths
+* Keep `debug.log` quiet by default (only warnings/errors) and write scan INFO details only when Debug mode or Profile scan is enabled
+* Fix pause busy-waiting so worker CPU usage actually drops while paused
+* Fix picture cache invalidation and rotated matching bugs
+* Fix pixel-identical pictures not matching at 100%, uniform-background false positives, and copy/move from saved results
+* Stream saved results XML to reduce peak memory usage
+* Add an Embed Details option and clearly label reference/selected sides in picture details
+* Migrate the Qt UI to PyQt6 and Qt 6 resource compilation
+* Modernize Python packaging metadata and tooling for Python 3.11+
+
 === 4.3.1 (2022-07-08)
 * Fix issue where cache db exceptions could prevent files being hashed (#1015)
 * Add extra guard for non-zero length files without digests to prevent false duplicates

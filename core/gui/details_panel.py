@@ -15,6 +15,11 @@ class DetailsPanel(GUIObject, DupeGuruGUIObject):
         GUIObject.__init__(self, multibind=True)
         DupeGuruGUIObject.__init__(self, app)
         self._table = []
+        self._group = None
+        self._reference_file = None
+        self._selected_file = None
+        self._reference_data = {}
+        self._selected_data = {}
 
     def _view_updated(self):
         self._refresh()
@@ -28,14 +33,31 @@ class DetailsPanel(GUIObject, DupeGuruGUIObject):
         else:
             dupe = None
             group = None
-        data1 = self.app.get_display_info(dupe, group, False)
-        # we don't want the two sides of the table to display the stats for the same file
-        ref = group.ref if group is not None and group.ref is not dupe else None
-        data2 = self.app.get_display_info(ref, group, False)
+        if group is not None and dupe is group.ref:
+            selected_file = None
+            reference_file = dupe
+        else:
+            selected_file = dupe
+            reference_file = group.ref if group is not None else None
+        selected_data = self.app.get_display_info(selected_file, group, False)
+        reference_data = self.app.get_display_info(reference_file, group, False)
+        self._group = group
+        self._reference_file = reference_file
+        self._selected_file = selected_file
+        self._reference_data = reference_data
+        self._selected_data = selected_data
         columns = self.app.result_table.COLUMNS[1:]  # first column is the 'marked' column
-        self._table = [(c.display, data1[c.name], data2[c.name]) for c in columns]
+        self._table = [(c.display, reference_data[c.name], selected_data[c.name]) for c in columns]
 
     # --- Public
+    def summary_files(self):
+        """Return (reference_file, selected_file, group) for compact summaries."""
+        return self._reference_file, self._selected_file, self._group
+
+    def summary_data(self):
+        """Return (reference_data, selected_data) display dictionaries."""
+        return self._reference_data, self._selected_data
+
     def row_count(self):
         return len(self._table)
 

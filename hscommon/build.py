@@ -6,8 +6,7 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-"""This module is a collection of function to help in HS apps build process.
-"""
+"""This module is a collection of function to help in HS apps build process."""
 
 from argparse import ArgumentParser
 import os
@@ -16,12 +15,13 @@ import os.path as op
 import shutil
 import tempfile
 import plistlib
+import subprocess
 from subprocess import Popen
 import re
 import importlib
 from datetime import datetime
 import glob
-from typing import Any, AnyStr, Callable, Dict, List, Union
+from typing import Any, AnyStr, Callable, Dict, List
 
 from hscommon.plat import ISWINDOWS
 
@@ -78,7 +78,7 @@ def copy_all(pattern: AnyStr, dst: os.PathLike) -> None:
     _perform_on_all(pattern, dst, copy)
 
 
-def filereplace(filename: os.PathLike, outfilename: Union[os.PathLike, None] = None, **kwargs) -> None:
+def filereplace(filename: os.PathLike, outfilename: os.PathLike | None = None, **kwargs) -> None:
     """Reads `filename`, replaces all {variables} in kwargs, and writes the result to `outfilename`."""
     if outfilename is None:
         outfilename = filename
@@ -183,7 +183,7 @@ def copy_packages(
     packages_names: List[str],
     dest: os.PathLike,
     create_links: bool = False,
-    extra_ignores: Union[List[str], None] = None,
+    extra_ignores: List[str] | None = None,
 ) -> None:
     """Copy python packages ``packages_names`` to ``dest``, spurious data.
 
@@ -225,9 +225,9 @@ def build_debian_changelog(
     changelogpath: os.PathLike,
     destfile: os.PathLike,
     pkgname: str,
-    from_version: Union[str, None] = None,
+    from_version: str | None = None,
     distribution: str = "precise",
-    fix_version: Union[str, None] = None,
+    fix_version: str | None = None,
 ) -> None:
     """Builds a debian changelog out of a YAML changelog.
 
@@ -308,14 +308,87 @@ def read_changelog_file(filename: os.PathLike) -> List[Dict[str, Any]]:
     return result
 
 
-def fix_qt_resource_file(path: os.PathLike) -> None:
-    # pyrcc5 under Windows, if the locale is non-english, can produce a source file with a date
-    # containing accented characters. If it does, the encoding is wrong and it prevents the file
-    # from being correctly frozen by cx_freeze. To work around that, we open the file, strip all
-    # comments, and save.
-    with open(path, "rb") as fp:
-        contents = fp.read()
+def find_rcc() -> str:
+    """Locate the Qt 6 resource compiler (``rcc``)."""
+    candidates = []
+    if os.environ.get("RCC"):
+        candidates.append(os.environ["RCC"])
+    candidates.extend(["rcc", "qt6-rcc", "rcc6"])
+    try:
+        from PyQt6.QtCore import QLibraryInfo
+
+        for path in (
+            QLibraryInfo.path(QLibraryInfo.LibraryPath.LibraryExecutablesPath),
+            QLibraryInfo.path(QLibraryInfo.LibraryPath.BinariesPath),
+        ):
+            candidates.extend([op.join(path, "rcc"), op.join(path, "rcc.exe")])
+    except Exception:
+        pass
+    try:
+        import PyQt6
+
+        pyqt_dir = op.dirname(op.abspath(PyQt6.__file__))
+        for subdir in (("Qt6", "libexec"), ("Qt6", "bin"), ("Qt", "libexec"), ("Qt", "bin")):
+            candidates.extend([op.join(pyqt_dir, *subdir, "rcc"), op.join(pyqt_dir, *subdir, "rcc.exe")])
+    except Exception:
+        pass
+    for suffix in (
+        ("usr", "lib", "qt6", "libexec", "rcc"),
+        ("usr", "lib", "x86_64-linux-gnu", "qt6", "libexec", "rcc"),
+        ("opt", "homebrew", "bin", "rcc"),
+        ("opt", "homebrew", "opt", "qtbase", "bin", "rcc"),
+        ("opt", "homebrew", "opt", "qtbase", "libexec", "rcc"),
+        ("opt", "homebrew", "opt", "qt", "bin", "rcc"),
+        ("opt", "homebrew", "opt", "qt", "libexec", "rcc"),
+        ("usr", "local", "bin", "rcc"),
+        ("usr", "local", "opt", "qtbase", "bin", "rcc"),
+        ("usr", "local", "opt", "qtbase", "libexec", "rcc"),
+        ("usr", "local", "opt", "qt", "bin", "rcc"),
+        ("usr", "local", "opt", "qt", "libexec", "rcc"),
+    ):
+        candidates.append(op.join(op.sep, *suffix))
+    for candidate in candidates:
+        if op.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+        found = shutil.which(candidate)
+        if found:
+            return found
+    raise RuntimeError(
+        "Could not find the Qt 6 resource compiler (rcc). Install the Qt 6 development tools "
+        "or set the RCC environment variable to its path."
+    )
+
+
+def build_qt_resources(qrc_path: os.PathLike, dest_path: os.PathLike) -> None:
+    """Compile a ``.qrc`` file into a PyQt6 Python resource module.
+
+    Qt 6's ``rcc -g python`` emits a module targeting PySide6. The resource
+    registration API is the same in PyQt6, so we rewrite that single import.
+    """
+    rcc = find_rcc()
+    print(f"Generating Qt resources {qrc_path} -> {dest_path}")
+    result = subprocess.run([rcc, "-g", "python", str(qrc_path)], check=True, capture_output=True)
+    contents = result.stdout.replace(b"from PySide6 import QtCore", b"from PyQt6 import QtCore")
+    if b"from PyQt6 import QtCore" not in contents:
+        raise RuntimeError(f"Unexpected output from Qt resource compiler: {rcc}")
+    fix_qt_resource_file_contents(contents, dest_path)
+
+
+def fix_qt_resource_file_contents(contents: bytes, path: os.PathLike) -> None:
     lines = contents.split(b"\n")
-    lines = [line for line in lines if not line.startswith(b"#")]
+    # Only strip the leading header comments. Resource data literals can contain
+    # lines that happen to start with '#', so filtering the whole file corrupts them.
+    while lines and lines[0].startswith(b"#"):
+        lines.pop(0)
+    while lines and not lines[0].strip():
+        lines.pop(0)
     with open(path, "wb") as fp:
         fp.write(b"\n".join(lines))
+
+
+def fix_qt_resource_file(path: os.PathLike) -> None:
+    # Resource compilers on non-English Windows locales can emit source files with dates
+    # containing accented characters, breaking freezing tools. Strip comments and save UTF-8/ASCII.
+    with open(path, "rb") as fp:
+        contents = fp.read()
+    fix_qt_resource_file_contents(contents, path)
