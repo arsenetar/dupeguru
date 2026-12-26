@@ -25,5 +25,12 @@ class ResultTable(ResultTableBase):
         Column("mtime", coltr("Modification"), visible=False, optional=True),
         Column("percentage", coltr("Match %"), optional=True),
         Column("dupe_count", coltr("Dupe Count"), visible=False, optional=True),
+        Column("folder_file_count", coltr("# of files in folder"), visible=False, optional=True),
+        Column(
+            "folder_file_count_subfolders",
+            coltr("# of files in folder (inc. subfolders)"),
+            visible=False,
+            optional=True,
+        ),
     ]
     DELTA_COLUMNS = {"size", "dimensions", "mtime"}

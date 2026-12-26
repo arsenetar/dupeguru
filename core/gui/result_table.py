@@ -43,7 +43,8 @@ class DupeRow(Row):
             dupe_info = self.data
             if self._group.ref is None:
                 return False
-            ref_info = self._group.ref.get_display_info(group=self._group, delta=False)
+            # Through the app, which adds the columns the file's own display info doesn't have.
+            ref_info = self._app.get_display_info(self._group.ref, self._group, False)
             for key, value in dupe_info.items():
                 if (key not in self._delta_columns) and (ref_info[key].lower() != value.lower()):
                     self._delta_columns.add(key)
@@ -85,6 +86,7 @@ class ResultTable(GUITable, DupeGuruGUIObject):
         self._columns = Columns(self, prefaccess=app, savename="ResultTable")
         self._power_marker = False
         self._delta_values = False
+        self._folder_count_percentages = False
         self._sort_descriptors = ("name", True)
 
     # --- Override
@@ -169,6 +171,23 @@ class ResultTable(GUITable, DupeGuruGUIObject):
             return
         self._delta_values = value
         self.refresh()
+
+    @property
+    def folder_count_percentages(self):
+        """Whether the folder count columns show the share of the folder in the results too, and
+        sort by it."""
+        return self._folder_count_percentages
+
+    @folder_count_percentages.setter
+    def folder_count_percentages(self, value):
+        if value == self._folder_count_percentages:
+            return
+        self._folder_count_percentages = value
+        key, asc = self._sort_descriptors
+        if key in ("folder_file_count", "folder_file_count_subfolders"):
+            self.sort(key, asc)  # refreshes too
+        else:
+            self.refresh()
 
     @property
     def selected_dupe_count(self):

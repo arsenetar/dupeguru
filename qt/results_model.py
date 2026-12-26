@@ -10,7 +10,20 @@ from PyQt5.QtCore import Qt, pyqtSignal, QModelIndex
 from PyQt5.QtGui import QBrush, QFont, QFontMetrics
 from PyQt5.QtWidgets import QTableView
 
+from hscommon.trans import trget
+
 from qt.table import Table
+
+tr = trget("ui")
+
+
+def folder_count_tooltip(include_subfolders: bool) -> str:
+    """The header tooltip of a folder count column, which says what its two numbers count."""
+    if include_subfolders:
+        return tr(
+            "How many files of this folder are in this list / Total files in this folder (both include subfolders)"
+        )
+    return tr("How many files of this folder are in this list / Total files in this folder")
 
 
 class ResultsModel(Table):

@@ -47,6 +47,13 @@ The dupeGuru results, when in normal mode, are sorted according to duplicate gro
 * Hold Shift and click on it.
 * Press Space to mark all selected duplicates.
 
+Files in Folder
+---------------
+
+The "# of files in folder" column, which you can add with the "Columns" menu, shows two numbers for the folder of each file: how many of its files are in the results, reference files included, and how many files it holds on disk in all, as in "5 / 19". "# of files in folder (inc. subfolders)" counts the files in the folders below it too, in both numbers. A folder that can't be read shows "?" for the second number. The folders are read the first time a column shows them, and a folder is read again after dupeGuru deletes, moves or copies files in or into it; a folder holding many subfolders can take a moment to count.
+
+Sorting by either column brings the files of the folders with the most duplicates together. With "Files in folder show percentages", in the "Columns" menu, each count shows the share of the folder that is in the results first, as in "26% (5/19)", and sorting is by that share. The counts are of the whole results, whatever filter is applied, and they stay absolute in Delta Values mode, where they are orange when they differ from the reference's.
+
 .. _deltavalues:
 
 Delta Values

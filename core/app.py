@@ -41,6 +41,21 @@ from core.gui.stats_label import StatsLabel
 HAD_FIRST_LAUNCH_PREFERENCE = "HadFirstLaunch"
 DEBUG_MODE_PREFERENCE = "DebugMode"
 
+# Result table column -> whether its count of files in the folder includes the subfolders' files.
+FOLDER_FILE_COUNT_COLUMNS = {"folder_file_count": False, "folder_file_count_subfolders": True}
+
+
+def share_percent(part: int, whole: int) -> int:
+    """``part`` of ``whole`` in whole percents, rounded to the nearest, except that 0 and 100 are
+    kept for none and all: 199 of 200 is 99, not 100, and 1 of 300 is 1, not 0."""
+    percent = round(part * 100 / whole)
+    if percent >= 100 and part < whole:
+        return 99
+    if percent <= 0 and part > 0:
+        return 1
+    return percent
+
+
 MSG_NO_MARKED_DUPES = tr("There are no marked duplicates. Nothing has been done.")
 MSG_NO_SELECTED_DUPES = tr("There are no selected duplicates. Nothing has been done.")
 MSG_MANY_FILES_TO_OPEN = tr(
@@ -142,6 +157,9 @@ class DupeGuru(Broadcaster):
         fs.filesdb.connect(hash_cache_file)
         self.directories = directories.Directories(self.exclude_list)
         self.results = results.Results(self)
+        # The folders a delete, move or copy job changed on disk, for the folder count columns
+        # to read again once it ends.
+        self._changed_folders = set()
         self.ignore_list = IgnoreList()
         # In addition to "app-level" options, this dictionary also holds options that will be
         # sent to the scanner. They don't have default values because those defaults values are
@@ -200,6 +218,13 @@ class DupeGuru(Broadcaster):
             return m.percentage
         elif key == "dupe_count":
             return 0
+        elif key in FOLDER_FILE_COUNT_COLUMNS:
+            result = self._folder_count_sort_key(dupe, key)
+            if delta:
+                # Not a delta column: the count is shown as is, so files whose count differs
+                # from their reference's come first, as with the other columns of that kind.
+                result = (result == self._folder_count_sort_key(get_group().ref, key), result)
+            return result
         else:
             result = cmp_value(dupe, key)
         if delta:
@@ -219,9 +244,45 @@ class DupeGuru(Broadcaster):
             return group.percentage
         if key == "dupe_count":
             return len(group)
+        if key in FOLDER_FILE_COUNT_COLUMNS:
+            return self._folder_count_sort_key(group.ref, key)
         if key == "marked":
             return len([dupe for dupe in group.dupes if self.results.is_marked(dupe)])
         return cmp_value(group.ref, key)
+
+    def _folder_counts(self, dupe, column_name: str):
+        """The files of ``dupe``'s folder that are in the results, and all the files in it on disk.
+
+        The second is None while the column is hidden, so that hidden columns list no folders,
+        or when the folder can't be read.
+        """
+        include_subfolders = FOLDER_FILE_COUNT_COLUMNS[column_name]
+        in_results = self.results.folder_file_count(dupe, include_subfolders)
+        on_disk = None
+        if self.result_table is not None and self.result_table._columns.column_is_visible(column_name):
+            on_disk = self.results.folder_disk_file_count(dupe, include_subfolders)
+        return in_results, on_disk
+
+    def _show_folder_count_percentages(self) -> bool:
+        return self.result_table is not None and self.result_table.folder_count_percentages
+
+    def _folder_count_sort_key(self, dupe, column_name: str):
+        in_results, on_disk = self._folder_counts(dupe, column_name)
+        if self._show_folder_count_percentages():
+            # By the share of the folder that is in the results, as shown.
+            return (in_results / on_disk if on_disk else -1.0, in_results)
+        return (in_results, -1 if on_disk is None else on_disk)
+
+    def _folder_count_display(self, dupe, column_name: str) -> str:
+        in_results, on_disk = self._folder_counts(dupe, column_name)
+        if on_disk is None:
+            if not self.result_table._columns.column_is_visible(column_name):
+                return str(in_results)
+            return "{} / ?".format(in_results)
+        if self._show_folder_count_percentages() and on_disk:
+            # The share first, since the rows are sorted by it.
+            return "{}% ({}/{})".format(share_percent(in_results, on_disk), in_results, on_disk)
+        return "{} / {}".format(in_results, on_disk)
 
     def _do_delete(self, j, link_deleted, use_hardlinks, direct_deletion):
         def op(dupe):
@@ -232,6 +293,7 @@ class DupeGuru(Broadcaster):
         self.results.perform_on_marked(op, True)
 
     def _do_delete_dupe(self, dupe, link_deleted, use_hardlinks, direct_deletion):
+        self._changed_folders.add(dupe.folder_path)
         if not dupe.path.exists():
             return
         logging.debug("Sending '%s' to trash", dupe.path)
@@ -300,8 +362,15 @@ class DupeGuru(Broadcaster):
                 self.view.show_message(tr("No duplicates found."))
             else:
                 self.view.show_results_window()
+        if jobid in {JobType.COPY, JobType.MOVE, JobType.DELETE}:
+            # Before the rows are made again, so that they read those folders anew.
+            self.results.forget_folder_listings(self._changed_folders)
+            self._changed_folders = set()
         if jobid in {JobType.MOVE, JobType.DELETE}:
             self._results_changed()
+        if jobid == JobType.COPY:
+            # The files copied stay in the results, but their destinations' counts changed.
+            self.notify("results_changed_but_keep_selection")
         if jobid == JobType.LOAD:
             self._recreate_result_table()
             self._results_changed()
@@ -440,6 +509,7 @@ class DupeGuru(Broadcaster):
             dest_path.mkdir(parents=True)
         # Add filename to dest_path. For file move/copy, it's not required, but for folders, yes.
         dest_path = dest_path.joinpath(source_path.name)
+        self._changed_folders.update([dest_path.parent] if copy else [dest_path.parent, source_path.parent])
         logging.debug("Copy/Move operation from '%s' to '%s'", source_path, dest_path)
         # Raises an EnvironmentError if there's a problem
         if copy:
@@ -522,7 +592,10 @@ class DupeGuru(Broadcaster):
         if (dupe is None) or (group is None):
             return empty_data()
         try:
-            return dupe.get_display_info(group, delta)
+            info = dupe.get_display_info(group, delta)
+            for column_name in FOLDER_FILE_COUNT_COLUMNS:
+                info[column_name] = self._folder_count_display(dupe, column_name)
+            return info
         except Exception as e:
             logging.warning("Exception (type: %s) on GetDisplayInfo for %s: %s", type(e), str(dupe.path), str(e))
             return empty_data()

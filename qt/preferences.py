@@ -160,6 +160,7 @@ class Preferences(PreferencesBase):
         self.mix_file_kind = get("MixFileKind", self.mix_file_kind)
         self.ignore_hardlink_matches = get("IgnoreHardlinkMatches", self.ignore_hardlink_matches)
         self.use_regexp = get("UseRegexp", self.use_regexp)
+        self.folder_count_percentages = get("FolderCountPercentages", self.folder_count_percentages)
         self.remove_empty_folders = get("RemoveEmptyFolders", self.remove_empty_folders)
         self.rehash_ignore_mtime = get("RehashIgnoreMTime", self.rehash_ignore_mtime)
         self.include_exists_check = get("IncludeExistsCheck", self.include_exists_check)
@@ -231,6 +232,7 @@ class Preferences(PreferencesBase):
         self.filter_hardness = 95
         self.mix_file_kind = True
         self.use_regexp = False
+        self.folder_count_percentages = False
         self.ignore_hardlink_matches = False
         self.remove_empty_folders = False
         self.rehash_ignore_mtime = False
@@ -286,6 +288,7 @@ class Preferences(PreferencesBase):
         set_("MixFileKind", self.mix_file_kind)
         set_("IgnoreHardlinkMatches", self.ignore_hardlink_matches)
         set_("UseRegexp", self.use_regexp)
+        set_("FolderCountPercentages", self.folder_count_percentages)
         set_("RemoveEmptyFolders", self.remove_empty_folders)
         set_("RehashIgnoreMTime", self.rehash_ignore_mtime)
         set_("IncludeExistsCheck", self.include_exists_check)
