@@ -1,8 +1,59 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "dupeGuru"
+dynamic = ["version"]
+description = "dupeGuru is a tool to find duplicate files on your computer."
+readme = "README.md"
+authors = [
+    {name = "Andrew Senetar", email = "arsenetar@voltaicideas.net"},
+]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.7"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Desktop Environment :: File Managers",
+]
+dependencies = [
+    "Send2Trash>=1.8.2,<2.0.0",
+    "mutagen>=1.46.0,<2.0.0",
+    "distro>=1.8.0,<2.0.0",
+    "PyQt5 >=5.15.0,<6.0; sys_platform != 'linux'",
+    "pywin32>=228; sys_platform == 'win32'",
+    "semantic-version>=2.0.0,<3.0.0",
+    "xxhash>=3.0.0,<4.0.0",
+]
+
+[project.urls]
+"Bug Reports" = "https://github.com/arsenetar/dupeguru/issues"
+
+[project.scripts]
+dupeguru = "run:py"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = {attr = "core.__version__"}
+
+[tool.setuptools.packages.find]
+namespaces = false
+
 [tool.black]
 line-length = 120
+
 [tool.isort]
 # make it compatible with black
 profile = "black"
