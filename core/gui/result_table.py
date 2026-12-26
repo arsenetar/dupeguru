@@ -13,6 +13,8 @@ from hscommon.gui.column import Columns
 
 from core.gui.base import DupeGuruGUIObject
 
+NOT_SET = object()
+
 
 class DupeRow(Row):
     def __init__(self, table, group, dupe):
@@ -23,6 +25,7 @@ class DupeRow(Row):
         self._data = None
         self._data_delta = None
         self._delta_columns = None
+        self._link_mark = NOT_SET
 
     def is_cell_delta(self, column_name):
         """Returns whether a cell is in delta mode (orange color).
@@ -60,6 +63,13 @@ class DupeRow(Row):
         if self._data_delta is None:
             self._data_delta = self._app.get_display_info(self._dupe, self._group, True)
         return self._data_delta
+
+    @property
+    def link_mark(self):
+        """The :class:`core.links.LinkMark` of the row's file, None if it isn't linked."""
+        if self._link_mark is NOT_SET:
+            self._link_mark = self._app.links.mark(self._group, self._dupe)
+        return self._link_mark
 
     @property
     def isref(self):

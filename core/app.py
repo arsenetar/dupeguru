@@ -26,7 +26,7 @@ from hscommon import desktop
 from core import se, me, pe
 from core.pe.photo import get_delta_dimensions
 from core.util import cmp_value, fix_surrogate_encoding
-from core import directories, results, export, fs, prioritize
+from core import directories, results, export, fs, links, prioritize
 from core.ignore import IgnoreList
 from core.exclude import ExcludeDict as ExcludeList
 from core.scanner import ScanType
@@ -142,6 +142,7 @@ class DupeGuru(Broadcaster):
         fs.filesdb.connect(hash_cache_file)
         self.directories = directories.Directories(self.exclude_list)
         self.results = results.Results(self)
+        self.links = links.LinkInspector()
         self.ignore_list = IgnoreList()
         # In addition to "app-level" options, this dictionary also holds options that will be
         # sent to the scanner. They don't have default values because those defaults values are
@@ -278,6 +279,8 @@ class DupeGuru(Broadcaster):
         return colnames, rows
 
     def _results_changed(self):
+        # Deleting or moving files changes their links, and new results need none of the old.
+        self.links.clear()
         self.selected_dupes = [d for d in self.selected_dupes if self.results.get_group_of_duplicate(d) is not None]
         self.notify("results_changed")
 
@@ -592,6 +595,8 @@ class DupeGuru(Broadcaster):
         """
 
         def do(j):
+            # The symlinks met by the last scan say nothing about results from a file.
+            self.links.symlinks = {}
             self.results.load_from_xml(filename, self._get_file, j)
 
         self._start_job(JobType.LOAD, do)
@@ -815,6 +820,7 @@ class DupeGuru(Broadcaster):
                 files = list(self.directories.get_folders(folderclass=se.fs.Folder, j=j))
             else:
                 files = list(self.directories.get_files(fileclasses=self.fileclasses, j=j))
+            self.links.symlinks = dict(self.directories.symlinks)
             if self.options["ignore_hardlink_matches"]:
                 files = self._remove_hardlink_dupes(files)
             logging.info("Scanning %d files" % len(files))
