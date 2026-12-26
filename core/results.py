@@ -414,6 +414,11 @@ class Results(Markable):
         self.groups.sort(key=lambda g: self.app._get_group_sort_key(g, key), reverse=not asc)
         self.__groups_sort_descriptor = (key, asc)
 
+    @property
+    def all_groups(self):
+        """Every group, whether the filter shows it or not, unlike :attr:`groups`."""
+        return self.__groups
+
     # ---Properties
     dupes = property(__get_dupe_list)
     groups = property(__get_groups, __set_groups)

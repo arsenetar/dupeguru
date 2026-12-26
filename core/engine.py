@@ -463,6 +463,19 @@ class Group:
         except ValueError:
             pass
 
+    def sort_dupes(self, key_func) -> bool:
+        """Reorders :attr:`dupes` according to ``key_func``; :attr:`ref` keeps its place.
+
+        The sort is stable: duplicates ``key_func`` ties keep their order. Returns True if the
+        order changed.
+        """
+        dupes = self.ordered[1:]
+        new_order = sorted(dupes, key=key_func)
+        if new_order == dupes:
+            return False
+        self.ordered[1:] = new_order
+        return True
+
     def switch_ref(self, with_dupe):
         """Make the :attr:`ref` dupe of the group switch position with ``with_dupe``."""
         if self.ref.is_ref:

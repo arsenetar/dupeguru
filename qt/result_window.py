@@ -30,7 +30,7 @@ from qt.search_edit import SearchEdit
 from core.app import AppMode
 from qt.results_model import ResultsView
 from qt.stats_label import StatsLabel
-from qt.prioritize_dialog import PrioritizeDialog
+from qt.prioritize_dialog import PrioritizeDialog, SortDupesDialog
 from qt.se.results_model import ResultsModel as ResultsModelStandard
 from qt.me.results_model import ResultsModel as ResultsModelMusic
 from qt.pe.results_model import ResultsModel as ResultsModelPicture
@@ -110,6 +110,13 @@ class ResultWindow(QMainWindow):
                 "",
                 tr("Re-Prioritize Results..."),
                 self.reprioritizeTriggered,
+            ),
+            (
+                "actionSortDupes",
+                "",
+                "",
+                tr("Sort Duplicates Within Groups..."),
+                self.sortDupesTriggered,
             ),
             (
                 "actionRemoveSelected",
@@ -265,6 +272,7 @@ class ResultWindow(QMainWindow):
         self.menuView.addSeparator()
         self.menuView.addAction(self.actionPowerMarker)
         self.menuView.addAction(self.actionDelta)
+        self.menuView.addAction(self.actionSortDupes)
         self.menuView.addSeparator()
         if not self.app.use_tabs:
             self.menuView.addAction(self.app.actionIgnoreList)
@@ -460,6 +468,11 @@ class ResultWindow(QMainWindow):
         result = dlg.exec()
         if result == QDialog.Accepted:
             dlg.model.perform_reprioritization()
+
+    def sortDupesTriggered(self):
+        dlg = SortDupesDialog(self, self.app)
+        if dlg.exec() == QDialog.Accepted:
+            dlg.model.perform_sort()
 
     def revealTriggered(self):
         self.app.model.reveal_selected()

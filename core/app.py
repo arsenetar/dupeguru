@@ -142,6 +142,9 @@ class DupeGuru(Broadcaster):
         fs.filesdb.connect(hash_cache_file)
         self.directories = directories.Directories(self.exclude_list)
         self.results = results.Results(self)
+        # The criteria the duplicates of each group are kept sorted by, or None: see
+        # sort_dupes_within_groups().
+        self.dupe_order = None
         self.ignore_list = IgnoreList()
         # In addition to "app-level" options, this dictionary also holds options that will be
         # sent to the scanner. They don't have default values because those defaults values are
@@ -277,7 +280,18 @@ class DupeGuru(Broadcaster):
                 rows.append(row)
         return colnames, rows
 
+    def _sort_dupes(self, criteria) -> None:
+        def sort_key(dupe):
+            return tuple(crit.sort_key(dupe) for crit in criteria)
+
+        # A list, not any() over a generator, which would stop at the first group it changes.
+        if any([group.sort_dupes(sort_key) for group in self.results.all_groups]):
+            self.results.refresh_required = True
+
     def _results_changed(self):
+        if self.dupe_order:
+            # A scan, a load or a re-prioritization brings its own order of the duplicates.
+            self._sort_dupes(self.dupe_order)
         self.selected_dupes = [d for d in self.selected_dupes if self.results.get_group_of_duplicate(d) is not None]
         self.notify("results_changed")
 
@@ -609,6 +623,9 @@ class DupeGuru(Broadcaster):
             g = self.results.get_group_of_duplicate(dupe)
             if g not in changed_groups and self.results.make_ref(dupe):
                 changed_groups.add(g)
+        if changed_groups and self.dupe_order:
+            # The old reference took the new one's place among the duplicates.
+            self._sort_dupes(self.dupe_order)
         # It's not always obvious to users what this action does, so to make it a bit clearer,
         # we change our selection to the ref of all changed groups. However, we also want to keep
         # the files that were ref before and weren't changed by the action. In effect, what this
@@ -748,6 +765,20 @@ class DupeGuru(Broadcaster):
         self._results_changed()
         msg = tr("{} duplicate groups were changed by the re-prioritization.").format(count)
         self.view.show_message(msg)
+
+    def sort_dupes_within_groups(self, criteria, keep: bool) -> None:
+        """Sort the duplicates of every group by ``criteria``; the references stay where they are.
+
+        Called by the Sort Duplicates Within Groups dialog. Unlike a re-prioritization, it sorts
+        the groups the filter hides too, as it only changes how a group is shown. With ``keep``,
+        the order is applied again whenever the results change (a scan, a load, a
+        re-prioritization) or a reference does, until it is sorted again without ``keep``.
+
+        :param criteria: :class:`~core.prioritize.Criterion` instances, the first deciding first
+        """
+        self.dupe_order = list(criteria) if keep and criteria else None
+        self._sort_dupes(criteria)
+        self._results_changed()
 
     def reveal_selected(self):
         if self.selected_dupes:
