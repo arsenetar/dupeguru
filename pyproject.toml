@@ -40,10 +40,11 @@ dependencies = [
 "Bug Reports" = "https://github.com/arsenetar/dupeguru/issues"
 
 [project.scripts]
-dupeguru = "run:py"
+dupeguru = "run:main"
 
 [tool.setuptools]
 include-package-data = true
+py-modules = ["run"]
 
 [tool.setuptools.dynamic]
 version = {attr = "core.__version__"}
