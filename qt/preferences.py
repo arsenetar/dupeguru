@@ -206,6 +206,9 @@ class Preferences(PreferencesBase):
         self.mainWindowIsMaximized = get("MainWindowIsMaximized", self.mainWindowIsMaximized)
         self.mainWindowRect = self.get_rect("MainWindowRect", self.mainWindowRect)
         self.directoriesWindowRect = self.get_rect("DirectoriesWindowRect", self.directoriesWindowRect)
+        self.prioritize_count_column_width = get("PrioritizeCountColumnWidth", self.prioritize_count_column_width)
+        self.prioritize_count_subfolders = get("PrioritizeCountSubfolders", self.prioritize_count_subfolders)
+        self.prioritize_auto_size_folder = get("PrioritizeAutoSizeFolder", self.prioritize_auto_size_folder)
 
         self.recentResults = get("RecentResults", self.recentResults)
         self.recentFolders = get("RecentFolders", self.recentFolders)
@@ -259,6 +262,9 @@ class Preferences(PreferencesBase):
         self.directoriesWindowRect = None
         self.mainWindowRect = None
         self.mainWindowIsMaximized = False
+        self.prioritize_count_column_width = 0  # 0: as wide as its header or its widest count
+        self.prioritize_count_subfolders = False
+        self.prioritize_auto_size_folder = False
         self.recentResults = []
         self.recentFolders = []
 
@@ -313,6 +319,9 @@ class Preferences(PreferencesBase):
         self.set_rect("ResultWindowRect", self.resultWindowRect)
         self.set_rect("MainWindowRect", self.mainWindowRect)
         self.set_rect("DirectoriesWindowRect", self.directoriesWindowRect)
+        set_("PrioritizeCountColumnWidth", self.prioritize_count_column_width)
+        set_("PrioritizeCountSubfolders", self.prioritize_count_subfolders)
+        set_("PrioritizeAutoSizeFolder", self.prioritize_auto_size_folder)
         set_("RecentResults", self.recentResults)
         set_("RecentFolders", self.recentFolders)
 

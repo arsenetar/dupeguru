@@ -31,6 +31,11 @@ class CriterionCategory:
     def criteria_list(self):
         raise NotImplementedError()
 
+    def file_counts(self, include_subfolders: bool):
+        """Criterion value -> number of files it matches, for the dialog to show beside each
+        criterion; None when the category has no such count."""
+        return None
+
 
 class Criterion:
     def __init__(self, category, value):
@@ -76,6 +81,20 @@ class FolderCategory(ValueListCategory):
 
     def extract_value(self, dupe):
         return dupe.folder_path
+
+    def file_counts(self, include_subfolders: bool) -> dict:
+        """Folder -> number of files in it, and in its subfolders too if include_subfolders.
+
+        With include_subfolders, a folder's count is the number of files its criterion matches,
+        as sort_key matches the files below a folder as well.
+        """
+        counts = {}
+        for group in self.results.groups:
+            for dupe in group[:]:
+                folder = self.extract_value(dupe)
+                for counted in (folder, *folder.parents) if include_subfolders else (folder,):
+                    counts[counted] = counts.get(counted, 0) + 1
+        return counts
 
     def format_criterion_value(self, value):
         return str(value)
