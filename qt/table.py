@@ -39,7 +39,14 @@ class Table(QAbstractTableModel):
         # an _updateViewSelection() call will normally result in an _updateModelSelection() call.
         # to avoid infinite loops, we check that the selection will actually change before calling
         # model.select()
-        new_indexes = [modelIndex.row() for modelIndex in self.view.selectionModel().selectedRows()]
+        # From the selection's ranges, not selectedRows(): that one asks flags() of every cell of
+        # every selected row, which takes seconds on tens of thousands of rows. The views select
+        # whole rows, so a range's rows are selected rows. Kept in the selection's order, as
+        # selectedRows() gives them, since the first selected row is the one the details show.
+        rows = {}
+        for selection_range in self.view.selectionModel().selection():
+            rows.update(dict.fromkeys(range(selection_range.top(), selection_range.bottom() + 1)))
+        new_indexes = list(rows)
         if new_indexes != self.model.selected_indexes:
             self.model.select(new_indexes)
 
@@ -47,11 +54,20 @@ class Table(QAbstractTableModel):
         # Takes the selection on the model's side and update the view with it.
         new_selection = QItemSelection()
         column_count = self.columnCount(QModelIndex())
+        # One range per run of consecutive rows rather than one per row: tens of thousands of
+        # ranges make every later look at the selection slow.
+        runs = []
         for index in self.model.selected_indexes:
-            new_selection.select(self.createIndex(index, 0), self.createIndex(index, column_count - 1))
+            if runs and index == runs[-1][1] + 1:
+                runs[-1][1] = index
+            else:
+                runs.append([index, index])
+        for first, last in runs:
+            new_selection.select(self.createIndex(first, 0), self.createIndex(last, column_count - 1))
         self.view.selectionModel().select(new_selection, QItemSelectionModel.ClearAndSelect)
-        if len(new_selection.indexes()):
-            current_index = new_selection.indexes()[0]
+        if runs:
+            # Not from new_selection.indexes(), which lists every cell of the selection.
+            current_index = self.createIndex(self.model.selected_indexes[0], 0)
             self.view.selectionModel().setCurrentIndex(current_index, QItemSelectionModel.Current)
             self.view.scrollTo(current_index)
 
