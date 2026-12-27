@@ -68,7 +68,33 @@ your package manager. From the repository root, run:
 
 This builds the Qt resources, help, translations, and native extensions from source
 and writes the `.deb` to `build/`. No virtual environment, uv install, or separate
-application build is needed for this package.
+application build is needed for this package. The Debian changelog is generated from
+`help/changelog`, so that remains the only manually maintained changelog.
+
+## CI packaging and releases
+
+`.github/workflows/package.yml` builds packages on pushes to `master`, version tags, and manual dispatch. Master builds update the rolling `nightly` prerelease; tag builds create or update the matching release and upload the artifacts. Manual runs keep workflow artifacts by default, with an option to publish them to `nightly`.
+
+The workflow produces:
+* a Debian package containing extension modules for every supported Python version
+* an RPM rebuilt directly from the Debian payload by `pkg/rpm/build_rpm.py`
+* Windows x86 and x64 installers and portable zip files
+* macOS application zips for x86_64 and arm64
+* the source archive
+
+The RPM build does not use `alien`. It extracts the Debian payload and writes a minimal RPM spec which only owns dupeGuru's files, avoiding shared system directories and `.build-id` links that converted packages should not manage. Runtime dependency names follow Fedora-oriented RPM packages (`python3-qt5` and `python3-semantic_version`, for example), which may differ on other RPM distributions.
+
+Tag artifacts use the application version in their filenames. Nightly artifacts use fixed `nightly` filenames so the rolling release replaces its previous assets, while the Debian and RPM metadata uses an increasing `<next-patch>~git<timestamp>.<commit>` version. The tilde keeps nightly packages below the next stable package version while still ordering nightlies relative to each other.
+
+Optional signing configuration:
+* `MACOS_CERTIFICATE`: base64-encoded `.p12` signing certificate
+* `MACOS_CERTIFICATE_PASSWORD`: password for the `.p12`
+* `MACOS_SIGNING_IDENTITY`: optional identity override, auto-detected when unset
+* `APPLE_ID`, `APPLE_TEAM_ID`, and `APPLE_APP_SPECIFIC_PASSWORD`: notarization credentials
+* `GPG_PRIVATE_KEY`: ASCII-armored export of the release signing key
+* `GPG_PASSPHRASE`: optional passphrase for that key
+
+Without these secrets, packages are still built and published unsigned. macOS notarization only runs when both signing and Apple notarization credentials are present. GPG signatures are detached binary `.sig` files like previous releases.
 
 ## Running tests
 
