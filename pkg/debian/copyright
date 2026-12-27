@@ -10,6 +10,7 @@ License: GPL-3
 
 Files: dupeguru/hscommon/*
 Copyright: 2014 Hardcoded Software Inc.
+           Andrew Senetar and dupeGuru contributors
 License: BSD-3-Clause
 
 Files: dupeguru/hscommon/build.py
@@ -40,7 +41,7 @@ Files: dupeguru/hscommon/build.py
  dupeguru/hscommon/util.py
 Copyright: Hardcoded Software
            Virgil Dupras
-           dupeGuru contributors
+           Andrew Senetar and dupeGuru contributors
 License: GPL-3
 
 Files: dupeguru/core/pe/modules/block.c
