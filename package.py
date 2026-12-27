@@ -199,6 +199,7 @@ def package_windows():
 def generate_macos_spec():
     spec_dir = op.join("build", "pyinstaller")
     os.makedirs(spec_dir, exist_ok=True)
+    icon_path = op.relpath(op.abspath("images/dupeguru.icns"), op.abspath(spec_dir))
     subprocess.check_call(
         [
             sys.executable,
@@ -207,7 +208,7 @@ def generate_macos_spec():
             "--name=dupeguru",
             "--windowed",
             "--icon",
-            op.abspath("images/dupeguru.icns"),
+            icon_path,
             "--osx-bundle-identifier",
             "com.hardcoded-software.dupeguru",
             "--add-data",
