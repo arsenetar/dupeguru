@@ -86,10 +86,8 @@ jobs:
               export DEBIAN_FRONTEND=noninteractive
               apt-get update -qq
               apt-get install -y -qq --no-install-recommends \
-                build-essential debhelper dh-python dh-sequence-python3 gettext git pybuild-plugin-pyproject \
-                pyqt5-dev-tools python3-all-dev python3-distro python3-mutagen python3-polib python3-pyqt5 \
-                python3-pytest python3-semantic-version python3-send2trash python3-setuptools python3-sphinx \
-                python3-xxhash file rpm xz-utils
+                build-essential devscripts equivs file git rpm xz-utils
+              mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" pkg/debian/control
               git config --global --add safe.directory /src
               package_args=(--modules-dir build/precompiled-modules)
               if [ -n "$DEB_VERSION" ]; then
