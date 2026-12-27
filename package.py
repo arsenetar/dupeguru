@@ -16,6 +16,7 @@ from argparse import ArgumentParser
 import distro
 
 from dupeguru.hscommon.build import (
+    build_debian_changelog,
     copy_packages,
     filereplace,
     get_module_version,
@@ -86,6 +87,12 @@ def package_debian():
         shutil.rmtree(destpath)
     shutil.copytree(".", destpath, ignore=ignore)
     shutil.copytree(op.join("pkg", "debian"), op.join(destpath, "debian"))
+    build_debian_changelog(
+        op.join("help", "changelog"),
+        op.join(destpath, "debian", "changelog"),
+        "dupeguru",
+        from_version="2.9.2",
+    )
     subprocess.run(["dpkg-buildpackage", "-us", "-uc", "-b"], cwd=destpath, check=True)
 
 

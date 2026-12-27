@@ -1,10 +1,6 @@
-# Created By: Virgil Dupras
-# Created On: 2009-03-03
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2015 Virgil Dupras
+# SPDX-FileCopyrightText: 2026 Andrew Senetar and dupeGuru contributors
 
 """This module is a collection of function to help in HS apps build process."""
 
@@ -219,6 +215,59 @@ def copy_packages(
                 shutil.copytree(source_path, dest_path, ignore=ignore)
             else:
                 shutil.copy(source_path, dest_path)
+
+
+def build_debian_changelog(
+    changelogpath: os.PathLike,
+    destfile: os.PathLike,
+    pkgname: str,
+    from_version: Union[str, None] = None,
+    distribution: str = "unstable",
+    fix_version: Union[str, None] = None,
+    fix_date: Union[datetime, None] = None,
+    maintainer: str = "Andrew Senetar <arsenetar@voltaicideas.net>",
+) -> None:
+    """Build a Debian changelog from the user-facing changelog.
+
+    ``fix_version`` and ``fix_date`` replace the newest entry's version and date, which allows
+    development snapshots to have increasing package versions without maintaining a second
+    changelog file.
+    """
+
+    def desc2list(desc):
+        desc = desc.replace("\n", " ")
+        desc = desc.replace("  ", " ")
+        result = desc.split("*")
+        return [s.strip() for s in result if s.strip()]
+
+    entry_model = "{pkg} ({version}) {distribution}; urgency=medium\n\n{changes}\n -- {maintainer}  {date}\n\n"
+    change_model = "  * {description}\n"
+    changelogs = read_changelog_file(changelogpath)
+    if from_version:
+        for index, log in enumerate(changelogs):
+            if log["version"] == from_version:
+                changelogs = changelogs[: index + 1]
+                break
+    if fix_version:
+        changelogs[0]["version"] = fix_version
+    if fix_date:
+        changelogs[0]["date"] = fix_date
+    rendered_logs = []
+    for log in changelogs:
+        rendered_date = log["date"].strftime("%a, %d %b %Y 00:00:00 +0000")
+        rendered_descs = [change_model.format(description=d) for d in desc2list(log["description"])]
+        rendered_logs.append(
+            entry_model.format(
+                pkg=pkgname,
+                version=log["version"],
+                changes="".join(rendered_descs),
+                date=rendered_date,
+                distribution=distribution,
+                maintainer=maintainer,
+            )
+        )
+    with open(destfile, "w", encoding="utf-8") as fp:
+        fp.write("".join(rendered_logs))
 
 
 re_changelog_header = re.compile(r"=== ([\d.b]*) \(([\d\-]*)\)")
