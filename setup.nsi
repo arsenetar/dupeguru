@@ -245,10 +245,9 @@ Section "Uninstall"
   ; Remove Files & Folders in Install Folder
   ; PyInstaller 6+ places all bundled files in the _internal subdirectory
   RMDir /r "$INSTDIR\_internal"
-  RMDir /r "$INSTDIR\core"
+  RMDir /r "$INSTDIR\dupeguru"
   RMDir /r "$INSTDIR\help"
   RMDir /r "$INSTDIR\PyQt5"
-  RMDir /r "$INSTDIR\qt"
   RMDir /r "$INSTDIR\locale"
   Delete "$INSTDIR\*.exe"
   Delete "$INSTDIR\*.dll"
