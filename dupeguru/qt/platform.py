@@ -15,7 +15,9 @@ if op.exists(__file__):
 else:
     # Should be a frozen environment
     if ISOSX:
-        BASE_PATH = op.abspath(op.join(op.dirname(__file__), "..", "..", "Resources"))
+        # The executable is in Contents/MacOS, while bundled data files are in Contents/Resources. Deriving the
+        # bundle path from the executable avoids depending on the frozen module's package depth or PyInstaller layout.
+        BASE_PATH = op.abspath(op.join(op.dirname(sys.executable), "..", "Resources"))
     elif hasattr(sys, "_MEIPASS"):
         # PyInstaller bundle: data files (help, locale) are in _MEIPASS, which is the
         # bundle directory itself in PyInstaller <= 5 and the "_internal" subdirectory
