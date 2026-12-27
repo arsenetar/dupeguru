@@ -70,7 +70,7 @@ class Columns:
         columns = self.model.column_list
         if not widths:
             widths = [column.default_width for column in columns]
-        for column, width in zip(columns, widths):
+        for column, width in zip(columns, widths, strict=False):
             if width == 0:  # column was hidden before.
                 width = column.default_width
             self._header_view.resizeSection(column.logical_index, width)

@@ -44,7 +44,7 @@ class RadioBox(QWidget):
             self._layout.addItem(self._spacer)
         if not self._buttons:
             return
-        for button, label in zip(self._buttons, self._labels):
+        for button, label in zip(self._buttons, self._labels, strict=False):
             button.setText(label)
         self._update_selection()
 
