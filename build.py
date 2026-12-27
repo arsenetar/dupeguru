@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2017 Virgil Dupras
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import shutil
 import subprocess

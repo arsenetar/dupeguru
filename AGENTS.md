@@ -11,10 +11,19 @@ Use this header for new dupeGuru source files, adapting the comment syntax to th
 # SPDX-FileCopyrightText: <year> Andrew Senetar and dupeGuru contributors
 ```
 
-When making a substantive change to an existing source file, migrate its legacy copyright header to SPDX if the file's license and attribution are clear.
+When making a substantive change to an existing source file, migrate its legacy copyright header to SPDX if the file's license and attribution are clear, preserving every existing copyright holder and year and adding or updating the range for `Andrew Senetar and dupeGuru contributors` (backdating the start year from git history when migrating a file with prior contributions):
+
+```python
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2017 Virgil Dupras
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+```
+
+Rules for updating headers:
 
 - Preserve all existing copyright holders and years. If a conversion is unclear, leave the existing notice intact.
-- Do not bulk-migrate headers or update copyright years for mechanical changes.
+- Add or update a copyright line/range only for substantive copyrightable changes, not for purely mechanical formatting, linting, or generated changes.
+- Do not bulk-migrate files only to change headers.
 - Preserve the actual license of each bundled or differently licensed file. Do not change license terms as part of routine edits.
 
 ## Build and checks
