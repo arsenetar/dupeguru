@@ -52,7 +52,7 @@ jobs:
           version: "0.14.0"
           cache-dependency-glob: pylock.toml
       - name: Install dependencies
-        run: uv --preview-features pylock pip install --system --python python -r pylock.toml
+        run: uv --preview-features pylock pip install --no-build --system --python python -r pylock.toml
       - name: Build python modules
         run: |
           python build.py --modules
