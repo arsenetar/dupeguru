@@ -109,6 +109,12 @@ jobs:
               cp "build/dupeguru-src-${version}.tar.xz" "dist-packages/dupeguru_${RELEASE_LABEL}.tar.xz"
             '
           sudo chown -R "$(id -u):$(id -g)" build dist-packages
+      - name: Sign Linux packages when a GPG key is available
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: bash pkg/sign_artifacts.sh dist-packages
       - name: Upload Linux packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -156,6 +162,12 @@ jobs:
           if ($env:GITHUB_REF -like "refs/tags/*") { $releaseLabel = $version } else { $releaseLabel = "nightly" }
           Copy-Item "dist/dupeGuru_win${bits}_${version}.exe" -Destination "dist-packages/dupeGuru_win${bits}_${releaseLabel}.exe"
           Compress-Archive -Path "dist/dupeguru-win${bits}" -DestinationPath "dist-packages/dupeguru-win${bits}_${releaseLabel}.zip" -Force
+      - name: Sign Windows packages when a GPG key is available
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: bash pkg/sign_artifacts.sh dist-packages
       - name: Upload Windows packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -251,6 +263,12 @@ jobs:
             release_label="nightly"
           fi
           ditto -c -k --keepParent "$app_path" "dist-packages/dupeguru_macOS_Qt_${{ matrix.arch }}_${release_label}.zip"
+      - name: Sign macOS packages when a GPG key is available
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: bash pkg/sign_artifacts.sh dist-packages
       - name: Upload macOS package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -303,25 +321,31 @@ jobs:
               exit 1
             fi
           done
-      - name: Sign release files when a GPG key is available
+      - name: Verify release signatures when a GPG key is available
         shell: bash
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           set -euo pipefail
           if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
-            echo "GPG_PRIVATE_KEY is not set; skipping artifact signatures"
+            echo "GPG_PRIVATE_KEY is not set; skipping signature verification"
             exit 0
           fi
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          verified_count=0
           while IFS= read -r -d '' file; do
-            if [ -n "${GPG_PASSPHRASE:-}" ]; then
-              printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --detach-sign --output "${file}.sig" "$file"
-            else
-              gpg --batch --yes --pinentry-mode loopback --detach-sign --output "${file}.sig" "$file"
+            signature="${file}.sig"
+            if [ ! -f "$signature" ]; then
+              echo "Missing signature for $file"
+              exit 1
             fi
+            gpg --batch --verify "$signature" "$file"
+            verified_count=$((verified_count + 1))
           done < <(find release-artifacts -type f ! -name '*.sig' -print0)
+          if [ "$verified_count" -eq 0 ]; then
+            echo "No signed release files were produced"
+            exit 1
+          fi
       - name: Upload release files
         shell: bash
         env:

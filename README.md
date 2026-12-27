@@ -94,7 +94,7 @@ Optional signing configuration:
 * `GPG_PRIVATE_KEY`: ASCII-armored export of the release signing key
 * `GPG_PASSPHRASE`: optional passphrase for that key
 
-Without these secrets, packages are still built and published unsigned. macOS notarization only runs when both signing and Apple notarization credentials are present. GPG signatures are detached binary `.sig` files like previous releases.
+Without these secrets, packages are still built and published unsigned. macOS notarization only runs when both signing and Apple notarization credentials are present. GPG signatures are detached binary `.sig` files like previous releases; each platform signs its packages before uploading workflow artifacts, and tag publishing verifies those signatures before uploading the release assets.
 
 ## Running tests
 
