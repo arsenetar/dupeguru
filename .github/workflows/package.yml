@@ -268,12 +268,41 @@ jobs:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Download release files
+      - name: Download Linux packages
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          pattern: package-*
-          path: release-artifacts
-          merge-multiple: true
+          name: package-linux
+          path: release-artifacts/linux
+      - name: Download Windows x86 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-windows-32
+          path: release-artifacts/windows-32
+      - name: Download Windows x64 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-windows-64
+          path: release-artifacts/windows-64
+      - name: Download macOS x86_64 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-macos-x86_64
+          path: release-artifacts/macos-x86_64
+      - name: Download macOS arm64 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-macos-arm64
+          path: release-artifacts/macos-arm64
+      - name: Verify release artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for artifact_dir in linux windows-32 windows-64 macos-x86_64 macos-arm64; do
+            if ! find "release-artifacts/$artifact_dir" -mindepth 1 -type f -print -quit | grep -q .; then
+              echo "Missing or empty artifact directory: $artifact_dir"
+              exit 1
+            fi
+          done
       - name: Sign release files when a GPG key is available
         shell: bash
         env:
@@ -304,7 +333,7 @@ jobs:
           if ! gh release view "$release_tag" >/dev/null 2>&1; then
             gh release create "$release_tag" --target "$GITHUB_SHA" --title "$release_tag" --generate-notes
           fi
-          mapfile -t release_files < <(find release-artifacts -maxdepth 1 -type f -print)
+          mapfile -t release_files < <(find release-artifacts -type f -print)
           if [ "${#release_files[@]}" -eq 0 ]; then
             echo "No release files were produced"
             exit 1
