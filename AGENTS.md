@@ -1,0 +1,40 @@
+# Agent Instructions
+
+## Copyright and SPDX headers
+
+`LICENSE` is the canonical license for dupeGuru. Per-file SPDX headers provide machine-readable attribution but do not replace the license or notices for bundled code.
+
+Use this header for new dupeGuru source files, adapting the comment syntax to the file type:
+
+```python
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: <year> Andrew Senetar and dupeGuru contributors
+```
+
+When making a substantive change to an existing source file, migrate its legacy copyright header to SPDX if the file's license and attribution are clear.
+
+- Preserve all existing copyright holders and years. If a conversion is unclear, leave the existing notice intact.
+- Do not bulk-migrate headers or update copyright years for mechanical changes.
+- Preserve the actual license of each bundled or differently licensed file. Do not change license terms as part of routine edits.
+
+## Build and checks
+
+Use Python 3.10 or newer. Run these commands from the repository root in an active virtual environment:
+
+```sh
+uv --preview-features pylock pip install -r pylock.toml
+python build.py --modules
+python -m pytest dupeguru/core dupeguru/hscommon
+ruff check .
+ruff format --check .
+mypy
+pre-commit run --all-files
+```
+
+Install pre-commit separately if needed. For a full Linux application build, use a virtual environment with access to system PyQt5 and install `pyrcc5`; see `README.md`. The native-only `--modules` build needs a C compiler and Python development headers but not PyQt5, Sphinx, or polib.
+
+Declare dependencies in `pyproject.toml`. After changing runtime dependencies or development groups, regenerate and commit the cross-platform lockfile:
+
+```sh
+uv pip compile --universal --group dev pyproject.toml -o pylock.toml
+```

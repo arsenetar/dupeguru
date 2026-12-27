@@ -1,8 +1,5 @@
-# Copyright 2017 Virgil Dupras
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2017 Virgil Dupras
 
 import shutil
 import subprocess
@@ -10,13 +7,6 @@ import sys
 from multiprocessing import Pool
 from optparse import OptionParser
 from pathlib import Path
-
-from dupeguru.hscommon import loc, sphinxgen
-from dupeguru.hscommon.build import (
-    add_to_pythonpath,
-    fix_qt_resource_file,
-    print_and_do,
-)
 
 
 def parse_args():
@@ -60,6 +50,8 @@ def parse_args():
 
 
 def build_one_help(language):
+    from dupeguru.hscommon import sphinxgen
+
     print(f"Generating Help in {language}")
     current_path = Path(".").absolute()
     changelog_path = current_path.joinpath("help", "changelog")
@@ -88,6 +80,8 @@ def build_help():
 
 
 def build_localizations():
+    from dupeguru.hscommon import loc
+
     loc.compile_all_po("locale")
     locale_dest = Path("build", "locale")
     if locale_dest.exists():
@@ -96,6 +90,8 @@ def build_localizations():
 
 
 def build_updatepot():
+    from dupeguru.hscommon import loc
+
     print("Building .pot files from source files")
     print("Building core.pot")
     loc.generate_pot(["dupeguru/core"], Path("locale", "core.pot"), ["tr"])
@@ -106,11 +102,15 @@ def build_updatepot():
 
 
 def build_mergepot():
+    from dupeguru.hscommon import loc
+
     print("Updating .po files using .pot files")
     loc.merge_pots_into_pos("locale")
 
 
 def build_normpo():
+    from dupeguru.hscommon import loc
+
     loc.normalize_all_pos("locale")
 
 
@@ -121,6 +121,8 @@ def build_pe_modules():
 
 
 def build_normal():
+    from dupeguru.hscommon.build import add_to_pythonpath, fix_qt_resource_file, print_and_do
+
     print("Building dupeGuru with UI qt")
     add_to_pythonpath(".")
     print("Building dupeGuru")
