@@ -5,14 +5,7 @@ on:
     branches: [master]
     tags:
       - "*"
-      - "!nightly"
-  workflow_dispatch:
-    inputs:
-      publish_nightly:
-        description: Publish artifacts to the rolling nightly release
-        required: true
-        default: false
-        type: boolean
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -47,6 +40,7 @@ jobs:
           name: linux-modules-${{ matrix.python-version }}
           path: build/**/*.so
           if-no-files-found: error
+          retention-days: 1
 
   linux-packages:
     name: Linux packages
@@ -65,10 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(python3 -c 'from dupeguru.core import __version__; print(__version__)')
-          publish_nightly='${{ inputs.publish_nightly }}'
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$publish_nightly" == "true" ]]; then
-            release_label="nightly"
-          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             release_label="$version"
           else
             release_label="nightly"
@@ -124,6 +115,7 @@ jobs:
           name: package-linux
           path: dist-packages/*
           if-no-files-found: error
+          retention-days: 14
 
   windows-packages:
     name: Windows ${{ matrix.bits }}-bit packages
@@ -161,8 +153,7 @@ jobs:
           $bits = "${{ matrix.bits }}"
           $version = (python -c "from dupeguru.core import __version__; print(__version__)").Trim()
           New-Item -ItemType Directory -Path dist-packages -Force | Out-Null
-          $publishNightly = "${{ inputs.publish_nightly }}"
-          if (($env:GITHUB_EVENT_NAME -eq "workflow_dispatch" -and $publishNightly -eq "true") -or $env:GITHUB_REF -notlike "refs/tags/*") { $releaseLabel = "nightly" } else { $releaseLabel = $version }
+          if ($env:GITHUB_REF -like "refs/tags/*") { $releaseLabel = $version } else { $releaseLabel = "nightly" }
           Copy-Item "dist/dupeGuru_win${bits}_${version}.exe" -Destination "dist-packages/dupeGuru_win${bits}_${releaseLabel}.exe"
           Compress-Archive -Path "dist/dupeguru-win${bits}" -DestinationPath "dist-packages/dupeguru-win${bits}_${releaseLabel}.zip" -Force
       - name: Upload Windows packages
@@ -171,6 +162,7 @@ jobs:
           name: package-windows-${{ matrix.bits }}
           path: dist-packages/*
           if-no-files-found: error
+          retention-days: 14
 
   macos-package:
     name: macOS ${{ matrix.arch }} package
@@ -253,11 +245,10 @@ jobs:
           app_path=$(find dist -maxdepth 1 -name '*.app' -print -quit)
           version=$(python -c 'from dupeguru.core import __version__; print(__version__)')
           mkdir -p dist-packages
-          publish_nightly='${{ inputs.publish_nightly }}'
-          if [[ ("$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$publish_nightly" == "true") || "$GITHUB_REF" != refs/tags/* ]]; then
-            release_label="nightly"
-          else
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             release_label="$version"
+          else
+            release_label="nightly"
           fi
           ditto -c -k --keepParent "$app_path" "dist-packages/dupeguru_macOS_Qt_${{ matrix.arch }}_${release_label}.zip"
       - name: Upload macOS package
@@ -266,6 +257,7 @@ jobs:
           name: package-macos-${{ matrix.arch }}
           path: dist-packages/*
           if-no-files-found: error
+          retention-days: 14
 
   publish:
     name: Publish release artifacts
@@ -273,7 +265,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_nightly)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Download release files
@@ -308,23 +300,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          publish_nightly='${{ inputs.publish_nightly }}'
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$publish_nightly" == "true" ]]; then
-            release_tag="nightly"
-          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            release_tag="$GITHUB_REF_NAME"
-          else
-            release_tag="nightly"
-          fi
-          if [ "$release_tag" = "nightly" ]; then
-            git tag -f nightly "$GITHUB_SHA"
-            git push -f origin refs/tags/nightly
-            if gh release view "$release_tag" >/dev/null 2>&1; then
-              gh release edit "$release_tag" --prerelease
-            else
-              gh release create "$release_tag" --target "$GITHUB_SHA" --title "Nightly build" --notes "Rolling nightly build of the master branch." --prerelease
-            fi
-          elif ! gh release view "$release_tag" >/dev/null 2>&1; then
+          release_tag="$GITHUB_REF_NAME"
+          if ! gh release view "$release_tag" >/dev/null 2>&1; then
             gh release create "$release_tag" --target "$GITHUB_SHA" --title "$release_tag" --generate-notes
           fi
           mapfile -t release_files < <(find release-artifacts -maxdepth 1 -type f -print)

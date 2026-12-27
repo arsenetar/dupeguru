@@ -73,7 +73,7 @@ application build is needed for this package. The Debian changelog is generated 
 
 ## CI packaging and releases
 
-`.github/workflows/package.yml` builds packages on pushes to `master`, version tags, and manual dispatch. Master builds update the rolling `nightly` prerelease; tag builds create or update the matching release and upload the artifacts. Manual runs keep workflow artifacts by default, with an option to publish them to `nightly`.
+`.github/workflows/package.yml` builds packages on pushes to `master`, version tags, and manual dispatch. Master and manual runs leave the packages as workflow artifacts, retained for 14 days; they do not create releases. Tag builds create or update the matching release and upload the artifacts there as well.
 
 The workflow produces:
 * a Debian package containing extension modules for every supported Python version
@@ -84,7 +84,7 @@ The workflow produces:
 
 The RPM build does not use `alien`. It extracts the Debian payload and writes a minimal RPM spec which only owns dupeGuru's files, avoiding shared system directories and `.build-id` links that converted packages should not manage. Runtime dependency names follow Fedora-oriented RPM packages (`python3-qt5` and `python3-semantic_version`, for example), which may differ on other RPM distributions.
 
-Tag artifacts use the application version in their filenames. Nightly artifacts use fixed `nightly` filenames so the rolling release replaces its previous assets, while the Debian and RPM metadata uses an increasing `<next-patch>~git<timestamp>.<commit>` version. The tilde keeps nightly packages below the next stable package version while still ordering nightlies relative to each other.
+Tag artifacts use the application version in their filenames. Non-tag artifacts use fixed `nightly` filenames inside the workflow artifacts, while the Debian and RPM metadata uses an increasing `<next-patch>~git<timestamp>.<commit>` version. The tilde keeps nightly packages below the next stable package version while still ordering nightlies relative to each other.
 
 Optional signing configuration:
 * `MACOS_CERTIFICATE`: base64-encoded `.p12` signing certificate
