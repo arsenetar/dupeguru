@@ -252,7 +252,7 @@ def multi_replace(s: str, replace_from: Union[str, List[str]], replace_to: Union
         replace_to = [replace_to for _ in replace_from]
     if len(replace_from) != len(replace_to):
         raise ValueError("len(replace_from) must be equal to len(replace_to)")
-    replace = list(zip(replace_from, replace_to))
+    replace = list(zip(replace_from, replace_to, strict=False))
     for r_from, r_to in [r for r in replace if r[0] in s]:
         s = s.replace(r_from, r_to)
     return s

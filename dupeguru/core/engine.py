@@ -118,7 +118,7 @@ def compare_fields(first, second, flags=()):
             if matched_field:
                 second.remove(matched_field)
     else:
-        results = [compare(field1, field2, flags) for field1, field2 in zip(first, second)]
+        results = [compare(field1, field2, flags) for field1, field2 in zip(first, second, strict=False)]
     return min(results) if results else 0
 
 

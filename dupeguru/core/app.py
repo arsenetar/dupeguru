@@ -542,7 +542,7 @@ class DupeGuru(Broadcaster):
             return
         dupes = self.selected_dupes
         refs = [self.results.get_group_of_duplicate(dupe).ref for dupe in dupes]
-        for dupe, ref in zip(dupes, refs):
+        for dupe, ref in zip(dupes, refs, strict=False):
             dupe_cmd = cmd.replace("%d", str(dupe.path))
             dupe_cmd = dupe_cmd.replace("%r", str(ref.path))
             match = re.match(r'"([^"]+)"(.*)', dupe_cmd)

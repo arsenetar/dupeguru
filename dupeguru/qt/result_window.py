@@ -389,7 +389,7 @@ class ResultWindow(QMainWindow):
     def _update_column_actions_status(self):
         # Update menu checked state
         menu_items = self.app.model.result_table._columns.menu_items()
-        for action, (_display, visible) in zip(self._column_actions, menu_items):
+        for action, (_display, visible) in zip(self._column_actions, menu_items, strict=False):
             action.setChecked(visible)
 
     # --- Actions
