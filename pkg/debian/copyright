@@ -49,6 +49,7 @@ Files: dupeguru/core/pe/modules/block.c
  dupeguru/core/pe/modules/common.c
  dupeguru/qt/pe/modules/block.c
 Copyright: 2014-2015 Hardcoded Software
+           Andrew Senetar and dupeGuru contributors
 License: BSD-3-Clause
 
 License: GPL-3
