@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2009 Virgil Dupras
 # SPDX-FileCopyrightText: 2015 Hardcoded Software
 # SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
