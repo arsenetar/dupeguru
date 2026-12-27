@@ -4,6 +4,7 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+import sys
 import os.path as op
 from hscommon.plat import ISWINDOWS, ISOSX, ISLINUX
 
@@ -15,6 +16,11 @@ else:
     # Should be a frozen environment
     if ISOSX:
         BASE_PATH = op.abspath(op.join(op.dirname(__file__), "..", "..", "Resources"))
+    elif hasattr(sys, "_MEIPASS"):
+        # PyInstaller bundle: data files (help, locale) are in _MEIPASS, which is the
+        # bundle directory itself in PyInstaller <= 5 and the "_internal" subdirectory
+        # in PyInstaller 6+.
+        BASE_PATH = sys._MEIPASS
     else:
         # For others our base path is ''.
         BASE_PATH = ""
