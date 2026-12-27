@@ -1,6 +1,6 @@
 PYTHON ?= python3
 PYTHON_VERSION_MINOR := $(shell ${PYTHON} -c "import sys; print(sys.version_info.minor)")
-RCC ?= rcc
+PYRCC5 ?= pyrcc5
 REQ_MINOR_VERSION = 7
 PREFIX ?= /usr/local
 
@@ -35,7 +35,7 @@ endif
 # Our build scripts are not very "make like" yet and perform their task in a bundle. For now, we
 # use one of each file to act as a representative, a target, of these groups.
 
-packages = dupeguru/hscommon dupeguru/core dupeguru/qt
+packages = dupeguru
 localedirs = $(wildcard locale/*/LC_MESSAGES)
 pofiles = $(wildcard locale/*/LC_MESSAGES/*.po)
 mofiles = $(patsubst %.po,%.mo,$(pofiles))
@@ -77,7 +77,7 @@ build/help: | env
 	$(VENV_PYTHON) build.py --doc
 
 dupeguru/qt/dg_rc.py: dupeguru/qt/dg.qrc
-	$(RCC) dupeguru/qt/dg.qrc > dupeguru/qt/dg_rc.py
+	$(PYRCC5) dupeguru/qt/dg.qrc > dupeguru/qt/dg_rc.py
 
 i18n: $(mofiles)
 

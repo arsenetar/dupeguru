@@ -10,8 +10,8 @@ from dupeguru.hscommon.plat import ISWINDOWS, ISOSX, ISLINUX
 
 if op.exists(__file__):
     # We want to get the absolute path or our root folder. We know that in that folder we're
-    # inside qt/, so we just go back one level.
-    BASE_PATH = op.abspath(op.join(op.dirname(__file__), ".."))
+    # inside dupeguru/qt/, so we go back two levels.
+    BASE_PATH = op.abspath(op.join(op.dirname(__file__), "..", ".."))
 else:
     # Should be a frozen environment
     if ISOSX:

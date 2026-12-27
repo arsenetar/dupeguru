@@ -61,7 +61,7 @@ jobs:
           python build.py --modules
       - name: Run tests
         run: |
-          pytest core hscommon
+          pytest dupeguru/core dupeguru/hscommon
       - name: Upload Artifacts
         if: startsWith(matrix.os, 'ubuntu-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

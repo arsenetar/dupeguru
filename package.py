@@ -67,16 +67,16 @@ def copy_files_to_package(destpath, packages, with_so):
 
 
 def package_debian_distribution(distribution):
-    app_version = get_module_version("core")
+    app_version = get_module_version("dupeguru.core")
     version = "{}~{}".format(app_version, distribution)
     destpath = op.join("build", "dupeguru-{}".format(version))
     srcpath = op.join(destpath, "src")
-    packages = ["hscommon", "core", "qt", "send2trash"]
+    packages = ["dupeguru", "send2trash"]
     copy_files_to_package(srcpath, packages, with_so=False)
     os.mkdir(op.join(destpath, "modules"))
-    copy_all(op.join("core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
+    copy_all(op.join("dupeguru", "core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
     copy(
-        op.join("qt", "pe", "modules", "block.c"),
+        op.join("dupeguru", "qt", "pe", "modules", "block.c"),
         op.join(destpath, "modules", "block_qt.c"),
     )
     copy(
@@ -122,7 +122,7 @@ def package_arch():
     # need to include them).
     print("Packaging for Arch")
     srcpath = op.join("build", "dupeguru-arch")
-    packages = ["hscommon", "core", "qt"]
+    packages = ["dupeguru"]
     copy_files_to_package(srcpath, packages, with_so=True)
     shutil.copy(op.join("images", "dgse_logo_128.png"), srcpath)
     debopts = json.load(open(op.join("pkg", "arch", "dupeguru.json")))
@@ -131,7 +131,7 @@ def package_arch():
 
 def package_source_txz():
     print("Creating git archive")
-    app_version = get_module_version("core")
+    app_version = get_module_version("dupeguru.core")
     name = "dupeguru-src-{}.tar".format(app_version)
     base_path = os.getcwd()
     build_path = op.join(base_path, "build")
@@ -141,7 +141,7 @@ def package_source_txz():
 
 
 def package_windows():
-    app_version = get_module_version("core")
+    app_version = get_module_version("dupeguru.core")
     arch = platform.architecture()[0]
     # Information to pass to pyinstaller and NSIS
     match = re.search("[0-9]+.[0-9]+.[0-9]+", app_version)

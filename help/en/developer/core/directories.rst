@@ -1,5 +1,5 @@
-core.directories
-================
+dupeguru.core.directories
+=========================
 
-.. automodule:: core.directories
+.. automodule:: dupeguru.core.directories
     :members:
