@@ -222,10 +222,10 @@ def build_debian_changelog(
     changelogpath: os.PathLike,
     destfile: os.PathLike,
     pkgname: str,
-    from_version: Union[str, None] = None,
+    from_version: str | None = None,
     distribution: str = "unstable",
-    fix_version: Union[str, None] = None,
-    fix_date: Union[datetime, None] = None,
+    fix_version: str | None = None,
+    fix_date: datetime | None = None,
     maintainer: str = "Andrew Senetar <arsenetar@voltaicideas.net>",
 ) -> None:
     """Build a Debian changelog from the user-facing changelog.
