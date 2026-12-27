@@ -23,7 +23,7 @@ class Table(MutableSequence, Selectable):
     they manage. With the Table, rows usually have many properties, presented in columns, and they
     have to subclass :class:`Row`.
 
-    Usually used with :class:`~hscommon.gui.column.Column`.
+    Usually used with :class:`~dupeguru.hscommon.gui.column.Column`.
 
     Subclasses :class:`.Selectable`.
     """

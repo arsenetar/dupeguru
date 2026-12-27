@@ -44,7 +44,7 @@ class SqliteCache:
     drop_index_query = "DROP INDEX IF EXISTS idx_path"
 
     # Match-result tables live in the same database file as the picture
-    # blocks (see core.pe.match_cache). Keeping them together means one
+    # blocks (see dupeguru.core.pe.match_cache). Keeping them together means one
     # file to transfer/clear, and matches stay atomic with the blocks.
     create_match_meta_query = "CREATE TABLE IF NOT EXISTS match_meta (key TEXT PRIMARY KEY, value TEXT)"
     create_match_manifest_query = (

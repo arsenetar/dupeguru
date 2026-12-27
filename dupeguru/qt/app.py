@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox, QSt
 import dupeguru.core.pe.photo
 from dupeguru.core.app import AppMode
 from dupeguru.core.app import DupeGuru as DupeGuruModel
+from dupeguru.core.external_tools import load_diff_tool, load_tools
 from dupeguru.hscommon import desktop, plat
 from dupeguru.hscommon.trans import trget
 from dupeguru.qt import platform
@@ -48,6 +49,8 @@ class DupeGuru(QObject):
         super().__init__(**kwargs)
         self.prefs = Preferences()
         self.prefs.load()
+        self.external_tools = load_tools(self.prefs._settings)
+        self.diff_tool = load_diff_tool(self.prefs._settings)
         # Enable tabs instead of separate floating windows for each dialog
         # Could be passed as an argument to this class if we wanted
         self.use_tabs = True
@@ -62,6 +65,8 @@ class DupeGuru(QObject):
         self._update_options()
         self.recentResults = Recent(self, "recentResults")
         self.recentResults.mustOpenItem.connect(self.model.load_from)
+        self.recentDirectories = Recent(self, "recentDirectories")
+        self.recentDirectories.mustOpenItem.connect(self.load_directories_file)
         self.resultWindow = None
         if self.use_tabs:
             self.main_window = TabBarWindow(self) if not self.prefs.tabs_default_pos else TabWindow(self)
@@ -98,6 +103,7 @@ class DupeGuru(QObject):
 
         parent_window.show()
         self.model.load()
+        self.directories_dialog.sync_from_model()
 
         self.SIGTERM.connect(self.handleSIGTERM)
 
@@ -114,7 +120,7 @@ class DupeGuru(QObject):
             ("actionQuit", "Ctrl+Q", "", tr("Quit"), self.quitTriggered),
             (
                 "actionPreferences",
-                "Ctrl+P",
+                "Ctrl+,",
                 "",
                 tr("Options"),
                 self.preferencesTriggered,
@@ -190,15 +196,29 @@ class DupeGuru(QObject):
         self.model.options["scanned_tags"] = scanned_tags
         self.model.options["match_scaled"] = self.prefs.match_scaled
         self.model.options["match_rotated"] = self.prefs.match_rotated
+        self.model.options["match_rotation"] = self.prefs.match_rotation_mode
         self.model.options["include_exists_check"] = self.prefs.include_exists_check
         self.model.options["rehash_ignore_mtime"] = self.prefs.rehash_ignore_mtime
+        self.model.options["max_workers"] = self.prefs.max_workers
+        self.model.options["use_jpeg_downscale"] = self.prefs.use_jpeg_downscale
+        self.external_tools = load_tools(self.prefs._settings)
+        self.diff_tool = load_diff_tool(self.prefs._settings)
 
         if self.details_dialog:
             self.details_dialog.update_options()
 
+        result_window = getattr(self, "resultWindow", None)
+        if result_window is not None and hasattr(result_window, "apply_checkering"):
+            result_window.apply_checkering()
+
         self._set_style("dark" if self.prefs.use_dark_style else "light")
 
     # --- Private
+    def load_directories_file(self, path):
+        self.model.load_directories(path)
+        self.directories_dialog.sync_from_model()
+        self.recentDirectories.insertItem(path)
+
     def _get_details_dialog_class(self):
         if self.model.app_mode == AppMode.PICTURE:
             return DetailsDialogPicture
@@ -267,6 +287,7 @@ class DupeGuru(QObject):
     def show_details(self):
         if self.details_dialog is not None:
             if not self.details_dialog.isVisible():
+                self.details_dialog.set_embedded(self.prefs.details_dialog_embedded)
                 self.details_dialog.show()
             else:
                 self.details_dialog.hide()
@@ -407,8 +428,22 @@ class DupeGuru(QObject):
     def ask_yes_no(self, prompt):
         return self.confirm("", prompt)
 
-    def create_results_window(self):
-        """Creates resultWindow and details_dialog depending on the selected ``app_mode``."""
+    def _remove_result_tab(self):
+        if self.use_tabs and self.main_window is not None:
+            # Remove the old page now (deleteLater is deferred, so the
+            # stale tab and its disabled menu copies would otherwise
+            # linger alongside the new results window).
+            old_index = self.main_window.indexOfWidget(self.resultWindow)
+            if old_index >= 0:
+                if isinstance(self.main_window, TabBarWindow):
+                    self.main_window.removeWidget(self.resultWindow)
+                else:
+                    self.main_window.removeTab(old_index)
+            self.resultWindow.deleteLater()
+        elif not self.use_tabs:
+            self.resultWindow.setParent(None)
+
+    def _close_old_result_windows(self):
         if self.details_dialog is not None:
             # The object is not deleted entirely, avoid saving its geometry in the future
             # self.willSavePrefs.disconnect(self.details_dialog.appWillSavePrefs)
@@ -419,14 +454,22 @@ class DupeGuru(QObject):
             self.details_dialog.setParent(None)
         if self.resultWindow is not None:
             self.resultWindow.close()
-            # This is better for tabs, as it takes care of duplicate items in menu bar
-            self.resultWindow.deleteLater() if self.use_tabs else self.resultWindow.setParent(None)
-        if self.use_tabs:
+            self._remove_result_tab()
+
+    def create_results_window(self):
+        """Creates resultWindow and details_dialog depending on the selected ``app_mode``."""
+        self._close_old_result_windows()
+        if self.use_tabs and self.main_window is not None:
             self.resultWindow = self.main_window.createPage("ResultWindow", parent=self.main_window, app=self)
         else:  # We don't use a tab widget, regular floating QMainWindow
             self.resultWindow = ResultWindow(self.directories_dialog, self)
             self.directories_dialog._updateActionsState()
         self.details_dialog = self._get_details_dialog_class()(self.resultWindow, self)
+        if self.use_tabs:
+            # Docking the details dialog into the results page may lazily
+            # create the page's own empty menu bar; drop it (see
+            # ResultWindow.showEvent).
+            self.resultWindow.setMenuBar(None)
 
     def show_results_window(self):
         self.showResultsWindow()

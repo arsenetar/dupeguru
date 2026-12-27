@@ -23,6 +23,8 @@ tr = trget("ui")
 
 
 class PreferencesDialog(PreferencesDialogBase):
+    APP_MODE = AppMode.MUSIC
+
     def _setupPreferenceWidgets(self):
         self._setupFilterHardnessBox()
         self.widgetsVLayout.addLayout(self.filterHardnessHLayout)
@@ -67,6 +69,7 @@ class PreferencesDialog(PreferencesDialogBase):
             tr("Ignore duplicates hardlinking to the same file"),
         )
         self.widgetsVLayout.addWidget(self.ignoreHardlinkMatches)
+        self._setupPictureDownscaleCheckbox()
         self._setupBottomPart()
 
     def _load(self, prefs, setchecked, section):

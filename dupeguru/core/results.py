@@ -19,17 +19,17 @@ from dupeguru.hscommon.util import FileOrPath, flatten, format_size, nonone
 
 
 class Results(Markable):
-    """Manages a collection of duplicate :class:`~core.engine.Group`.
+    """Manages a collection of duplicate :class:`~dupeguru.core.engine.Group`.
 
     This class takes care or marking, sorting and filtering duplicate groups.
 
     .. attribute:: groups
 
-        The list of :class:`~core.engine.Group` contained managed by this instance.
+        The list of :class:`~dupeguru.core.engine.Group` contained managed by this instance.
 
     .. attribute:: dupes
 
-        A list of all duplicates (:class:`~core.fs.File` instances), without ref, contained in the
+        A list of all duplicates (:class:`~dupeguru.core.fs.File` instances), without ref, contained in the
         currently managed :attr:`groups`.
     """
 
@@ -109,9 +109,8 @@ class Results(Markable):
             if None in self.__dupes:
                 # This is debug logging to try to figure out #44
                 logging.warning(
-                    "There is a None value in the Results' dupe list. dupes: %r groups: %r",
-                    self.__dupes,
-                    self.groups,
+                    "There is a None value in the Results' dupe list (groups=%d).",
+                    len(self.groups),
                 )
             if self.__filtered_dupes:
                 self.__dupes = [dupe for dupe in self.__dupes if dupe in self.__filtered_dupes]
@@ -214,7 +213,7 @@ class Results(Markable):
         self.__dupes = None
 
     def get_group_of_duplicate(self, dupe):
-        """Returns :class:`~core.engine.Group` in which ``dupe`` belongs."""
+        """Returns :class:`~dupeguru.core.engine.Group` in which ``dupe`` belongs."""
         try:
             return self.__group_of_duplicate[dupe]
         except (TypeError, KeyError):
@@ -226,7 +225,7 @@ class Results(Markable):
         """Load results from ``infile``.
 
         :param infile: a file or path pointing to an XML file created with :meth:`save_to_xml`.
-        :param get_file: a function f(path) returning a :class:`~core.fs.File` wrapping the path.
+        :param get_file: a function f(path) returning a :class:`~dupeguru.core.fs.File` wrapping the path.
         :param j: A :ref:`job progress instance <jobs>`.
         """
 
@@ -292,7 +291,7 @@ class Results(Markable):
         self.is_modified = False
 
     def make_ref(self, dupe):
-        """Make ``dupe`` take the :attr:`~core.engine.Group.ref` position of its group."""
+        """Make ``dupe`` take the :attr:`~dupeguru.core.engine.Group.ref` position of its group."""
         g = self.get_group_of_duplicate(dupe)
         r = g.ref
         if not g.switch_ref(dupe):
@@ -333,7 +332,7 @@ class Results(Markable):
                 self.mark(dupe)
 
     def remove_duplicates(self, dupes):
-        """Remove ``dupes`` from their respective :class:`~core.engine.Group`.
+        """Remove ``dupes`` from their respective :class:`~dupeguru.core.engine.Group`.
 
         Also, remove the group from :attr:`groups` if it ends up empty.
         """
@@ -366,41 +365,41 @@ class Results(Markable):
         :param outfile: file object or path.
         """
         self.apply_filter(None)
-        root = ET.Element("results")
-        for g in self.groups:
-            group_elem = ET.SubElement(root, "group")
-            if g.is_exact:
-                group_elem.set("exact", "y")
-                group_elem.set("match_percentage", str(int(g.exact_match_percentage)))
-            dupe2index = {}
-            for index, d in enumerate(g):
-                dupe2index[d] = index
-                try:
-                    words = engine.unpack_fields(d.words)
-                except AttributeError:
-                    words = ()
-                file_elem = ET.SubElement(group_elem, "file")
-                try:
-                    file_elem.set("path", str(d.path))
-                    file_elem.set("words", ",".join(words))
-                except ValueError:  # If there's an invalid character, just skip the file
-                    file_elem.set("path", "")
-                file_elem.set("is_ref", ("y" if d.is_ref else "n"))
-                file_elem.set("marked", ("y" if self.is_marked(d) else "n"))
-            # Exact groups intentionally have no match elements. Older versions reconstruct their
-            # clique from the file elements, while this version uses the exact group marker and keeps
-            # result files linear in group size.
-            matches = [] if g.is_exact else g.matches
-            for match in matches:
-                match_elem = ET.SubElement(group_elem, "match")
-                match_elem.set("first", str(dupe2index[match.first]))
-                match_elem.set("second", str(dupe2index[match.second]))
-                match_elem.set("percentage", str(int(match.percentage)))
-        tree = ET.ElementTree(root)
 
         def do_write(outfile):
+            # Write one group at a time so very large result sets do not require
+            # holding the entire XML tree in memory.
             with FileOrPath(outfile, "wb") as fp:
-                tree.write(fp, encoding="utf-8")
+                fp.write(b"<?xml version='1.0' encoding='utf-8'?>\n")
+                fp.write(b"<results>")
+                for g in self.groups:
+                    group_elem = ET.Element("group")
+                    if g.is_exact:
+                        group_elem.set("exact", "y")
+                        group_elem.set("match_percentage", str(int(g.exact_match_percentage)))
+                    dupe2index = {}
+                    for index, d in enumerate(g):
+                        dupe2index[d] = index
+                        try:
+                            words = engine.unpack_fields(d.words)
+                        except AttributeError:
+                            words = ()
+                        file_elem = ET.SubElement(group_elem, "file")
+                        try:
+                            file_elem.set("path", str(d.path))
+                            file_elem.set("words", ",".join(words))
+                        except ValueError:  # If there's an invalid character, just skip the file
+                            file_elem.set("path", "")
+                        file_elem.set("is_ref", ("y" if d.is_ref else "n"))
+                        file_elem.set("marked", ("y" if self.is_marked(d) else "n"))
+                    matches = [] if g.is_exact else g.matches
+                    for match in matches:
+                        match_elem = ET.SubElement(group_elem, "match")
+                        match_elem.set("first", str(dupe2index[match.first]))
+                        match_elem.set("second", str(dupe2index[match.second]))
+                        match_elem.set("percentage", str(int(match.percentage)))
+                    fp.write(ET.tostring(group_elem, encoding="utf-8"))
+                fp.write(b"</results>")
 
         try:
             do_write(outfile)
@@ -435,7 +434,7 @@ class Results(Markable):
     def sort_groups(self, key, asc=True):
         """Sort :attr:`groups` according to ``key``.
 
-        The :attr:`~core.engine.Group.ref` of each group is used to extract values for sorting.
+        The :attr:`~dupeguru.core.engine.Group.ref` of each group is used to extract values for sorting.
 
         :param str key: key attribute name to sort with.
         :param bool asc: If false, sorting is reversed.

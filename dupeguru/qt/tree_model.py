@@ -113,10 +113,9 @@ class TreeModel(QAbstractItemModel, NodeContainer):
             return self.createIndex(row, column, node.subnodes[row])
         except IndexError:
             logging.debug(
-                "Wrong tree index called (%r, %r, %r). Returning DummyNode",
+                "Wrong tree index called (%r, %r). Returning DummyNode",
                 row,
                 column,
-                node,
             )
             parent_node = parent.internalPointer() if parent.isValid() else None
             dummy = self._create_dummy_node(parent_node, row)
@@ -139,7 +138,7 @@ class TreeModel(QAbstractItemModel, NodeContainer):
         self._dummy_nodes = set()
         super().endResetModel()
 
-    def rowCount(self, parent=QModelIndex()):  # noqa: B008 -- Qt override idiom
+    def rowCount(self, parent=None):  # noqa: B008 -- Qt override idiom
         node = parent.internalPointer() if parent.isValid() else self
         return len(node.subnodes)
 

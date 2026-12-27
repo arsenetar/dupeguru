@@ -33,7 +33,7 @@ class AboutBox(QDialog):
         self.button_box.rejected.connect(self.reject)
 
     def _setupUi(self):
-        self.setWindowTitle(tr("About {}").format(QCoreApplication.instance().applicationName()))
+        self.setWindowTitle(tr("About {}").format(self.app.NAME))
         size_policy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.setSizePolicy(size_policy)
         main_layout = QHBoxLayout(self)
@@ -46,7 +46,7 @@ class AboutBox(QDialog):
         font.setWeight(75)
         font.setBold(True)
         name_label.setFont(font)
-        name_label.setText(QCoreApplication.instance().applicationName())
+        name_label.setText(self.app.NAME)
         detail_layout.addWidget(name_label)
         version_label = QLabel()
         version_label.setText(tr("Version {}").format(QCoreApplication.instance().applicationVersion()))

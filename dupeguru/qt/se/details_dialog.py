@@ -17,8 +17,8 @@ tr = trget("ui")
 class DetailsDialog(DetailsDialogBase):
     def _setupUi(self):
         self.setWindowTitle(tr("Details"))
-        self.resize(502, 186)
-        self.setMinimumSize(QSize(200, 0))
+        self.resize(502, 295)
+        self.setMinimumSize(QSize(250, 250))
         self.tableView = DetailsTable(self)
         self.tableView.setAlternatingRowColors(True)
         self.tableView.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)

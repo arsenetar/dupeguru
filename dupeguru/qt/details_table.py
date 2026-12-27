@@ -7,14 +7,14 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 from PyQt6.QtCore import QAbstractTableModel, Qt
-from PyQt6.QtGui import QBrush, QFont
+from PyQt6.QtGui import QBrush, QFont, QFontMetrics
 from PyQt6.QtWidgets import QHeaderView, QTableView
 
 from dupeguru.hscommon.trans import trget
 
 tr = trget("ui")
 
-HEADER = [tr("Selected"), tr("Reference")]
+HEADER = [tr("Reference"), tr("Selected")]
 
 
 class DetailsModel(QAbstractTableModel):
@@ -90,6 +90,27 @@ class DetailsTable(QTableView):
         vheader.setVisible(True)
         vheader.setDefaultSectionSize(18)
         # hardcoded value above is not ideal, perhaps resize to contents first?
-        # vheader.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        # vheader.setSectionResizeMode(QHeaderView.ResizeToContents)
         vheader.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         vheader.setSectionsMovable(True)
+        self._fit_vertical_header()
+
+    def _fit_vertical_header(self):
+        """Size the attribute (vertical) header to fit its longest name."""
+        model = self.model()
+        panel = getattr(model, "model", None) if model is not None else None
+        if panel is None or panel.row_count() == 0:
+            return
+        texts = []
+        for row_index in range(panel.row_count()):
+            try:
+                texts.append(str(panel.row(row_index)[0]))
+            except Exception:
+                continue
+        if not texts:
+            return
+        vheader = self.verticalHeader()
+        fm = QFontMetrics(vheader.font())
+        width = max(fm.horizontalAdvance(text) for text in texts) + 16
+        if vheader.width() < width:
+            vheader.resize(width, vheader.height())

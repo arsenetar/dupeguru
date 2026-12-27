@@ -62,6 +62,7 @@ __RESOURCES__
 
   test do
     site_packages = Language::Python.site_packages("python3.15")
+    assert_match version.to_s, shell_output("#{bin}/dupeguru --version")
 
     (testpath/"test.py").write <<~PYTHON
       from pathlib import Path

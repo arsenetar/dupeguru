@@ -6,19 +6,20 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt6.QtCore import QItemSelection, QModelIndex, QRect, Qt, QUrl, pyqtSignal
-from PyQt6.QtGui import QBrush
+from PyQt6.QtCore import QItemSelection, Qt, QUrl, pyqtSignal
+from PyQt6.QtGui import QBrush, QPalette
 from PyQt6.QtWidgets import (
+    QAbstractItemDelegate,
     QApplication,
     QComboBox,
     QStyle,
     QStyledItemDelegate,
-    QStyleOptionComboBox,
     QStyleOptionViewItem,
 )
 
 from dupeguru.hscommon.trans import trget
 from dupeguru.qt.tree_model import RefNode, TreeModel
+from dupeguru.qt.util import REFERENCE_GREEN
 
 tr = trget("ui")
 
@@ -30,29 +31,55 @@ class DirectoriesDelegate(QStyledItemDelegate):
     def createEditor(self, parent, option, index):
         editor = QComboBox(parent)
         editor.addItems(STATES)
+        editor.setMaxVisibleItems(len(STATES))
+        editor.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        view = editor.view()
+        view.setTextElideMode(Qt.TextElideMode.ElideNone)
+        metrics = editor.fontMetrics()
+        content_width = max(metrics.horizontalAdvance(state) for state in STATES) + 56
+        view.setMinimumWidth(content_width)
+        row_height = max(view.sizeHintForRow(0), metrics.height() + 16)
+        view.setMinimumHeight(row_height * len(STATES) + 2 * view.frameWidth() + 8)
+        editor._commit_requested = False
+        editor.activated.connect(lambda _index, ed=editor: self._commit_editor(ed))
+        view.clicked.connect(lambda index, ed=editor: self._popup_item_clicked(ed, index))
         return editor
 
+    def _popup_item_clicked(self, editor, index):
+        if getattr(editor, "_commit_requested", False):
+            return
+        try:
+            editor.setCurrentIndex(index.row())
+        except RuntimeError:
+            return
+        self._commit_editor(editor)
+
+    def _commit_editor(self, editor):
+        if getattr(editor, "_commit_requested", False):
+            return
+        editor._commit_requested = True
+        try:
+            editor.hidePopup()
+        except RuntimeError:
+            return
+        self.commitData.emit(editor)
+        self.closeEditor.emit(editor, QAbstractItemDelegate.EndEditHint.NoHint)
+
     def paint(self, painter, option, index):
-        self.initStyleOption(option, index)
-        # No idea why, but this cast is required if we want to have access to the V4 valuess
-        option = QStyleOptionViewItem(option)
-        if (index.column() == 1) and (option.state & QStyle.StateFlag.State_Selected):
-            cboption = QStyleOptionComboBox()
-            cboption.rect = option.rect
-            # On OS X (with Qt4.6.0), adding State_Enabled to the flags causes the whole drawing to
-            # fail (draw nothing), but it's an OS X only glitch. On Windows, it works alright.
-            cboption.state |= QStyle.StateFlag.State_Enabled
-            QApplication.style().drawComplexControl(QStyle.ComplexControl.CC_ComboBox, cboption, painter)
-            painter.setBrush(option.palette.text())
-            rect = QRect(option.rect)
-            rect.setLeft(rect.left() + 4)
-            painter.drawText(rect, Qt.AlignmentFlag.AlignLeft, option.text)
-        else:
-            super().paint(painter, option, index)
+        if index.column() == 1:
+            self.initStyleOption(option, index)
+            opt = QStyleOptionViewItem(option)
+            if opt.state & QStyle.StateFlag.State_Selected:
+                foreground = index.data(Qt.ItemDataRole.ForegroundRole)
+                if isinstance(foreground, QBrush) and foreground.color().isValid():
+                    opt.palette.setColor(QPalette.ColorRole.HighlightedText, foreground.color())
+            QApplication.style().drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, opt.widget)
+            return
+        super().paint(painter, option, index)
 
     def setEditorData(self, editor, index):
         value = index.model().data(index, Qt.ItemDataRole.EditRole)
-        editor.setCurrentIndex(value)
+        editor.setCurrentIndex(value if value is not None else 0)
         editor.showPopup()
 
     def setModelData(self, editor, model, index):
@@ -81,7 +108,7 @@ class DirectoriesModel(TreeModel):
     def _get_children(self):
         return list(self.model)
 
-    def columnCount(self, parent=QModelIndex()):  # noqa: B008 -- Qt override idiom
+    def columnCount(self, parent=None):  # noqa: B008 -- Qt override idiom
         return 2
 
     def data(self, index, role):
@@ -99,7 +126,7 @@ class DirectoriesModel(TreeModel):
         elif role == Qt.ItemDataRole.ForegroundRole:
             state = ref.state
             if state == 1:
-                return QBrush(Qt.GlobalColor.blue)
+                return QBrush(REFERENCE_GREEN)
             elif state == 2:
                 return QBrush(Qt.GlobalColor.red)
         return None

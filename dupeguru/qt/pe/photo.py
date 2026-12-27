@@ -8,7 +8,7 @@
 
 Image decoding and block extraction live in :mod:`dupeguru.core.pe.image` (Pillow), so
 this class no longer depends on Qt at all. It is kept as the platform photo
-class hook used by ``qt.app`` for backward compatibility.
+class hook used by ``dupeguru.qt.app`` for backward compatibility.
 """
 
 from dupeguru.core.pe.photo import Photo as PhotoBase

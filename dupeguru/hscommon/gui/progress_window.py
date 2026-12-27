@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2016 Hardcoded Software
 # SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
-from typing import Callable, Tuple, Union
+from typing import Callable, Tuple
 
 from dupeguru.hscommon.gui.base import GUIObject
 from dupeguru.hscommon.gui.text_field import TextField
@@ -36,6 +36,12 @@ class ProgressWindowView:
         :param int progress: a value between ``0`` and ``100``.
         """
 
+    def set_paused(self, paused: bool) -> None:
+        """Update the view to reflect whether the job is currently paused."""
+
+    def set_stages(self, stages: list[str]) -> None:
+        """Update the list of lines describing each stage seen so far."""
+
 
 class ProgressWindow(GUIObject, ThreadedJobPerformer):
     """Cross-toolkit GUI-enabled progress window.
@@ -62,8 +68,8 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
 
     def __init__(
         self,
-        finish_func: Callable[[Union[str, None]], None],
-        error_func: Union[Callable[[Union[str, None], Exception], bool], None] = None,
+        finish_func: Callable[[str | None], None],
+        error_func: Callable[[str | None, Exception], bool] | None = None,
         cancel_func: Callable[[str | None], None] | None = None,
     ) -> None:
         # finish_func(jobid) is the function that is called when a job is completed.
@@ -77,15 +83,43 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
         #: :class:`.TextField`. It contains the job textual update that the function might yield
         #: during its course.
         self.progressdesc_textfield = TextField()
-        self.jobid: Union[str, None] = None
+        self.jobid: str | None = None
+        self._view_paused = False
+        self._displayed_stages: list[str] = []
+
+    def _update_paused_view(self) -> None:
+        if self._view_paused == self.job_paused:
+            return
+        self._view_paused = self.job_paused
+        self.view.set_paused(self.job_paused)
 
     def cancel(self) -> None:
         """Call for a user-initiated job cancellation."""
         # The UI is sometimes a bit buggy and calls cancel() on self.view.close(). We just want to
         # make sure that this doesn't lead us to think that the user acually cancelled the task, so
         # we verify that the job is still running.
-        if self._job_running:
-            self.job_cancelled = True
+        ThreadedJobPerformer.cancel(self)
+        self._update_paused_view()
+
+    def pause(self) -> bool:
+        """Pause the running job at its next progress checkpoint."""
+        paused = ThreadedJobPerformer.pause(self)
+        if paused:
+            self._update_paused_view()
+        return paused
+
+    def resume(self) -> bool:
+        """Resume a paused job."""
+        resumed = ThreadedJobPerformer.resume(self)
+        if resumed:
+            self._update_paused_view()
+        return resumed
+
+    def toggle_pause(self) -> bool:
+        """Toggle pause state and return whether the job is paused."""
+        paused = ThreadedJobPerformer.toggle_pause(self)
+        self._update_paused_view()
+        return paused
 
     def pulse(self) -> None:
         """Update progress reports in the GUI.
@@ -113,6 +147,11 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
             elif self.job_cancelled and self._cancel_func is not None:
                 self._cancel_func(self.jobid)
             return
+        self._update_paused_view()
+        stages = self.get_stage_lines()
+        if stages != self._displayed_stages:
+            self._displayed_stages = stages
+            self.view.set_stages(stages)
         if self.job_cancelled:
             return
         if last_desc:
@@ -134,6 +173,8 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
         # arguments which are passed as `args`.
         self.jobid = jobid
         self.progressdesc_textfield.text = ""
+        self._view_paused = False
+        self._displayed_stages = []
         j = self.create_job()
         args = tuple([j] + list(args))
         self.run_threaded(target, args)

@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
+from dupeguru.core import __appname__
 from dupeguru.hscommon.desktop import open_url
 from dupeguru.hscommon.trans import trget
 from dupeguru.qt.util import horizontal_spacer
@@ -33,7 +34,7 @@ class ErrorReportDialog(QDialog):
         flags = Qt.WindowType.CustomizeWindowHint | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowSystemMenuHint
         super().__init__(parent, flags, **kwargs)
         self._setupUi()
-        name = QCoreApplication.applicationName()
+        name = __appname__
         version = QCoreApplication.applicationVersion()
         error_text = "Application Name: {}\nVersion: {}\nPython: {}\nOperating System: {}\n\n{}".format(
             name, version, platform.python_version(), platform.platform(), error

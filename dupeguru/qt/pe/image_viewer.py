@@ -114,8 +114,7 @@ class ViewerToolBar(QToolBar):
         )
         self.buttonImgSwap.setText("Swap images")
         self.buttonImgSwap.setToolTip("Swap images")
-        self.buttonImgSwap.pressed.connect(self.controller.swapImages)
-        self.buttonImgSwap.released.connect(self.controller.swapImages)
+        self.buttonImgSwap.clicked.connect(self.controller.swapImages)
 
         self.buttonZoomIn = QToolButton(self)
         self.buttonZoomIn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
@@ -163,6 +162,7 @@ class BaseController(QObject):
         self.parent = parent  # To change buttons' states
         self.cached_group = None
         self.same_dimensions = True
+        self._swapped = False
 
     def setupViewers(self, selected_viewer, reference_viewer):
         self.selectedViewer = selected_viewer
@@ -176,6 +176,7 @@ class BaseController(QObject):
         self.referenceViewer.connectMouseSignals()
 
     def updateView(self, ref, dupe, group):
+        self.resetSwap()
         # To keep current scale accross dupes from the same group
         previous_same_dimensions = self.same_dimensions
         self.same_dimensions = True
@@ -185,34 +186,39 @@ class BaseController(QObject):
             self.resetState()
         self.cached_group = group
 
-        self.selectedPixmap = QPixmap(str(dupe.path))
+        self.referencePixmap = QPixmap(str(ref.path))
         if ref is dupe:  # currently selected file is the actual reference file
-            self.referencePixmap = QPixmap()
-            self.scaledReferencePixmap = QPixmap()
+            self.selectedPixmap = QPixmap()
+            self.scaledSelectedPixmap = QPixmap()
             self.parent.verticalToolBar.buttonImgSwap.setEnabled(False)
             self.parent.verticalToolBar.buttonNormalSize.setEnabled(True)
         else:
-            self.referencePixmap = QPixmap(str(ref.path))
+            self.selectedPixmap = QPixmap(str(dupe.path))
             self.parent.verticalToolBar.buttonImgSwap.setEnabled(True)
             if ref.dimensions != dupe.dimensions:
                 self.same_dimensions = False
             self.parent.verticalToolBar.buttonNormalSize.setEnabled(True)
         self.updateButtonsAsPerDimensions(previous_same_dimensions)
         self.updateBothImages(same_group)
-        self.centerViews(same_group and self.referencePixmap.isNull())
+        self.centerViews()
 
     def updateBothImages(self, same_group=False):
         # WARNING this is called on every resize event,
-        ignore_update = self.referencePixmap.isNull()
-        if ignore_update:
+        selected_missing = self.selectedPixmap.isNull()
+        reference_missing = self.referencePixmap.isNull()
+        if selected_missing:
             self.selectedViewer.ignore_signal = True
+        if reference_missing:
+            self.referenceViewer.ignore_signal = True
         # the SelectedImageViewer widget sometimes ends up being bigger
         # than the ReferenceImageViewer by one pixel, which distorts the
         # scaled down pixmap for the reference, hence we'll reuse its size here.
         self._updateImage(self.selectedPixmap, self.selectedViewer, same_group)
         self._updateImage(self.referencePixmap, self.referenceViewer, same_group)
-        if ignore_update:
+        if selected_missing:
             self.selectedViewer.ignore_signal = False
+        if reference_missing:
+            self.referenceViewer.ignore_signal = False
 
     def _updateImage(self, pixmap, viewer, same_group=False):
         # WARNING this is called on every resize event, might need to split
@@ -263,6 +269,7 @@ class BaseController(QObject):
     def resetViewersState(self):
         """No item from the model, disable and clear everything."""
         # only called by the details dialog
+        self.resetSwap()
         self.selectedPixmap = QPixmap()
         self.scaledSelectedPixmap = QPixmap()
         self.referencePixmap = QPixmap()
@@ -393,8 +400,21 @@ class BaseController(QObject):
 
     @pyqtSlot()
     def swapImages(self):
-        # swap the columns in the details table as well
-        self.parent.tableView.horizontalHeader().swapSections(0, 1)
+        # Swap the details table columns as well when a table is present
+        # (Standard/Music dialogs); the picture dialog swaps its labels.
+        self._swapped = not self._swapped
+        table_view = getattr(self.parent, "tableView", None)
+        if table_view is not None:
+            table_view.horizontalHeader().swapSections(0, 1)
+        self.parent.swap_side_labels(self._swapped)
+
+    def resetSwap(self):
+        if self._swapped:
+            self._swapped = False
+            table_view = getattr(self.parent, "tableView", None)
+            if table_view is not None:
+                table_view.horizontalHeader().swapSections(0, 1)
+            self.parent.swap_side_labels(False)
 
 
 class QWidgetController(BaseController):
@@ -439,7 +459,7 @@ class ScrollAreaController(BaseController):
 
     def updateBothImages(self, same_group=False):
         super().updateBothImages(same_group)
-        if not self.referenceViewer.isEnabled():
+        if not self.referenceViewer.isEnabled() or not self.selectedViewer.isEnabled():
             return
         self.referenceViewer._horizontalScrollBar.setValue(self.selectedViewer._horizontalScrollBar.value())
         self.referenceViewer._verticalScrollBar.setValue(self.selectedViewer._verticalScrollBar.value())
@@ -450,8 +470,10 @@ class ScrollAreaController(BaseController):
         self.referenceViewer.ignore_signal = True
 
         if self.same_dimensions:
-            self.selectedViewer.onDraggedMouse(delta)
-            self.referenceViewer.onDraggedMouse(delta)
+            if self.selectedViewer.isEnabled():
+                self.selectedViewer.onDraggedMouse(delta)
+            if self.referenceViewer.isEnabled():
+                self.referenceViewer.onDraggedMouse(delta)
         else:
             if self.sender() is self.selectedViewer:
                 self.selectedViewer.onDraggedMouse(delta)
@@ -477,7 +499,7 @@ class ScrollAreaController(BaseController):
 
     @pyqtSlot(int)
     def onVScrollBarChanged(self, value):
-        if not self.same_dimensions:
+        if not self.same_dimensions or not self.selectedViewer.isEnabled() or not self.referenceViewer.isEnabled():
             return
         if self.sender() is self.referenceViewer._verticalScrollBar:
             if not self.selectedViewer.ignore_signal:
@@ -488,7 +510,7 @@ class ScrollAreaController(BaseController):
 
     @pyqtSlot(int)
     def onHScrollBarChanged(self, value):
-        if not self.same_dimensions:
+        if not self.same_dimensions or not self.selectedViewer.isEnabled() or not self.referenceViewer.isEnabled():
             return
         if self.sender() is self.referenceViewer._horizontalScrollBar:
             if not self.selectedViewer.ignore_signal:
@@ -501,7 +523,8 @@ class ScrollAreaController(BaseController):
     def scaleImagesBy(self, factor):
         super().scaleImagesBy(factor)
         # The other is automatically updated via sigals
-        self.selectedViewer.adjustScrollBarsFactor(factor)
+        if self.selectedViewer.isEnabled():
+            self.selectedViewer.adjustScrollBarsFactor(factor)
 
     @pyqtSlot()
     def zoomBestFit(self):
@@ -591,6 +614,7 @@ class GraphicsViewController(BaseController):
         #     self.referenceViewer.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
     def updateView(self, ref, dupe, group):
+        self.resetSwap()
         # Keep current scale accross dupes from the same group
         previous_same_dimensions = self.same_dimensions
         self.same_dimensions = True
@@ -600,14 +624,14 @@ class GraphicsViewController(BaseController):
             self.resetState()
         self.cached_group = group
 
-        self.selectedPixmap = QPixmap(str(dupe.path))
+        self.referencePixmap = QPixmap(str(ref.path))
         if ref is dupe:  # currently selected file is the actual reference file
-            self.same_dimensions = False
-            self.referencePixmap = QPixmap()
+            self.selectedPixmap = QPixmap()
+            self.scaledSelectedPixmap = QPixmap()
             self.parent.verticalToolBar.buttonImgSwap.setEnabled(False)
             self.parent.verticalToolBar.buttonNormalSize.setEnabled(True)
         else:
-            self.referencePixmap = QPixmap(str(ref.path))
+            self.selectedPixmap = QPixmap(str(dupe.path))
             self.parent.verticalToolBar.buttonImgSwap.setEnabled(True)
             if ref.dimensions != dupe.dimensions:
                 self.same_dimensions = False
@@ -617,15 +641,20 @@ class GraphicsViewController(BaseController):
 
     def updateBothImages(self, same_group=False):
         """This is called only during resize events and while bestFit."""
+        selected_missing = self.selectedPixmap.isNull()
         ignore_update = self.referencePixmap.isNull()
-        if ignore_update:
+        if selected_missing:
             self.selectedViewer.ignore_signal = True
+        if ignore_update:
+            self.referenceViewer.ignore_signal = True
 
         self._updateFitImage(self.selectedPixmap, self.selectedViewer)
         self._updateFitImage(self.referencePixmap, self.referenceViewer)
 
-        if ignore_update:
+        if selected_missing:
             self.selectedViewer.ignore_signal = False
+        if ignore_update:
+            self.referenceViewer.ignore_signal = False
 
     def _updateFitImage(self, pixmap, viewer):
         # If not same_group, we need full update"""
@@ -659,6 +688,7 @@ class GraphicsViewController(BaseController):
     def resetViewersState(self):
         """No item from the model, disable and clear everything."""
         # only called by the details dialog
+        self.resetSwap()
         self.selectedPixmap = QPixmap()
         self.scaledSelectedPixmap = QPixmap()
         self.referencePixmap = QPixmap()

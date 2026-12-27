@@ -84,28 +84,36 @@ class Table(QAbstractTableModel):
         return False
 
     def columnCount(self, index):
-        return self.model._columns.columns_count()
+        columns = getattr(self.model, "_columns", None)
+        return columns.columns_count() if columns is not None else 0
 
     def data(self, index, role):
         if not index.isValid():
             return None
+        columns = getattr(self.model, "_columns", None)
+        if columns is None:
+            return None
         row = self.model[index.row()]
-        column = self.model._columns.column_by_index(index.column())
+        column = columns.column_by_index(index.column())
         return self._getData(row, column, role)
 
     def flags(self, index):
         if not index.isValid():
             return self.INVALID_INDEX_FLAGS
+        columns = getattr(self.model, "_columns", None)
+        if columns is None:
+            return self.INVALID_INDEX_FLAGS
         row = self.model[index.row()]
-        column = self.model._columns.column_by_index(index.column())
+        column = columns.column_by_index(index.column())
         return self._getFlags(row, column)
 
     def headerData(self, section, orientation, role):
         if orientation != Qt.Orientation.Horizontal:
             return None
-        if section >= self.model._columns.columns_count():
+        columns = getattr(self.model, "_columns", None)
+        if columns is None or section >= columns.columns_count():
             return None
-        column = self.model._columns.column_by_index(section)
+        column = columns.column_by_index(section)
         if role == Qt.ItemDataRole.DisplayRole:
             return column.display
         elif role == Qt.ItemDataRole.TextAlignmentRole:
@@ -119,17 +127,26 @@ class Table(QAbstractTableModel):
     def rowCount(self, index):
         if index.isValid():
             return 0
-        return len(self.model)
+        try:
+            return len(self.model)
+        except TypeError:
+            return 0
 
     def setData(self, index, value, role):
         if not index.isValid():
             return False
+        columns = getattr(self.model, "_columns", None)
+        if columns is None:
+            return False
         row = self.model[index.row()]
-        column = self.model._columns.column_by_index(index.column())
+        column = columns.column_by_index(index.column())
         return self._setData(row, column, value, role)
 
     def sort(self, section, order):
-        column = self.model._columns.column_by_index(section)
+        columns = getattr(self.model, "_columns", None)
+        if columns is None:
+            return
+        column = columns.column_by_index(section)
         attrname = column.name
         self.model.sort_by(attrname, desc=order == Qt.SortOrder.DescendingOrder)
 

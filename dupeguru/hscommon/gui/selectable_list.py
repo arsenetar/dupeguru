@@ -195,7 +195,7 @@ class GUISelectableList(SelectableList, GUIObject):
     def _view_updated(self):
         """Refreshes the view contents with :meth:`GUISelectableListView.refresh`.
 
-        Overrides :meth:`~hscommon.gui.base.GUIObject._view_updated`.
+        Overrides :meth:`~dupeguru.hscommon.gui.base.GUIObject._view_updated`.
         """
         self.view.refresh()
 

@@ -113,7 +113,10 @@ def test_add_path_non_latin(tmpdir):
     to_add = p.joinpath("unicode\u201a")
     os.mkdir(str(to_add))
     d = Directories()
-    d.add_path(to_add)
+    try:
+        d.add_path(to_add)
+    except UnicodeDecodeError:
+        raise AssertionError() from None
 
 
 def test_del():
@@ -410,6 +413,20 @@ def test_loaded_legacy_state_replaces_cached_default(tmp_path):
     assert directories.states[path] == DirectoryState.EXCLUDED
 
 
+def test_save_and_load_metadata(tmpdir):
+    d1 = Directories()
+    d2 = Directories()
+    p1 = Path(str(tmpdir.join("p1")))
+    p1.mkdir()
+    d1.add_path(p1)
+    tmpxml = str(tmpdir.join("directories_metadata.xml"))
+    d1.save_to_file(tmpxml, app_mode=2, scan_type=10)
+    d2.load_from_file(tmpxml)
+    eq_(2, d2.app_mode)
+    eq_(10, d2.scan_type)
+    eq_(1, len(d2))
+
+
 def test_invalid_path():
     d = Directories()
     p = Path("does_not_exist")
@@ -460,12 +477,15 @@ def test_load_from_file_with_unprobable_path(tmpdir, monkeypatch):
 
 def test_set_state_on_invalid_path():
     d = Directories()
-    d.set_state(
-        Path(
-            "foobar",
-        ),
-        DirectoryState.NORMAL,
-    )
+    try:
+        d.set_state(
+            Path(
+                "foobar",
+            ),
+            DirectoryState.NORMAL,
+        )
+    except LookupError:
+        raise AssertionError() from None
 
 
 def test_load_from_file_with_invalid_path(tmpdir):
@@ -493,7 +513,10 @@ def test_unicode_save(tmpdir):
     d.add_path(p1)
     d.set_state(p1.joinpath("foo\xe9"), DirectoryState.EXCLUDED)
     tmpxml = str(tmpdir.join("directories_testunit.xml"))
-    d.save_to_file(tmpxml)
+    try:
+        d.save_to_file(tmpxml)
+    except UnicodeDecodeError:
+        raise AssertionError() from None
 
 
 def test_get_files_refreshes_its_directories():

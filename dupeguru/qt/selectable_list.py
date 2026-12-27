@@ -30,7 +30,10 @@ class SelectableList(QAbstractListModel):
     def rowCount(self, index):
         if index.isValid():
             return 0
-        return len(self.model)
+        try:
+            return len(self.model)
+        except TypeError:
+            return 0
 
     # --- Virtual
     def _updateSelection(self):

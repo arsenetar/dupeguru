@@ -38,7 +38,8 @@ def setup(app):
         app.connect('config-inited', set_website_locale_baseurl)
 
 autodoc_member_order = 'groupwise'
-autodoc_mock_imports = ["dupeguru.core.pe._block", "dupeguru.core.pe._cache", "dupeguru.qt.pe._block"]
+# Compiled C extensions are not required to build the API documentation.
+autodoc_mock_imports = ["dupeguru.core.pe._block", "dupeguru.core.pe._cache"]
 
 # -- General configuration -----------------------------------------------------
 

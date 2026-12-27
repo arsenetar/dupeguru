@@ -24,6 +24,8 @@ tr = trget("ui")
 
 
 class PreferencesDialog(PreferencesDialogBase):
+    APP_MODE = AppMode.STANDARD
+
     def _setupPreferenceWidgets(self):
         self._setupFilterHardnessBox()
         self.widgetsVLayout.addLayout(self.filterHardnessHLayout)
@@ -102,6 +104,7 @@ class PreferencesDialog(PreferencesDialogBase):
         )
         self.verticalLayout_4.addWidget(self.ignoreHardlinkMatches)
         self.widgetsVLayout.addWidget(self.widget)
+        self._setupPictureDownscaleCheckbox(self.verticalLayout_4, self.widget)
         self._setupBottomPart()
 
     def _load(self, prefs, setchecked, section):

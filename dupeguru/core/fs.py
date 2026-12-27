@@ -16,9 +16,9 @@ from math import floor
 from pathlib import Path
 from sys import platform
 from threading import Lock
-from typing import AnyStr, Callable, Union
+from typing import AnyStr, Callable
 
-from dupeguru.hscommon.util import get_file_ext, nonone
+from dupeguru.hscommon.util import get_file_ext, nonone, sanitize_log_text
 
 hasher: Callable
 try:
@@ -135,11 +135,15 @@ class FilesDB:
 
     ignore_mtime = False
 
+    @staticmethod
+    def _cache_key(path):
+        return os.path.realpath(str(path))
+
     def __init__(self):
         self.conn = None
         self.lock = None
 
-    def connect(self, path: Union[AnyStr, os.PathLike]) -> None:
+    def connect(self, path: AnyStr | os.PathLike) -> None:
         if platform.startswith("gnu0"):
             self.conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         else:
@@ -170,7 +174,7 @@ class FilesDB:
             conn.execute(self.drop_table_query)
             conn.execute(self.create_table_query)
 
-    def get(self, path: Path, key: str) -> Union[bytes, None]:
+    def get(self, path: Path, key: str) -> bytes | None:
         queries = self.select_queries_ignore_mtime if self.ignore_mtime else self.select_queries
         query = queries.get(key)
         if query is None:
@@ -180,14 +184,23 @@ class FilesDB:
         mtime_ns = stat.st_mtime_ns
         try:
             with self.conn as conn:
-                cursor = conn.execute(query, {"path": str(path), "size": size, "mtime_ns": mtime_ns})
+                cursor = conn.execute(
+                    query,
+                    {"path": self._cache_key(path), "size": size, "mtime_ns": mtime_ns},
+                )
                 result = cursor.fetchone()
                 cursor.close()
 
             if result:
                 return result[0]
         except Exception as ex:
-            logging.warning(f"Couldn't get {key} for {path} w/{size}, {mtime_ns}: {ex}")
+            logging.warning(
+                "Couldn't get %s from file cache (size=%s, mtime_ns=%s): %s",
+                key,
+                size,
+                mtime_ns,
+                sanitize_log_text(ex),
+            )
 
         return None
 
@@ -200,20 +213,27 @@ class FilesDB:
         mtime_ns = stat.st_mtime_ns
         try:
             with self.lock, self.conn as conn:
-                row = conn.execute("SELECT size, mtime_ns FROM files WHERE path=:path", {"path": str(path)}).fetchone()
+                cache_key = self._cache_key(path)
+                row = conn.execute("SELECT size, mtime_ns FROM files WHERE path=:path", {"path": cache_key}).fetchone()
                 if row and (row[0] != size or (row[1] != mtime_ns and not self.ignore_mtime)):
                     # All digest types share one row. Updating that row for one type must not make
                     # the other types look current for a changed file.
                     conn.execute(
                         "UPDATE files SET digest=NULL, digest_partial=NULL, digest_samples=NULL WHERE path=:path",
-                        {"path": str(path)},
+                        {"path": cache_key},
                     )
                 conn.execute(
                     query,
-                    {"path": str(path), "size": size, "mtime_ns": mtime_ns, "value": value},
+                    {"path": cache_key, "size": size, "mtime_ns": mtime_ns, "value": value},
                 )
         except Exception as ex:
-            logging.warning(f"Couldn't put {key} for {path} w/{size}, {mtime_ns}: {ex}")
+            logging.warning(
+                "Couldn't put %s in file cache (size=%s, mtime_ns=%s): %s",
+                key,
+                size,
+                mtime_ns,
+                sanitize_log_text(ex),
+            )
 
     def commit(self) -> None:
         with self.lock:
@@ -266,7 +286,11 @@ class File:
             try:
                 self._read_info(attrname)
             except Exception as e:
-                logging.warning("An error '%s' was raised while decoding '%s'", e, repr(self.path))
+                logging.warning(
+                    "An error occurred while reading file metadata (%s): %s",
+                    type(e).__name__,
+                    sanitize_log_text(e),
+                )
             result = object.__getattribute__(self, attrname)
             if result is NOT_SET:
                 result = self.INITIAL_INFO[attrname]
@@ -365,7 +389,7 @@ class File:
         try:
             return self.path.exists()
         except OSError as ex:
-            logging.warning(f"Checking {self.path} raised: {ex}")
+            logging.warning("Checking file existence failed: %s", sanitize_log_text(ex))
             return False
 
     def rename(self, newname):
@@ -376,8 +400,8 @@ class File:
             raise AlreadyExistsError(newname, self.path.parent)
         try:
             self.path.rename(destpath)
-        except OSError as e:
-            raise OperationError(self) from e
+        except OSError:
+            raise OperationError(self) from None
         if not destpath.exists():
             raise OperationError(self)
         self.path = destpath
@@ -518,5 +542,5 @@ def get_files(path, fileclasses=None):
                 if file is not None:
                     result.append(file)
         return result
-    except OSError as e:
-        raise InvalidPath(path) from e
+    except OSError:
+        raise InvalidPath(path) from None
