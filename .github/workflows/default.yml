@@ -57,3 +57,38 @@ jobs:
       - name: Run tests
         run: |
           python -m pytest dupeguru/core dupeguru/hscommon
+  homebrew:
+    name: test (macos-latest, homebrew)
+    needs: [pre-commit]
+    runs-on: macos-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and test Homebrew formula
+        run: |
+          set -euo pipefail
+          tarball="$RUNNER_TEMP/dupeguru-4.4.0.tar.gz"
+          git archive --format=tar.gz --prefix=dupeguru-4.4.0/ -o "$tarball" HEAD
+          sha=$(shasum -a 256 "$tarball" | awk '{print $1}')
+          formula="$RUNNER_TEMP/dupeguru.rb"
+          ruby - "$tarball" "$sha" pkg/dupeguru.rb "$formula" <<'RUBY'
+          tarball, sha, source, destination = ARGV
+          text = File.read(source)
+          text = text.sub(
+            'url "https://github.com/arsenetar/dupeguru/archive/refs/tags/4.4.0.tar.gz"',
+            "url \"file://#{tarball}\"",
+          )
+          text = text.sub(
+            'sha256 "UPDATE_WITH_4.4.0_SOURCE_TARBALL_SHA256"',
+            "sha256 \"#{sha}\"",
+          )
+          text = text.sub(
+            '  license "GPL-3.0-only"',
+            "  version \"4.4.0\"\n  license \"GPL-3.0-only\"",
+          )
+          File.write(destination, text)
+          RUBY
+          brew install --build-from-source "$formula"
+          brew test dupeguru

@@ -51,3 +51,8 @@ Run the test suite with tox or follow the [manual instructions](README.md#runnin
 [homebrew]: https://brew.sh/
 [xcode]: https://developer.apple.com/xcode/
 [uv]: https://docs.astral.sh/uv/getting-started/installation/
+
+### Homebrew
+For testing the Homebrew formula from this repository (after the 4.4.0 release tag is available):
+
+    $ brew install --build-from-source ./pkg/dupeguru.rb
