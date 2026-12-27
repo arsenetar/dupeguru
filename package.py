@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2017-2026 Andrew Senetar and dupeGuru contributors
 
 import compileall
+import json
 import os
 import os.path as op
 import platform
@@ -19,6 +20,7 @@ import distro
 from dupeguru.hscommon.build import (
     build_debian_changelog,
     copy_packages,
+    filereplace,
     get_module_version,
     print_and_do,
     setup_package_argparser,
@@ -27,8 +29,6 @@ from dupeguru.hscommon.build import (
 ENTRY_SCRIPT = "run.py"
 LOCALE_DIR = "build/locale"
 HELP_DIR = "build/help"
-DESKTOP_FILENAME = "dupeguru.desktop"
-DESKTOP_PATH = op.join("pkg", DESKTOP_FILENAME)
 
 
 def parse_args():
@@ -152,7 +152,8 @@ def package_arch():
     packages = ["dupeguru"]
     copy_files_to_package(srcpath, packages)
     shutil.copy(op.join("images", "dgse_logo_128.png"), srcpath)
-    shutil.copy(DESKTOP_PATH, op.join(srcpath, DESKTOP_FILENAME))
+    debopts = json.load(open(op.join("pkg", "arch", "dupeguru.json")))
+    filereplace(op.join("pkg", "arch", "dupeguru.desktop"), op.join(srcpath, "dupeguru.desktop"), **debopts)
 
 
 def package_source_txz():
