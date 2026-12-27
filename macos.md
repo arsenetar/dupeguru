@@ -4,7 +4,7 @@ These instructions are for the Qt version of the UI on macOS.
 *Note: The Cocoa UI of dupeGuru is hosted in a separate repo: https://github.com/arsenetar/dupeguru-cocoa and is no longer "supported".*
 ### Prerequisites
 
-- [Python 3.10+][python]
+- [Python 3.11+][python]
 - [uv 0.14.0][uv]
 - [Xcode 12.3][xcode] or just Xcode command line tools (older versions can be used if not interested in arm macs)
 - [Homebrew][homebrew]
@@ -15,7 +15,7 @@ These instructions are for the Qt version of the UI on macOS.
 2. Install [Homebrew][homebrew], if not on the path after install (arm based Macs) create `~/.zshrc`
 with `export PATH="/opt/homebrew/bin:$PATH"`. Will need to reload terminal or source the file to take
 effect.
-3. Install qt5 with `brew`. If you are using a version of macos without system python 3.10+ then you will
+3. Install qt5 with `brew`. If you are using a version of macos without system python 3.11+ then you will
 also need to install that via brew or with pyenv.
 
         $ brew install qt5
@@ -26,7 +26,7 @@ also need to install that via brew or with pyenv.
 4. May need to launch a new terminal to have everything working.
 
 ### With build.py
-Use a universal build of Python 3.10 or newer to produce a universal build of dupeGuru.
+Use a universal build of Python 3.11 or newer to produce a universal build of dupeGuru.
 If building PyQt5 from source, add Qt to your path as shown below for an ARM Mac.
 
     $ export PATH="/opt/homebrew/opt/qt/bin:$PATH"

@@ -2,7 +2,7 @@ PYTHON ?= python3
 UV ?= uv
 PYTHON_VERSION_MINOR := $(shell ${PYTHON} -c "import sys; print(sys.version_info.minor)")
 PYRCC5 ?= pyrcc5
-REQ_MINOR_VERSION = 10
+REQ_MINOR_VERSION = 11
 PREFIX ?= /usr/local
 
 # Window compatability via Msys2
