@@ -4,11 +4,9 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from dupeguru.hscommon.trans import tr
-
-from dupeguru.core.scanner import Scanner, ScanType, ScanOption
-
 from dupeguru.core.pe import matchblock, matchexif
+from dupeguru.core.scanner import Scanner, ScanOption, ScanType
+from dupeguru.hscommon.trans import tr
 
 
 class ScannerPE(Scanner):

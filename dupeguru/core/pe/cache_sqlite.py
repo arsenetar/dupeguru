@@ -4,9 +4,9 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+import logging
 import os
 import os.path as op
-import logging
 import sqlite3 as sqlite
 
 from dupeguru.core.pe.cache import bytes_to_colors, colors_to_bytes

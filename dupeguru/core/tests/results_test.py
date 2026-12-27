@@ -6,15 +6,15 @@
 
 import io
 import os.path as op
-
 from xml.etree import ElementTree as ET
 
 from pytest import raises
+
+from dupeguru.core import engine
+from dupeguru.core.results import Results
+from dupeguru.core.tests.base import DupeGuru, GetTestGroups, NamedObject
 from dupeguru.hscommon.testutil import eq_
 from dupeguru.hscommon.util import first
-from dupeguru.core import engine
-from dupeguru.core.tests.base import NamedObject, GetTestGroups, DupeGuru
-from dupeguru.core.results import Results
 
 
 class TestCaseResultsEmpty:
@@ -658,7 +658,7 @@ class TestCaseResultsXML:
         self.results.save_to_xml(f)
         f.seek(0)
         self.results.load_from_xml(f, self.get_file)
-        first(self.results.groups[0].matches).percentage
+        first(self.results.groups[0].matches).percentage  # noqa: B018 -- verify attribute access works
 
     def test_apply_filter_works_on_paths(self):
         # apply_filter() searches on the whole path, not just on the filename.

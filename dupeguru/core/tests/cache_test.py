@@ -7,10 +7,11 @@
 import logging
 
 from pytest import raises, skip
+
 from dupeguru.hscommon.testutil import eq_
 
 try:
-    from dupeguru.core.pe.cache import colors_to_bytes, bytes_to_colors
+    from dupeguru.core.pe.cache import bytes_to_colors, colors_to_bytes
     from dupeguru.core.pe.cache_sqlite import SqliteCache
 except ImportError:
     skip("Can't import the cache module, probably hasn't been compiled.")
@@ -153,7 +154,4 @@ class TestCaseCacheSQLEscape:
     def test_delitem(self):
         c = self.get_cache()
         c["foo'bar"] = [[]] * 8
-        try:
-            del c["foo'bar"]
-        except KeyError:
-            assert False
+        del c["foo'bar"]

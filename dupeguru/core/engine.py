@@ -13,9 +13,9 @@ import string
 from collections import defaultdict, namedtuple
 from unicodedata import normalize
 
-from dupeguru.hscommon.util import flatten, multi_replace
-from dupeguru.hscommon.trans import tr
 from dupeguru.hscommon.jobprogress import job
+from dupeguru.hscommon.trans import tr
+from dupeguru.hscommon.util import flatten, multi_replace
 
 (
     WEIGHT_WORDS,

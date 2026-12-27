@@ -3,8 +3,8 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 from dupeguru.core.gui.base import DupeGuruGUIObject
-from dupeguru.hscommon.gui.table import GUITable, Row
 from dupeguru.hscommon.gui.column import Column, Columns
+from dupeguru.hscommon.gui.table import GUITable, Row
 from dupeguru.hscommon.trans import trget
 
 tr = trget("ui")

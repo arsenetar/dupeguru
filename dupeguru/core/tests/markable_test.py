@@ -4,9 +4,8 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+from dupeguru.core.markable import Markable, MarkableList
 from dupeguru.hscommon.testutil import eq_
-
-from dupeguru.core.markable import MarkableList, Markable
 
 
 def gen():

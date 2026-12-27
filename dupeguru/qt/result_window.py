@@ -6,34 +6,33 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import Qt, QRect
+from PyQt5.QtCore import QRect, Qt
 from PyQt5.QtWidgets import (
-    QMainWindow,
-    QMenu,
-    QLabel,
-    QFileDialog,
-    QMenuBar,
-    QWidget,
-    QVBoxLayout,
     QAbstractItemView,
-    QStatusBar,
-    QDialog,
-    QPushButton,
     QCheckBox,
     QDesktopWidget,
+    QDialog,
+    QFileDialog,
+    QLabel,
+    QMainWindow,
+    QMenu,
+    QMenuBar,
+    QPushButton,
+    QStatusBar,
+    QVBoxLayout,
+    QWidget,
 )
 
-from dupeguru.hscommon.trans import trget
-from dupeguru.qt.util import move_to_screen_center, horizontal_wrap, create_actions
-from dupeguru.qt.search_edit import SearchEdit
-
 from dupeguru.core.app import AppMode
-from dupeguru.qt.results_model import ResultsView
-from dupeguru.qt.stats_label import StatsLabel
-from dupeguru.qt.prioritize_dialog import PrioritizeDialog
-from dupeguru.qt.se.results_model import ResultsModel as ResultsModelStandard
+from dupeguru.hscommon.trans import trget
 from dupeguru.qt.me.results_model import ResultsModel as ResultsModelMusic
 from dupeguru.qt.pe.results_model import ResultsModel as ResultsModelPicture
+from dupeguru.qt.prioritize_dialog import PrioritizeDialog
+from dupeguru.qt.results_model import ResultsView
+from dupeguru.qt.se.results_model import ResultsModel as ResultsModelStandard
+from dupeguru.qt.search_edit import SearchEdit
+from dupeguru.qt.stats_label import StatsLabel
+from dupeguru.qt.util import create_actions, horizontal_wrap, move_to_screen_center
 
 tr = trget("ui")
 
@@ -390,7 +389,7 @@ class ResultWindow(QMainWindow):
     def _update_column_actions_status(self):
         # Update menu checked state
         menu_items = self.app.model.result_table._columns.menu_items()
-        for action, (display, visible) in zip(self._column_actions, menu_items):
+        for action, (_display, visible) in zip(self._column_actions, menu_items):
             action.setChecked(visible)
 
     # --- Actions

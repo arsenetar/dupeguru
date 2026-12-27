@@ -139,7 +139,7 @@ class TreeModel(QAbstractItemModel, NodeContainer):
         self._dummy_nodes = set()
         super().endResetModel()
 
-    def rowCount(self, parent=QModelIndex()):
+    def rowCount(self, parent=QModelIndex()):  # noqa: B008 -- Qt override idiom
         node = parent.internalPointer() if parent.isValid() else self
         return len(node.subnodes)
 

@@ -4,20 +4,19 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from pathlib import Path
-import sys
-from optparse import OptionParser
 import shutil
+import subprocess
+import sys
 from multiprocessing import Pool
+from optparse import OptionParser
+from pathlib import Path
 
-from dupeguru.hscommon import sphinxgen
+from dupeguru.hscommon import loc, sphinxgen
 from dupeguru.hscommon.build import (
     add_to_pythonpath,
-    print_and_do,
     fix_qt_resource_file,
+    print_and_do,
 )
-from dupeguru.hscommon import loc
-import subprocess
 
 
 def parse_args():

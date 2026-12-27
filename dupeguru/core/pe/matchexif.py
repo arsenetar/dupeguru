@@ -9,9 +9,8 @@
 from collections import defaultdict
 from itertools import combinations
 
-from dupeguru.hscommon.trans import tr
-
 from dupeguru.core.engine import Match
+from dupeguru.hscommon.trans import tr
 
 
 def getmatches(files, match_scaled, j):

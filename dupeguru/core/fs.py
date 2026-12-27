@@ -11,17 +11,16 @@
 # resulting needless complexity and memory usage. It's been a while since I wanted to do that fork,
 # and I'm doing it now.
 
-import os
-
-from math import floor
 import logging
+import os
 import sqlite3
+from math import floor
+from pathlib import Path
 from sys import platform
 from threading import Lock
-from typing import Any, AnyStr, Union, Callable
+from typing import Any, AnyStr, Callable, Union
 
-from pathlib import Path
-from dupeguru.hscommon.util import nonone, get_file_ext
+from dupeguru.hscommon.util import get_file_ext, nonone
 
 hasher: Callable
 try:
@@ -76,11 +75,13 @@ class FSError(Exception):
 
 class AlreadyExistsError(FSError):
     "The directory or file name we're trying to add already exists"
+
     cls_message = "'{name}' already exists in '{parent}'"
 
 
 class InvalidPath(FSError):
     "The path of self is invalid, and cannot be worked with."
+
     cls_message = "'{name}' is invalid."
 
 
@@ -339,8 +340,8 @@ class File:
             raise AlreadyExistsError(newname, self.path.parent)
         try:
             self.path.rename(destpath)
-        except OSError:
-            raise OperationError(self)
+        except OSError as e:
+            raise OperationError(self) from e
         if not destpath.exists():
             raise OperationError(self)
         self.path = destpath
@@ -415,7 +416,7 @@ class Folder(File):
         return not path.is_symlink() and path.is_dir()
 
 
-def get_file(path, fileclasses=[File]):
+def get_file(path, fileclasses=None):
     """Wraps ``path`` around its appropriate :class:`File` class.
 
     Whether a class is "appropriate" is decided by :meth:`File.can_handle`
@@ -423,17 +424,21 @@ def get_file(path, fileclasses=[File]):
     :param Path path: path to wrap
     :param fileclasses: List of candidate :class:`File` classes
     """
+    if fileclasses is None:
+        fileclasses = [File]
     for fileclass in fileclasses:
         if fileclass.can_handle(path):
             return fileclass(path)
 
 
-def get_files(path, fileclasses=[File]):
+def get_files(path, fileclasses=None):
     """Returns a list of :class:`File` for each file contained in ``path``.
 
     :param Path path: path to scan
     :param fileclasses: List of candidate :class:`File` classes
     """
+    if fileclasses is None:
+        fileclasses = [File]
     assert all(issubclass(fileclass, File) for fileclass in fileclasses)
     try:
         result = []
@@ -443,5 +448,5 @@ def get_files(path, fileclasses=[File]):
                 if file is not None:
                     result.append(file)
         return result
-    except OSError:
-        raise InvalidPath(path)
+    except OSError as e:
+        raise InvalidPath(path) from e

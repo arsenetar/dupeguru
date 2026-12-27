@@ -4,40 +4,39 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import Qt, QSize, pyqtSlot
-from PyQt5.QtWidgets import (
-    QDialog,
-    QDialogButtonBox,
-    QVBoxLayout,
-    QHBoxLayout,
-    QGridLayout,
-    QLabel,
-    QComboBox,
-    QSlider,
-    QSizePolicy,
-    QSpacerItem,
-    QCheckBox,
-    QLineEdit,
-    QMessageBox,
-    QSpinBox,
-    QLayout,
-    QTabWidget,
-    QWidget,
-    QColorDialog,
-    QPushButton,
-    QGroupBox,
-    QFormLayout,
-)
-from PyQt5.QtGui import QPixmap, QIcon
-from dupeguru.hscommon import desktop, plat
-
-from dupeguru.hscommon.trans import trget
-from dupeguru.hscommon.plat import ISLINUX
-from dupeguru.qt.util import horizontal_wrap, move_to_screen_center
-from dupeguru.qt.preferences import get_langnames
 from enum import Flag, auto
 
-from dupeguru.qt.preferences import Preferences
+from PyQt5.QtCore import QSize, Qt, pyqtSlot
+from PyQt5.QtGui import QIcon, QPixmap
+from PyQt5.QtWidgets import (
+    QCheckBox,
+    QColorDialog,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLayout,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QSizePolicy,
+    QSlider,
+    QSpacerItem,
+    QSpinBox,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from dupeguru.hscommon import desktop, plat
+from dupeguru.hscommon.plat import ISLINUX
+from dupeguru.hscommon.trans import trget
+from dupeguru.qt.preferences import Preferences, get_langnames
+from dupeguru.qt.util import horizontal_wrap, move_to_screen_center
 
 tr = trget("ui")
 

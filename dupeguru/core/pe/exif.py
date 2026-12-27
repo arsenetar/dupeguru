@@ -285,7 +285,7 @@ def read_exif_header(fp):
         fp.seek(index + 18)
         return data
     except ValueError:
-        raise ValueError("Not an Exif file")
+        raise ValueError("Not an Exif file") from None
 
 
 def get_fields(fp):
@@ -313,7 +313,7 @@ def get_fields(fp):
     logging.debug("IFD at offset %d", main_ifd_offset)
     IFD = T.dump_IFD(main_ifd_offset)
     exif_off = gps_off = 0
-    for tag, type, values in IFD:
+    for tag, _type, values in IFD:
         if tag == 0x8769:
             exif_off = values[0]
             continue
@@ -328,7 +328,7 @@ def get_fields(fp):
         # here, pointed to by tag 0xA005. Apparently, it's the
         # "Interoperability IFD", defined in Exif 2.1 and DCF.
         intr_off = 0
-        for tag, type, values in IFD:
+        for tag, _type, values in IFD:
             if tag == 0xA005:
                 intr_off = values[0]
                 continue
@@ -336,11 +336,11 @@ def get_fields(fp):
         if intr_off:
             logging.debug("Exif Interoperability SubSubIFD at offset %d:", intr_off)
             IFD = T.dump_IFD(intr_off)
-            for tag, type, values in IFD:
+            for tag, _type, values in IFD:
                 add_tag_to_result(tag, values)
     if gps_off:
         logging.debug("GPS SubIFD at offset %d:", gps_off)
         IFD = T.dump_IFD(gps_off)
-        for tag, type, values in IFD:
+        for tag, _type, values in IFD:
             add_tag_to_result(tag, values)
     return result

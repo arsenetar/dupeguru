@@ -4,39 +4,38 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-import sys
 import os.path as op
+import sys
 
-from PyQt5.QtCore import QTimer, QObject, QUrl, pyqtSignal, Qt
+from PyQt5.QtCore import QObject, Qt, QTimer, QUrl, pyqtSignal
 from PyQt5.QtGui import QColor, QDesktopServices, QPalette
-from PyQt5.QtWidgets import QApplication, QFileDialog, QDialog, QMessageBox, QStyleFactory, QToolTip
+from PyQt5.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox, QStyleFactory, QToolTip
 
-from dupeguru.hscommon.trans import trget
-from dupeguru.hscommon import desktop, plat
-
-from dupeguru.qt.about_box import AboutBox
-from dupeguru.qt.recent import Recent
-from dupeguru.qt.util import create_actions
-from dupeguru.qt.progress_window import ProgressWindow
-
-from dupeguru.core.app import AppMode, DupeGuru as DupeGuruModel
 import dupeguru.core.pe.photo
+from dupeguru.core.app import AppMode
+from dupeguru.core.app import DupeGuru as DupeGuruModel
+from dupeguru.hscommon import desktop, plat
+from dupeguru.hscommon.trans import trget
 from dupeguru.qt import platform
-from dupeguru.qt.preferences import Preferences
-from dupeguru.qt.result_window import ResultWindow
-from dupeguru.qt.directories_dialog import DirectoriesDialog
-from dupeguru.qt.problem_dialog import ProblemDialog
-from dupeguru.qt.ignore_list_dialog import IgnoreListDialog
-from dupeguru.qt.exclude_list_dialog import ExcludeListDialog
+from dupeguru.qt.about_box import AboutBox
 from dupeguru.qt.deletion_options import DeletionOptions
-from dupeguru.qt.se.details_dialog import DetailsDialog as DetailsDialogStandard
+from dupeguru.qt.directories_dialog import DirectoriesDialog
+from dupeguru.qt.exclude_list_dialog import ExcludeListDialog
+from dupeguru.qt.ignore_list_dialog import IgnoreListDialog
 from dupeguru.qt.me.details_dialog import DetailsDialog as DetailsDialogMusic
-from dupeguru.qt.pe.details_dialog import DetailsDialog as DetailsDialogPicture
-from dupeguru.qt.se.preferences_dialog import PreferencesDialog as PreferencesDialogStandard
 from dupeguru.qt.me.preferences_dialog import PreferencesDialog as PreferencesDialogMusic
-from dupeguru.qt.pe.preferences_dialog import PreferencesDialog as PreferencesDialogPicture
+from dupeguru.qt.pe.details_dialog import DetailsDialog as DetailsDialogPicture
 from dupeguru.qt.pe.photo import File as PlatSpecificPhoto
+from dupeguru.qt.pe.preferences_dialog import PreferencesDialog as PreferencesDialogPicture
+from dupeguru.qt.preferences import Preferences
+from dupeguru.qt.problem_dialog import ProblemDialog
+from dupeguru.qt.progress_window import ProgressWindow
+from dupeguru.qt.recent import Recent
+from dupeguru.qt.result_window import ResultWindow
+from dupeguru.qt.se.details_dialog import DetailsDialog as DetailsDialogStandard
+from dupeguru.qt.se.preferences_dialog import PreferencesDialog as PreferencesDialogStandard
 from dupeguru.qt.tabbed_window import TabBarWindow, TabWindow
+from dupeguru.qt.util import create_actions
 
 tr = trget("ui")
 
@@ -172,9 +171,7 @@ class DupeGuru(QObject):
         )  # threshold is in MB. The Scanner wants bytes
         big_file_size_threshold = self.prefs.big_file_size_threshold if self.prefs.big_file_partial_hashes else 0
         self.model.options["big_file_size_threshold"] = (
-            big_file_size_threshold
-            * 1024
-            * 1024
+            big_file_size_threshold * 1024 * 1024
             # threshold is in MiB. The scanner wants bytes
         )
         scanned_tags = set()

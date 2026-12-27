@@ -5,9 +5,10 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 from typing import Callable, Tuple, Union
-from dupeguru.hscommon.jobprogress.performer import ThreadedJobPerformer
+
 from dupeguru.hscommon.gui.base import GUIObject
 from dupeguru.hscommon.gui.text_field import TextField
+from dupeguru.hscommon.jobprogress.performer import ThreadedJobPerformer
 
 
 class ProgressWindowView:
@@ -64,7 +65,7 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
     def __init__(
         self,
         finish_func: Callable[[Union[str, None]], None],
-        error_func: Callable[[Union[str, None], Exception], bool] = None,
+        error_func: Union[Callable[[Union[str, None], Exception], bool], None] = None,
     ) -> None:
         # finish_func(jobid) is the function that is called when a job is completed.
         GUIObject.__init__(self)

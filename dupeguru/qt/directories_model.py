@@ -6,16 +6,16 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtCore import pyqtSignal, Qt, QRect, QUrl, QModelIndex, QItemSelection
+from PyQt5.QtCore import QItemSelection, QModelIndex, QRect, Qt, QUrl, pyqtSignal
+from PyQt5.QtGui import QBrush
 from PyQt5.QtWidgets import (
+    QApplication,
     QComboBox,
-    QStyledItemDelegate,
     QStyle,
+    QStyledItemDelegate,
     QStyleOptionComboBox,
     QStyleOptionViewItem,
-    QApplication,
 )
-from PyQt5.QtGui import QBrush
 
 from dupeguru.hscommon.trans import trget
 from dupeguru.qt.tree_model import RefNode, TreeModel
@@ -81,7 +81,7 @@ class DirectoriesModel(TreeModel):
     def _get_children(self):
         return list(self.model)
 
-    def columnCount(self, parent=QModelIndex()):
+    def columnCount(self, parent=QModelIndex()):  # noqa: B008 -- Qt override idiom
         return 2
 
     def data(self, index, role):

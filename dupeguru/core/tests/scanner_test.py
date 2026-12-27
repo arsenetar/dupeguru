@@ -4,17 +4,17 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+from pathlib import Path
+
 import pytest
 
-from dupeguru.hscommon.jobprogress import job
-from pathlib import Path
-from dupeguru.hscommon.testutil import eq_
-
 from dupeguru.core import fs
-from dupeguru.core.engine import getwords, Match
+from dupeguru.core.engine import Match, getwords
 from dupeguru.core.ignore import IgnoreList
-from dupeguru.core.scanner import Scanner, ScanType
 from dupeguru.core.me.scanner import ScannerME
+from dupeguru.core.scanner import Scanner, ScanType
+from dupeguru.hscommon.jobprogress import job
+from dupeguru.hscommon.testutil import eq_
 
 
 # TODO update this to be able to inherit from fs.File
@@ -417,7 +417,7 @@ def test_tag_scan_converts_to_str(fake_fileexists):
     try:
         r = s.get_dupe_groups([o1, o2])
     except TypeError:
-        raise AssertionError()
+        raise AssertionError() from None
     eq_(len(r), 1)
 
 
@@ -432,7 +432,7 @@ def test_tag_scan_non_ascii(fake_fileexists):
     try:
         r = s.get_dupe_groups([o1, o2])
     except UnicodeEncodeError:
-        raise AssertionError()
+        raise AssertionError() from None
     eq_(len(r), 1)
 
 

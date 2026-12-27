@@ -9,9 +9,9 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QDockWidget, QWidget
 
-from dupeguru.qt.util import move_to_screen_center
-from dupeguru.qt.details_table import DetailsModel
 from dupeguru.hscommon.plat import ISLINUX
+from dupeguru.qt.details_table import DetailsModel
+from dupeguru.qt.util import move_to_screen_center
 
 
 class DetailsDialog(QDockWidget):

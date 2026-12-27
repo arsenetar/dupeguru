@@ -6,20 +6,18 @@
 
 from PyQt5.QtCore import QSize
 from PyQt5.QtWidgets import (
-    QSpinBox,
-    QVBoxLayout,
     QHBoxLayout,
     QLabel,
     QSizePolicy,
     QSpacerItem,
+    QSpinBox,
+    QVBoxLayout,
     QWidget,
 )
 
-from dupeguru.hscommon.trans import trget
-
 from dupeguru.core.app import AppMode
 from dupeguru.core.scanner import ScanType
-
+from dupeguru.hscommon.trans import trget
 from dupeguru.qt.preferences_dialog import PreferencesDialogBase
 
 tr = trget("ui")

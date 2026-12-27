@@ -8,20 +8,20 @@
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QDialog,
-    QVBoxLayout,
-    QHBoxLayout,
-    QPushButton,
-    QSpacerItem,
-    QSizePolicy,
-    QLabel,
-    QTableView,
     QAbstractItemView,
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSizePolicy,
+    QSpacerItem,
+    QTableView,
+    QVBoxLayout,
 )
 
-from dupeguru.qt.util import move_to_screen_center
 from dupeguru.hscommon.trans import trget
 from dupeguru.qt.problem_table import ProblemTable
+from dupeguru.qt.util import move_to_screen_center
 
 tr = trget("ui")
 

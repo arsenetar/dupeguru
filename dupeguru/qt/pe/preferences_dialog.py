@@ -5,11 +5,10 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 
-from dupeguru.hscommon.trans import trget
-from dupeguru.hscommon.plat import ISLINUX
-from dupeguru.core.scanner import ScanType
 from dupeguru.core.app import AppMode
-
+from dupeguru.core.scanner import ScanType
+from dupeguru.hscommon.plat import ISLINUX
+from dupeguru.hscommon.trans import trget
 from dupeguru.qt.preferences_dialog import PreferencesDialogBase
 
 tr = trget("ui")

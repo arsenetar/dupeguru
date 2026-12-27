@@ -28,7 +28,7 @@ def generate_pot(folders: List[str], outpath: str, keywords: Any, merge: bool = 
         genpath = outpath
     pyfiles = []
     for folder in folders:
-        for root, dirs, filenames in os.walk(folder):
+        for root, _dirs, filenames in os.walk(folder):
             keep = [fn for fn in filenames if fn.endswith(".py")]
             pyfiles += [op.join(root, fn) for fn in keep]
     pygettext.main(pyfiles, outpath=genpath, keywords=keywords)
