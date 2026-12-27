@@ -14,7 +14,8 @@ import shutil
 import sys
 import tempfile
 from argparse import ArgumentParser
-from datetime import datetime
+from datetime import datetime, time, timezone
+from email.utils import format_datetime
 from subprocess import Popen
 from typing import Any, AnyStr, Callable, Dict, List, Union
 
@@ -254,7 +255,7 @@ def build_debian_changelog(
         changelogs[0]["date"] = fix_date
     rendered_logs = []
     for log in changelogs:
-        rendered_date = log["date"].strftime("%a, %d %b %Y 00:00:00 +0000")
+        rendered_date = format_datetime(datetime.combine(log["date"], time.min, tzinfo=timezone.utc))
         rendered_descs = [change_model.format(description=d) for d in desc2list(log["description"])]
         rendered_logs.append(
             entry_model.format(
