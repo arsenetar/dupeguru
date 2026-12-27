@@ -49,9 +49,10 @@ While the prerequisites above must be satisfied prior to having your pull reques
 - Reference issues and pull requests liberally after the first line
 
 ### Python Style Guide
-- All files are formatted with [Black](https://github.com/psf/black)
+- Run `ruff check .` and `ruff format --check .` for [Ruff](https://docs.astral.sh/ruff/) lint and formatting checks
 - Follow [PEP 8](https://peps.python.org/pep-0008/) as much as practical
-- Pass [flake8](https://flake8.pycqa.org/en/latest/) linting
+- Run `mypy` to type-check the package
+- Run `pre-commit run --all-files` to run the configured checks together
 - Include [PEP 484](https://peps.python.org/pep-0484/) type hints (new code)
 
 ### Documentation Style Guide

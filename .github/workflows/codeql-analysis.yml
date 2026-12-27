@@ -36,16 +36,15 @@ jobs:
           # Prefix the list here with "+" to use these queries and those in the config file.
           # queries: ./path/to/local/query, your-org/your-repo/queries@main
       - if: matrix.language == 'cpp'
-        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          version: "0.14.0"
-          cache-dependency-glob: pylock.toml
+          python-version: "3.12"
       - if: matrix.language == 'cpp'
         name: Build Cpp
         run: |
-          sudo apt-get update
-          sudo apt-get install python3-pyqt5
-          make modules
+          python -m pip install --only-binary=:all: "setuptools==81.0.0"
+          python build.py --modules
       - if: matrix.language == 'python'
         name: Autobuild
         uses: github/codeql-action/autobuild@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
