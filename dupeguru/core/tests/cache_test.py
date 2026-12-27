@@ -6,7 +6,7 @@
 
 import logging
 
-from pytest import fail, raises, skip
+from pytest import raises, skip
 
 from dupeguru.hscommon.testutil import eq_
 
@@ -154,7 +154,4 @@ class TestCaseCacheSQLEscape:
     def test_delitem(self):
         c = self.get_cache()
         c["foo'bar"] = [[]] * 8
-        try:
-            del c["foo'bar"]
-        except KeyError:
-            fail()
+        del c["foo'bar"]

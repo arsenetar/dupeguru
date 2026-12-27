@@ -10,7 +10,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from pytest import fail, raises
+from pytest import raises
 
 from dupeguru.core.directories import (
     AlreadyThereError,
@@ -110,20 +110,14 @@ def test_add_path_non_latin(tmpdir):
     to_add = p.joinpath("unicode\u201a")
     os.mkdir(str(to_add))
     d = Directories()
-    try:
-        d.add_path(to_add)
-    except UnicodeDecodeError:
-        fail()
+    d.add_path(to_add)
 
 
 def test_del():
     d = Directories()
     d.add_path(testpath.joinpath("onefile"))
-    try:
+    with raises(IndexError):
         del d[1]
-        fail()
-    except IndexError:
-        pass
     d.add_path(testpath.joinpath("fs"))
     del d[1]
     eq_(1, len(d))
@@ -246,15 +240,12 @@ def test_invalid_path():
 
 def test_set_state_on_invalid_path():
     d = Directories()
-    try:
-        d.set_state(
-            Path(
-                "foobar",
-            ),
-            DirectoryState.NORMAL,
-        )
-    except LookupError:
-        fail()
+    d.set_state(
+        Path(
+            "foobar",
+        ),
+        DirectoryState.NORMAL,
+    )
 
 
 def test_load_from_file_with_invalid_path(tmpdir):
@@ -282,10 +273,7 @@ def test_unicode_save(tmpdir):
     d.add_path(p1)
     d.set_state(p1.joinpath("foo\xe9"), DirectoryState.EXCLUDED)
     tmpxml = str(tmpdir.join("directories_testunit.xml"))
-    try:
-        d.save_to_file(tmpxml)
-    except UnicodeDecodeError:
-        fail()
+    d.save_to_file(tmpxml)
 
 
 def test_get_files_refreshes_its_directories():
