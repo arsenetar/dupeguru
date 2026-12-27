@@ -5,16 +5,13 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 import io
+from re import error
 from xml.etree import ElementTree as ET
 
-from dupeguru.hscommon.testutil import eq_
-from dupeguru.hscommon.plat import ISWINDOWS
-
+from dupeguru.core.exclude import AlreadyThereException, ExcludeDict, ExcludeList, default_regexes
 from dupeguru.core.tests.base import DupeGuru
-from dupeguru.core.exclude import ExcludeList, ExcludeDict, default_regexes, AlreadyThereException
-
-from re import error
-
+from dupeguru.hscommon.plat import ISWINDOWS
+from dupeguru.hscommon.testutil import eq_
 
 # Two slightly different implementations here, one around a list of lists,
 # and another around a dictionary.

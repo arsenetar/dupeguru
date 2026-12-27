@@ -52,10 +52,34 @@ version = {attr = "dupeguru.core.__version__"}
 [tool.setuptools.packages.find]
 namespaces = false
 
-[tool.black]
+[tool.ruff]
 line-length = 120
+target-version = "py37"
+extend-exclude = [".tox", "env*", "build", "help", "dupeguru/qt/dg_rc.py", "pkg"]
 
-[tool.isort]
-# make it compatible with black
-profile = "black"
-skip_gitignore = true
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["dupeguru"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = [
+    "PyQt5",
+    "PyQt5.*",
+    "mutagen",
+    "mutagen.*",
+    "xxhash",
+    "distro",
+    "send2trash",
+    "send2trash.*",
+    "semantic_version",
+    "polib",
+    "sphinx",
+    "sphinx.*",
+    "PIL",
+    "PIL.*",
+]
+ignore_missing_imports = true

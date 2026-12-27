@@ -7,19 +7,18 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 import logging
-import re
 import os
 import os.path as op
-from errno import EISDIR, EACCES
+import re
+from errno import EACCES, EISDIR
 from xml.etree import ElementTree as ET
-
-from dupeguru.hscommon.jobprogress.job import nulljob
-from dupeguru.hscommon.conflict import get_conflicted_name
-from dupeguru.hscommon.util import flatten, nonone, FileOrPath, format_size
-from dupeguru.hscommon.trans import tr
 
 from dupeguru.core import engine
 from dupeguru.core.markable import Markable
+from dupeguru.hscommon.conflict import get_conflicted_name
+from dupeguru.hscommon.jobprogress.job import nulljob
+from dupeguru.hscommon.trans import tr
+from dupeguru.hscommon.util import FileOrPath, flatten, format_size, nonone
 
 
 class Results(Markable):
@@ -260,7 +259,7 @@ class Results(Markable):
                     pass
             if (not group.matches) and (len(dupes) >= 2):
                 do_match(dupes[0], dupes[1:], group)
-            group.prioritize(lambda x: dupes.index(x))
+            group.prioritize(lambda x, dupes=dupes: dupes.index(x))
             if len(group):
                 groups.append(group)
             j.add_progress()

@@ -4,9 +4,10 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-import sys
 import os.path as op
-from dupeguru.hscommon.plat import ISWINDOWS, ISOSX, ISLINUX
+import sys
+
+from dupeguru.hscommon.plat import ISLINUX, ISOSX, ISWINDOWS
 
 if op.exists(__file__):
     # We want to get the absolute path or our root folder. We know that in that folder we're

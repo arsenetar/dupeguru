@@ -6,10 +6,9 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from dupeguru.hscommon.gui.tree import Tree, Node
-
 from dupeguru.core.directories import DirectoryState
 from dupeguru.core.gui.base import DupeGuruGUIObject
+from dupeguru.hscommon.gui.tree import Node, Tree
 
 STATE_ORDER = [DirectoryState.NORMAL, DirectoryState.REFERENCE, DirectoryState.EXCLUDED]
 

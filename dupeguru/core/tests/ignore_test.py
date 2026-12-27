@@ -8,9 +8,9 @@ import io
 from xml.etree import ElementTree as ET
 
 from pytest import raises
-from dupeguru.hscommon.testutil import eq_
 
 from dupeguru.core.ignore import IgnoreList
+from dupeguru.hscommon.testutil import eq_
 
 
 def test_empty():
@@ -145,7 +145,7 @@ def test_save_with_non_ascii_items():
     try:
         il.save_to_xml(f)
     except Exception as e:
-        raise AssertionError(str(e))
+        raise AssertionError(str(e)) from e
 
 
 def test_len():

@@ -3,11 +3,11 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont, QFontMetrics, QIcon, QColor
+from PyQt5.QtGui import QColor, QFont, QFontMetrics, QIcon
 
+from dupeguru.hscommon.trans import trget
 from dupeguru.qt.column import Column
 from dupeguru.qt.table import Table
-from dupeguru.hscommon.trans import trget
 
 tr = trget("ui")
 

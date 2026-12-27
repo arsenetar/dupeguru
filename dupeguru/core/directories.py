@@ -4,16 +4,15 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-import os
-from xml.etree import ElementTree as ET
 import logging
+import os
 from pathlib import Path
-
-from dupeguru.hscommon.jobprogress import job
-from dupeguru.hscommon.util import FileOrPath
-from dupeguru.hscommon.trans import tr
+from xml.etree import ElementTree as ET
 
 from dupeguru.core import fs
+from dupeguru.hscommon.jobprogress import job
+from dupeguru.hscommon.trans import tr
+from dupeguru.hscommon.util import FileOrPath
 
 __all__ = [
     "Directories",

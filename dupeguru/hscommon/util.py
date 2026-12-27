@@ -8,9 +8,9 @@
 
 from math import ceil
 from pathlib import Path
-from dupeguru.hscommon.path import pathify, log_io_error
-
 from typing import IO, Any, Callable, Generator, Iterable, List, Tuple, Union
+
+from dupeguru.hscommon.path import log_io_error, pathify
 
 
 def nonone(value: Any, replace_value: Any) -> Any:
@@ -47,7 +47,7 @@ def dedupe(iterable: Iterable[Any]) -> List[Any]:
     return result
 
 
-def flatten(iterables: Iterable[Iterable], start_with: Iterable[Any] = None) -> List[Any]:
+def flatten(iterables: Iterable[Iterable], start_with: Union[Iterable[Any], None] = None) -> List[Any]:
     """Takes a list of lists ``iterables`` and returns a list containing elements of every list.
 
     If ``start_with`` is not ``None``, the result will start with ``start_with`` items, exactly as
@@ -87,7 +87,7 @@ def allsame(iterable: Iterable[Any]) -> bool:
     try:
         first_item = next(it)
     except StopIteration:
-        raise ValueError("iterable cannot be empty")
+        raise ValueError("iterable cannot be empty") from None
     return all(element == first_item for element in it)
 
 
@@ -263,8 +263,10 @@ def multi_replace(s: str, replace_from: Union[str, List[str]], replace_to: Union
 
 @log_io_error
 @pathify
-def delete_if_empty(path: Path, files_to_delete: List[str] = []) -> bool:
+def delete_if_empty(path: Path, files_to_delete: Union[List[str], None] = None) -> bool:
     """Deletes the directory at 'path' if it is empty or if it only contains files_to_delete."""
+    if files_to_delete is None:
+        files_to_delete = []
     if not path.exists() or not path.is_dir():
         return False
     contents = list(path.glob("*"))

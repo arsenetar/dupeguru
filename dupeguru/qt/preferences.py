@@ -4,14 +4,14 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from PyQt5.QtWidgets import QApplication, QDockWidget
-from PyQt5.QtCore import Qt, QRect, QObject, pyqtSignal
+from PyQt5.QtCore import QObject, QRect, Qt, pyqtSignal
 from PyQt5.QtGui import QColor
+from PyQt5.QtWidgets import QApplication, QDockWidget
 
-from dupeguru.hscommon import trans
-from dupeguru.hscommon.plat import ISLINUX
 from dupeguru.core.app import AppMode
 from dupeguru.core.scanner import ScanType
+from dupeguru.hscommon import trans
+from dupeguru.hscommon.plat import ISLINUX
 from dupeguru.hscommon.util import tryint
 from dupeguru.qt.util import create_qsettings
 

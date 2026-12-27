@@ -45,7 +45,7 @@ class Job:
         'callback' takes a 'progress' int param, and a optional 'desc'
         parameter. Callback must return false if the job must be cancelled.
         """
-        if not hasattr(callback, "__call__"):
+        if not callable(callback):
             raise TypeError("'callback' MUST be set when creating a Job")
         if isinstance(job_proportions, int):
             job_proportions = [1] * job_proportions
@@ -123,7 +123,7 @@ class Job:
         try:
             self._current_job = self._job_proportions.pop(0)
         except IndexError:
-            raise JobCountError()
+            raise JobCountError() from None
         self._progress = 0
         self._currmax = max(1, max_progress)
         self._do_update(desc)

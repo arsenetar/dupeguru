@@ -4,22 +4,22 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+import logging
 import os
 import os.path as op
-import logging
 import tempfile
+from pathlib import Path
 
 import pytest
-from pathlib import Path
+
 import dupeguru.hscommon.conflict
 import dupeguru.hscommon.util
-from dupeguru.hscommon.testutil import eq_, log_calls
-from dupeguru.hscommon.jobprogress.job import Job
-
+from dupeguru.core import app, engine, fs
+from dupeguru.core.scanner import ScanType
 from dupeguru.core.tests.base import TestApp
 from dupeguru.core.tests.results_test import GetTestGroups
-from dupeguru.core import app, fs, engine
-from dupeguru.core.scanner import ScanType
+from dupeguru.hscommon.jobprogress.job import Job
+from dupeguru.hscommon.testutil import eq_, log_calls
 
 
 def add_fake_files_to_directories(directories, files):
@@ -154,7 +154,7 @@ class TestCaseDupeGuruCleanEmptyDirs:
     def test_recurse_up(self, do_setup, monkeypatch):
         # delete_if_empty must be recursively called up in the path until it returns False
         @log_calls
-        def mock_delete_if_empty(path, files_to_delete=[]):
+        def mock_delete_if_empty(path, files_to_delete=None):
             return len(path.parts) > 1
 
         monkeypatch.setattr(dupeguru.hscommon.util, "delete_if_empty", mock_delete_if_empty)

@@ -5,11 +5,11 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 import logging
-from dupeguru.hscommon.util import get_file_ext, format_size
 
-from dupeguru.core.util import format_timestamp, format_perc, format_dupe_count
 from dupeguru.core import fs
 from dupeguru.core.pe import exif
+from dupeguru.core.util import format_dupe_count, format_perc, format_timestamp
+from dupeguru.hscommon.util import format_size, get_file_ext
 
 # This global value is set by the platform-specific subclasser of the Photo base class
 PLAT_SPECIFIC_PHOTO_CLASS = None
@@ -100,7 +100,7 @@ class Photo(fs.File):
         elif field == "exif_timestamp":
             self.exif_timestamp = self._get_exif_timestamp()
 
-    def get_blocks(self, block_count_per_side, orientation: int = None):
+    def get_blocks(self, block_count_per_side, orientation=None):
         if orientation is None:
             return self._plat_get_blocks(block_count_per_side, self.get_orientation())
         else:

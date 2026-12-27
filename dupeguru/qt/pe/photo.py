@@ -9,7 +9,6 @@ import logging
 from PyQt5.QtGui import QImage, QImageReader, QTransform
 
 from dupeguru.core.pe.photo import Photo as PhotoBase
-
 from dupeguru.qt.pe.block import getblocks
 
 

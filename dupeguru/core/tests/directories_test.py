@@ -5,23 +5,23 @@
 # http://www.gnu.org/licenses/gpl-3.0.html
 
 import os
-import time
-import tempfile
 import shutil
-
-from pytest import raises
+import tempfile
+import time
 from pathlib import Path
-from dupeguru.hscommon.testutil import eq_
-from dupeguru.hscommon.plat import ISWINDOWS
 
-from dupeguru.core.fs import File
+from pytest import fail, raises
+
 from dupeguru.core.directories import (
+    AlreadyThereError,
     Directories,
     DirectoryState,
-    AlreadyThereError,
     InvalidPathError,
 )
-from dupeguru.core.exclude import ExcludeList, ExcludeDict
+from dupeguru.core.exclude import ExcludeDict, ExcludeList
+from dupeguru.core.fs import File
+from dupeguru.hscommon.plat import ISWINDOWS
+from dupeguru.hscommon.testutil import eq_
 
 
 def create_fake_fs(rootpath):
@@ -113,7 +113,7 @@ def test_add_path_non_latin(tmpdir):
     try:
         d.add_path(to_add)
     except UnicodeDecodeError:
-        assert False
+        fail()
 
 
 def test_del():
@@ -121,7 +121,7 @@ def test_del():
     d.add_path(testpath.joinpath("onefile"))
     try:
         del d[1]
-        assert False
+        fail()
     except IndexError:
         pass
     d.add_path(testpath.joinpath("fs"))
@@ -254,7 +254,7 @@ def test_set_state_on_invalid_path():
             DirectoryState.NORMAL,
         )
     except LookupError:
-        assert False
+        fail()
 
 
 def test_load_from_file_with_invalid_path(tmpdir):
@@ -285,7 +285,7 @@ def test_unicode_save(tmpdir):
     try:
         d.save_to_file(tmpxml)
     except UnicodeDecodeError:
-        assert False
+        fail()
 
 
 def test_get_files_refreshes_its_directories():

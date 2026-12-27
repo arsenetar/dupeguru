@@ -8,10 +8,9 @@
 
 from operator import attrgetter
 
-from dupeguru.hscommon.gui.table import GUITable, Row
-from dupeguru.hscommon.gui.column import Columns
-
 from dupeguru.core.gui.base import DupeGuruGUIObject
+from dupeguru.hscommon.gui.column import Columns
+from dupeguru.hscommon.gui.table import GUITable, Row
 
 
 class DupeRow(Row):

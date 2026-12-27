@@ -6,8 +6,8 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
-from collections.abc import MutableSequence
 from collections import namedtuple
+from collections.abc import MutableSequence
 from typing import Any, List, Tuple, Union
 
 from dupeguru.hscommon.gui.base import GUIObject
@@ -186,7 +186,7 @@ class Table(MutableSequence, Selectable):
         return self[start:end]
 
     @property
-    def selected_row(self) -> "Row":
+    def selected_row(self) -> Union["Row", None]:
         """Selected row according to :attr:`Selectable.selected_index`.
 
         :class:`Row`. *get/set*.

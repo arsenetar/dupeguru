@@ -10,13 +10,12 @@ import logging
 import multiprocessing
 from itertools import combinations
 
-from dupeguru.hscommon.util import extract, iterconsume
-from dupeguru.hscommon.trans import tr
-from dupeguru.hscommon.jobprogress import job
-
 from dupeguru.core.engine import Match
-from dupeguru.core.pe.block import avgdiff, DifferentBlockCountError, NoBlocksError
+from dupeguru.core.pe.block import DifferentBlockCountError, NoBlocksError, avgdiff
 from dupeguru.core.pe.cache_sqlite import SqliteCache
+from dupeguru.hscommon.jobprogress import job
+from dupeguru.hscommon.trans import tr
+from dupeguru.hscommon.util import extract, iterconsume
 
 # OPTIMIZATION NOTES:
 # The bottleneck of the matching phase is CPU, which is why we use multiprocessing. However, another
@@ -74,7 +73,7 @@ def prepare_pictures(pictures, cache_path, with_dimensions, match_rotated, j=job
                 continue
             logging.debug("Analyzing picture at %s", picture.unicode_path)
             if with_dimensions:
-                picture.dimensions  # pre-read dimensions
+                picture.dimensions  # noqa: B018 -- pre-read dimensions
             try:
                 if picture.unicode_path not in cache or (
                     match_rotated and any(block == [] for block in cache[picture.unicode_path])
@@ -253,8 +252,8 @@ def getmatches(pictures, cache_path, threshold, match_scaled=False, match_rotate
         if percentage == 100 and ref.digest != other.digest:
             percentage = 99
         if percentage >= threshold:
-            ref.dimensions  # pre-read dimensions for display in results
-            other.dimensions
+            ref.dimensions  # noqa: B018 -- pre-read dimensions for display in results
+            other.dimensions  # noqa: B018 -- pre-read dimensions for display in results
             result.append(get_match(ref, other, percentage))
     pool.join()
     return result
