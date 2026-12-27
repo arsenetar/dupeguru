@@ -35,6 +35,7 @@ dependencies = [
     "Send2Trash>=2.2.0,<2.3.0",
     "mutagen>=1.46.0,<2.0.0",
     "distro>=1.8.0,<2.0.0",
+    "Pillow>=10.0.0,<14.0.0",
     "PyQt6>=6.5.0,<7.0.0",
     "pywin32>=304; sys_platform == 'win32'",
     "semantic-version>=2.0.0,<3.0.0",
@@ -58,6 +59,10 @@ build = [
     "setuptools>=77",
 ]
 test = ["pytest>=9,<10"]
+formats = [
+    "pillow-heif>=0.18.0,<2.0.0",
+    "pillow-jxl-plugin>=1.0.0,<2.0.0",
+]
 lint = ["ruff", "mypy"]
 package = [
     "pyinstaller>=6.10,<7.0; sys_platform != 'linux'",
@@ -112,5 +117,7 @@ module = [
     "sphinx.*",
     "PIL",
     "PIL.*",
+    "pillow_heif",
+    "pillow_jxl",
 ]
 ignore_missing_imports = true

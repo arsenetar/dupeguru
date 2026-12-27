@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 from setuptools import Extension, setup
@@ -10,6 +11,7 @@ exts = [
             str(Path("dupeguru", "core", "pe", "modules", "common.c")),
         ],
         include_dirs=[str(Path("dupeguru", "core", "pe", "modules"))],
+        libraries=[] if sys.platform == "win32" else ["m"],
     ),
     Extension(
         "dupeguru.core.pe._cache",
@@ -19,7 +21,6 @@ exts = [
         ],
         include_dirs=[str(Path("dupeguru", "core", "pe", "modules"))],
     ),
-    Extension("dupeguru.qt.pe._block_qt", [str(Path("dupeguru", "qt", "pe", "modules", "block.c"))]),
 ]
 
 setup(ext_modules=exts)

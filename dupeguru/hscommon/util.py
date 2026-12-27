@@ -6,11 +6,30 @@
 # which should be included with this package. The terms are also available at
 # http://www.gnu.org/licenses/gpl-3.0.html
 
+import re
 from math import ceil
 from pathlib import Path
 from typing import IO, Any, Callable, Generator, Iterable, List, Tuple
 
 from dupeguru.hscommon.path import log_io_error, pathify
+
+_LOG_PATH_RE = re.compile(r"(?:[A-Za-z]:)?[\\/][^\s'\"<>|]+")
+_QUOTED_PATH_RE = re.compile(r"(['\"])([^'\"\\/]*[\\/][^'\"]*)\1")
+
+
+def _redact_path_match(match: re.Match) -> str:
+    value = match.group(0)
+    suffix = ""
+    while value and value[-1] in ":.,;)]":
+        suffix = value[-1] + suffix
+        value = value[:-1]
+    return "<path>" + suffix
+
+
+def sanitize_log_text(value: Any) -> str:
+    """Redact filesystem paths from text destined for logs."""
+    text = _QUOTED_PATH_RE.sub(lambda match: match.group(1) + "<path>" + match.group(1), str(value))
+    return _LOG_PATH_RE.sub(_redact_path_match, text)
 
 
 def nonone(value: Any, replace_value: Any) -> Any:

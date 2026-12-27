@@ -35,6 +35,16 @@ For macos instructions (qt version) see the [macOS Instructions](macos.md).
 * [uv 0.14.0][uv] (for installing development dependencies and refreshing the lockfile)
 * [PyQt6][pyqt]
 
+Optional: install the Pillow plugins
+[pillow-heif](https://github.com/bigcat88/pillow_heif) (HEIC/HEIF/AVIF) and
+[pillow-jxl-plugin](https://github.com/Isotr0py/pillow-jpegxl-plugin) (JPEG XL)
+to enable those image formats in Picture mode, for example with
+`pip install pillow-heif pillow-jxl-plugin` or `pip install ".[formats]"` from
+the source tree. The plugins are not bundled in the Debian package; install
+them into the Python environment that runs dupeGuru (or use distro packages
+when available). Without them, `.heic`/`.heif`/`.avif`/`.jxl` files are simply
+ignored by Picture mode.
+
 ### System Setup
 When running in a linux based environment the following system packages or equivalents are needed to build:
 * python3-pyqt6
