@@ -1,5 +1,5 @@
-hscommon.build
-==============
+dupeguru.hscommon.build
+=======================
 
-.. automodule:: hscommon.build
+.. automodule:: dupeguru.hscommon.build
     :members:

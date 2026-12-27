@@ -14,8 +14,9 @@ from argparse import ArgumentParser
 import platform
 import distro
 import re
+import subprocess
 
-from hscommon.build import (
+from dupeguru.hscommon.build import (
     print_and_do,
     copy_packages,
     build_debian_changelog,
@@ -67,16 +68,16 @@ def copy_files_to_package(destpath, packages, with_so):
 
 
 def package_debian_distribution(distribution):
-    app_version = get_module_version("core")
+    app_version = get_module_version("dupeguru.core")
     version = "{}~{}".format(app_version, distribution)
     destpath = op.join("build", "dupeguru-{}".format(version))
     srcpath = op.join(destpath, "src")
-    packages = ["hscommon", "core", "qt", "send2trash"]
+    packages = ["dupeguru", "send2trash"]
     copy_files_to_package(srcpath, packages, with_so=False)
     os.mkdir(op.join(destpath, "modules"))
-    copy_all(op.join("core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
+    copy_all(op.join("dupeguru", "core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
     copy(
-        op.join("qt", "pe", "modules", "block.c"),
+        op.join("dupeguru", "qt", "pe", "modules", "block.c"),
         op.join(destpath, "modules", "block_qt.c"),
     )
     copy(
@@ -122,7 +123,7 @@ def package_arch():
     # need to include them).
     print("Packaging for Arch")
     srcpath = op.join("build", "dupeguru-arch")
-    packages = ["hscommon", "core", "qt"]
+    packages = ["dupeguru"]
     copy_files_to_package(srcpath, packages, with_so=True)
     shutil.copy(op.join("images", "dgse_logo_128.png"), srcpath)
     debopts = json.load(open(op.join("pkg", "arch", "dupeguru.json")))
@@ -131,7 +132,7 @@ def package_arch():
 
 def package_source_txz():
     print("Creating git archive")
-    app_version = get_module_version("core")
+    app_version = get_module_version("dupeguru.core")
     name = "dupeguru-src-{}.tar".format(app_version)
     base_path = os.getcwd()
     build_path = op.join(base_path, "build")
@@ -141,7 +142,7 @@ def package_source_txz():
 
 
 def package_windows():
-    app_version = get_module_version("core")
+    app_version = get_module_version("dupeguru.core")
     arch = platform.architecture()[0]
     # Information to pass to pyinstaller and NSIS
     match = re.search("[0-9]+.[0-9]+.[0-9]+", app_version)
@@ -195,6 +196,44 @@ def package_windows():
     print_and_do(cmd.format(version_array[0], version_array[1], version_array[2], bits))
 
 
+def generate_macos_spec():
+    spec_dir = op.join("build", "pyinstaller")
+    os.makedirs(spec_dir, exist_ok=True)
+    icon_path = op.relpath(op.abspath("images/dupeguru.icns"), op.abspath(spec_dir))
+    subprocess.check_call(
+        [
+            sys.executable,
+            "-m",
+            "PyInstaller.utils.cliutils.makespec",
+            "--name=dupeguru",
+            "--windowed",
+            "--icon",
+            icon_path,
+            "--osx-bundle-identifier",
+            "com.hardcoded-software.dupeguru",
+            "--add-data",
+            "{}:locale".format(op.abspath(LOCALE_DIR)),
+            "--add-data",
+            "{}:help".format(op.abspath(HELP_DIR)),
+            "--specpath",
+            spec_dir,
+            op.abspath(ENTRY_SCRIPT),
+        ]
+    )
+    spec_path = op.join(spec_dir, "dupeguru.spec")
+    with open(spec_path) as fp:
+        spec = fp.read()
+    executable_name = "    name='dupeguru',\n    debug="
+    if executable_name not in spec:
+        raise RuntimeError("Unable to locate the executable name in the generated PyInstaller spec")
+    # PyInstaller 5 places collected extensions next to the executable in Contents/MacOS. The executable cannot
+    # keep the same name as the top-level dupeguru package directory without colliding with it there.
+    spec = spec.replace(executable_name, "    name='dupeguru-bin',\n    debug=", 1)
+    with open(spec_path, "w") as fp:
+        fp.write(spec)
+    return spec_path
+
+
 def package_macos():
     # include locale files if they are built otherwise exit as it will break
     # the localization
@@ -206,14 +245,12 @@ def package_macos():
 
     PyInstaller.__main__.run(
         [
-            "--name=dupeguru",
-            "--windowed",
             "--noconfirm",
-            "--icon=images/dupeguru.icns",
-            "--osx-bundle-identifier=com.hardcoded-software.dupeguru",
-            "--add-data={0}:locale".format(LOCALE_DIR),
-            "--add-data={0}:help".format(HELP_DIR),
-            "{0}".format(ENTRY_SCRIPT),
+            "--distpath",
+            "dist",
+            "--workpath",
+            "build",
+            generate_macos_spec(),
         ]
     )
 

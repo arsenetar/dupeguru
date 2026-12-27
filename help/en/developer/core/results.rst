@@ -1,5 +1,5 @@
-core.results
-============
+dupeguru.core.results
+=====================
 
-.. automodule:: core.results
+.. automodule:: dupeguru.core.results
     :members:

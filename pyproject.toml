@@ -10,12 +10,11 @@ readme = "README.md"
 authors = [
     {name = "Andrew Senetar", email = "arsenetar@voltaicideas.net"},
 ]
-license = {text = "GPLv3"}
+license = {text = "GPL-3.0-only"}
 requires-python = ">=3.7"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: End Users/Desktop",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: MacOS :: MacOS X",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX",
@@ -45,9 +44,10 @@ dupeguru = "run:main"
 [tool.setuptools]
 include-package-data = true
 py-modules = ["run"]
+license-files = ["LICENSE"]
 
 [tool.setuptools.dynamic]
-version = {attr = "core.__version__"}
+version = {attr = "dupeguru.core.__version__"}
 
 [tool.setuptools.packages.find]
 namespaces = false

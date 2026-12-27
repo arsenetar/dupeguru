@@ -99,7 +99,7 @@ cython_debug/
 *.vsix
 
 # dupeGuru Specific
-/qt/*_rc.py
+/dupeguru/qt/*_rc.py
 /help/*/conf.py
 /help/*/changelog.rst
 cocoa/autogen
