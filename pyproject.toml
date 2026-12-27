@@ -32,7 +32,7 @@ dependencies = [
     "mutagen>=1.46.0,<2.0.0",
     "distro>=1.8.0,<2.0.0",
     "PyQt5 >=5.15.0,<6.0; sys_platform != 'linux'",
-    "pywin32>=228; sys_platform == 'win32'",
+    "pywin32>=304; sys_platform == 'win32'",
     "semantic-version>=2.0.0,<3.0.0",
     "xxhash>=3.0.0,<4.0.0",
 ]
@@ -42,6 +42,29 @@ dependencies = [
 
 [project.scripts]
 dupeguru = "run:main"
+
+[dependency-groups]
+build = [
+    "polib>=1.1.0,<2.0.0",
+    "sphinx>=5.3.0,<8.0.0",
+    "setuptools>=61",
+]
+test = ["pytest>=7,<8"]
+lint = ["ruff", "mypy"]
+package = [
+    "pyinstaller>=5.6,<6.0; sys_platform != 'linux' and python_version < '3.13'",
+    "pyinstaller>=6.10,<7.0; sys_platform != 'linux' and python_version >= '3.13'",
+]
+dev = [
+    {include-group = "build"},
+    {include-group = "test"},
+    {include-group = "lint"},
+    {include-group = "package"},
+]
+
+[tool.uv]
+# Newer PyQt5-Qt5 releases do not publish Windows wheels.
+constraint-dependencies = ["PyQt5-Qt5==5.15.2; sys_platform == 'win32'"]
 
 [tool.setuptools]
 include-package-data = true
