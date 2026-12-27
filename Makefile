@@ -1,4 +1,5 @@
 PYTHON ?= python3
+UV ?= uv
 PYTHON_VERSION_MINOR := $(shell ${PYTHON} -c "import sys; print(sys.version_info.minor)")
 PYRCC5 ?= pyrcc5
 REQ_MINOR_VERSION = 10
@@ -20,7 +21,7 @@ else
 endif
 
 # Set this variable if all dependencies are already met on the system. We will then avoid the
-# whole vitualenv creation and pip install dance.
+# whole virtualenv creation and dependency installation.
 NO_VENV ?=
 
 ifdef NO_VENV
@@ -65,12 +66,13 @@ endif
 
 env: | reqs
 ifndef NO_VENV
+env: env/.dependencies-installed
+
+env/.dependencies-installed: pylock.toml | reqs
 	@echo "Creating our virtualenv"
-	${PYTHON} -m venv env
-	$(VENV_PYTHON) -m pip install -r requirements.txt
-# We can't use the "--system-site-packages" flag on creation because otherwise we end up with
-# the system's pip and that messes up things in some cases (notably in Gentoo).
-	${PYTHON} -m venv --upgrade ${VENV_OPTIONS} env
+	${PYTHON} -m venv --without-pip ${VENV_OPTIONS} env
+	$(UV) --preview-features pylock pip install --python $(VENV_PYTHON) -r pylock.toml
+	touch $@
 endif
 
 build/help: | env

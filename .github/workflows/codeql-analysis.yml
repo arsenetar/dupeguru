@@ -36,6 +36,11 @@ jobs:
           # Prefix the list here with "+" to use these queries and those in the config file.
           # queries: ./path/to/local/query, your-org/your-repo/queries@main
       - if: matrix.language == 'cpp'
+        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        with:
+          version: "0.14.0"
+          cache-dependency-glob: pylock.toml
+      - if: matrix.language == 'cpp'
         name: Build Cpp
         run: |
           sudo apt-get update
