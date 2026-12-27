@@ -692,20 +692,8 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84
 
 [[packages]]
 name = "pyinstaller"
-version = "5.13.2"
-marker = "python_full_version < '3.13' and sys_platform != 'linux'"
-sdist = { url = "https://files.pythonhosted.org/packages/bd/23/c5f0163b2049699cdbb511eac72798f017d4c9a3f4ba571fbef398156e3d/pyinstaller-5.13.2.tar.gz", upload-time = 2023-08-29T22:19:51Z, size = 4095479, hashes = { sha256 = "c8e5d3489c3a7cc5f8401c2d1f48a70e588f9967e391c3b06ddac1f685f8d5d2" } }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/28/fd/f2ae4a3405c15a26f410e71412450c7a566530dc46679f6f5486c7f461d1/pyinstaller-5.13.2-py3-none-macosx_10_13_universal2.whl", upload-time = 2023-08-29T22:18:47Z, size = 935041, hashes = { sha256 = "16cbd66b59a37f4ee59373a003608d15df180a0d9eb1a29ff3bfbfae64b23d0f" } },
-    { url = "https://files.pythonhosted.org/packages/cd/e7/837f40d46b3f00a640caf7d5e8b0dc1ee4d98257cb90705e0c98e47bffea/pyinstaller-5.13.2-py3-none-win32.whl", upload-time = 2023-08-29T22:19:22Z, size = 1216915, hashes = { sha256 = "421cd24f26144f19b66d3868b49ed673176765f92fa9f7914cd2158d25b6d17e" } },
-    { url = "https://files.pythonhosted.org/packages/1a/74/c65be869ae47649b98a928b3122c27d72fe372138aab4dc6cdd42e217d8a/pyinstaller-5.13.2-py3-none-win_amd64.whl", upload-time = 2023-08-29T22:19:28Z, size = 1274312, hashes = { sha256 = "ddcc2b36052a70052479a9e5da1af067b4496f43686ca3cdda99f8367d0627e4" } },
-    { url = "https://files.pythonhosted.org/packages/d8/29/88f5dc3c3f3ee7c38115ea4aed4dc04aace4e28e174bc08a3a8165f94f12/pyinstaller-5.13.2-py3-none-win_arm64.whl", upload-time = 2023-08-29T22:19:35Z, size = 1207959, hashes = { sha256 = "27cd64e7cc6b74c5b1066cbf47d75f940b71356166031deb9778a2579bb874c6" } },
-]
-
-[[packages]]
-name = "pyinstaller"
 version = "6.22.3"
-marker = "python_full_version >= '3.13' and sys_platform != 'linux'"
+marker = "sys_platform != 'linux'"
 sdist = { url = "https://files.pythonhosted.org/packages/63/41/f90302845945abd4ed647933ff5ee7c6ac93983187be67f897b6cb613331/pyinstaller-6.22.3.tar.gz", upload-time = 2026-09-12T21:54:09Z, size = 4437180, hashes = { sha256 = "05eb2f5615503e72939a7224d68b4aff572c6b0438ee4a17d0a4b481f399362d" } }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ec/af/898f70947e27f8e65d55183c780e77112e023c0b4a6fba6255d4d563a27d/pyinstaller-6.22.3-py3-none-macosx_10_13_universal2.whl", upload-time = 2026-09-12T21:53:01Z, size = 1071847, hashes = { sha256 = "052f4a1cd4f81092ccb7a18fe8ebc9ecf832a5917317e39fb3775af4e959b253" } },
@@ -867,9 +855,9 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/40/b0/4562db6223154aa
 
 [[packages]]
 name = "setuptools"
-version = "81.0.0"
-sdist = { url = "https://files.pythonhosted.org/packages/0d/1c/73e719955c59b8e424d015ab450f51c0af856ae46ea2da83eba51cc88de1/setuptools-81.0.0.tar.gz", upload-time = 2026-02-06T21:10:39Z, size = 1198299, hashes = { sha256 = "487b53915f52501f0a79ccfd0c02c165ffe06631443a886740b91af4b7a5845a" } }
-wheels = [{ url = "https://files.pythonhosted.org/packages/e1/e3/c164c88b2e5ce7b24d667b9bd83589cf4f3520d97cad01534cd3c4f55fdb/setuptools-81.0.0-py3-none-any.whl", upload-time = 2026-02-06T21:10:37Z, size = 1062021, hashes = { sha256 = "fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6" } }]
+version = "84.2.1"
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", upload-time = 2026-10-20T19:01:37Z, size = 1230289, hashes = { sha256 = "3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc" } }
+wheels = [{ url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", upload-time = 2026-10-20T19:01:35Z, size = 876263, hashes = { sha256 = "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2" } }]
 
 [[packages]]
 name = "snowballstemmer"

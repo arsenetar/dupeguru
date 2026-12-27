@@ -43,7 +43,7 @@ jobs:
       - if: matrix.language == 'cpp'
         name: Build Cpp
         run: |
-          python -m pip install --only-binary=:all: "setuptools==81.0.0"
+          python -m pip install --only-binary=:all: "setuptools==84.2.1"
           python build.py --modules
       - if: matrix.language == 'python'
         name: Autobuild
