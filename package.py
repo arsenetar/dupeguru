@@ -14,6 +14,7 @@ from argparse import ArgumentParser
 import platform
 import distro
 import re
+import subprocess
 
 from dupeguru.hscommon.build import (
     print_and_do,
@@ -195,6 +196,43 @@ def package_windows():
     print_and_do(cmd.format(version_array[0], version_array[1], version_array[2], bits))
 
 
+def generate_macos_spec():
+    spec_dir = op.join("build", "pyinstaller")
+    os.makedirs(spec_dir, exist_ok=True)
+    subprocess.check_call(
+        [
+            sys.executable,
+            "-m",
+            "PyInstaller.utils.cliutils.makespec",
+            "--name=dupeguru",
+            "--windowed",
+            "--icon",
+            op.abspath("images/dupeguru.icns"),
+            "--osx-bundle-identifier",
+            "com.hardcoded-software.dupeguru",
+            "--add-data",
+            "{}:locale".format(op.abspath(LOCALE_DIR)),
+            "--add-data",
+            "{}:help".format(op.abspath(HELP_DIR)),
+            "--specpath",
+            spec_dir,
+            op.abspath(ENTRY_SCRIPT),
+        ]
+    )
+    spec_path = op.join(spec_dir, "dupeguru.spec")
+    with open(spec_path) as fp:
+        spec = fp.read()
+    executable_name = "    name='dupeguru',\n    debug="
+    if executable_name not in spec:
+        raise RuntimeError("Unable to locate the executable name in the generated PyInstaller spec")
+    # PyInstaller 5 places collected extensions next to the executable in Contents/MacOS. The executable cannot
+    # keep the same name as the top-level dupeguru package directory without colliding with it there.
+    spec = spec.replace(executable_name, "    name='dupeguru-bin',\n    debug=", 1)
+    with open(spec_path, "w") as fp:
+        fp.write(spec)
+    return spec_path
+
+
 def package_macos():
     # include locale files if they are built otherwise exit as it will break
     # the localization
@@ -206,14 +244,12 @@ def package_macos():
 
     PyInstaller.__main__.run(
         [
-            "--name=dupeguru",
-            "--windowed",
             "--noconfirm",
-            "--icon=images/dupeguru.icns",
-            "--osx-bundle-identifier=com.hardcoded-software.dupeguru",
-            "--add-data={0}:locale".format(LOCALE_DIR),
-            "--add-data={0}:help".format(HELP_DIR),
-            "{0}".format(ENTRY_SCRIPT),
+            "--distpath",
+            "dist",
+            "--workpath",
+            "build",
+            generate_macos_spec(),
         ]
     )
 
