@@ -33,17 +33,17 @@ For macos instructions (qt version) see the [macOS Instructions](macos.md).
 ### Prerequisites
 * [Python 3.11+][python]
 * [uv 0.14.0][uv] (for installing development dependencies and refreshing the lockfile)
-* PyQt5
+* [PyQt6][pyqt]
 
 ### System Setup
 When running in a linux based environment the following system packages or equivalents are needed to build:
-* python3-pyqt5
-* pyqt5-dev-tools (on some systems, see note)
+* python3-pyqt6
+* qt6-base-dev-tools (provides Qt 6 `rcc` for resource compilation)
 * python3-venv (only if using a virtual environment)
 * python3-dev
 * build-essential
 
-Note: On some linux systems pyrcc5 is not put on the path when installing python3-pyqt5, this will cause some issues with the resource files (and icons). These systems should have a respective pyqt5-dev-tools package, which should also be installed. The presence of pyrcc5 can be checked with `which pyrcc5`.  Debian based systems need the extra package, and Arch does not.
+Note: The Qt resource file (`dupeguru/qt/dg_rc.py`) is generated with Qt 6's `rcc -g python` (see `RCC` in `hscommon/build.py`). If `rcc` is not found automatically, install the Qt 6 development tools or set the `RCC` environment variable to its path.
 
 ### Building with Make
 dupeGuru comes with a makefile that can be used to build and run:
@@ -105,7 +105,7 @@ The workflow produces:
 * macOS application zips for x86_64 and arm64
 * the source archive
 
-The RPM build does not use `alien`. It extracts the Debian payload and writes a minimal RPM spec which only owns dupeGuru's files, avoiding shared system directories and `.build-id` links that converted packages should not manage. Runtime dependency names follow Fedora-oriented RPM packages (`python3-qt5` and `python3-semantic_version`, for example), which may differ on other RPM distributions.
+The RPM build does not use `alien`. It extracts the Debian payload and writes a minimal RPM spec which only owns dupeGuru's files, avoiding shared system directories and `.build-id` links that converted packages should not manage. Runtime dependency names follow Fedora-oriented RPM packages (`python3-qt6` and `python3-semantic_version`, for example), which may differ on other RPM distributions.
 
 Tag artifacts use the application version in their filenames. Non-tag artifacts use fixed `nightly` filenames inside the workflow artifacts, while the Debian and RPM metadata uses an increasing `<next-patch>~git<timestamp>.<commit>` version. The tilde keeps nightly packages below the next stable package version while still ordering nightlies relative to each other.
 
@@ -141,7 +141,7 @@ After editing them, regenerate and commit the cross-platform PEP 751 lockfile:
     $ uv pip compile --universal --python-version 3.11 --group dev pyproject.toml -o pylock.toml
 
 Add `--upgrade` to refresh all pinned versions within the declared bounds. The lockfile
-covers both runtime dependencies and the `dev` group; Linux still uses system PyQt5.
+covers both runtime dependencies and the `dev` group, including PyQt6.
 
 [dupeguru]: https://dupeguru.voltaicideas.net/
 [cross-toolkit]: http://www.hardcoded.net/articles/cross-toolkit-software

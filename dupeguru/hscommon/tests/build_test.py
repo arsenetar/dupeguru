@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Andrew Senetar and dupeGuru contributors
 
 import locale
+import subprocess
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -50,3 +51,53 @@ def test_build_debian_changelog_invalid_date(tmp_path):
         build_debian_changelog(source, dest, "dupeguru")
 
     assert not dest.exists()
+
+
+def test_find_rcc_prefers_versioned_qt6(monkeypatch):
+    from dupeguru.hscommon import build
+
+    monkeypatch.delenv("RCC", raising=False)
+    monkeypatch.setattr(build.op, "isfile", lambda path: False)
+    monkeypatch.setattr(build.os, "access", lambda path, mode: True)
+    monkeypatch.setattr(
+        build.shutil,
+        "which",
+        lambda name: {
+            "qt6-rcc": "/fake/qt6-rcc",
+            "rcc6": "/fake/rcc6",
+            "rcc": "/fake/rcc",
+        }.get(name),
+    )
+
+    def fake_run(args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, stdout="rcc 6.8.3\n", stderr="")
+
+    monkeypatch.setattr(build.subprocess, "run", fake_run)
+
+    assert build.find_rcc() == "/fake/qt6-rcc"
+
+
+def test_find_rcc_rejects_qt5_version(monkeypatch):
+    from dupeguru.hscommon import build
+
+    monkeypatch.delenv("RCC", raising=False)
+    monkeypatch.setattr(build.op, "isfile", lambda path: False)
+    monkeypatch.setattr(build.os, "access", lambda path, mode: True)
+    monkeypatch.setattr(
+        build.shutil,
+        "which",
+        lambda name: {
+            "qt6-rcc": "/fake/qt5-rcc",
+            "rcc6": "/fake/qt5-rcc6",
+            "rcc": "/fake/qt6-rcc",
+        }.get(name),
+    )
+
+    def fake_run(args, **kwargs):
+        if args[0] == "/fake/qt6-rcc":
+            return subprocess.CompletedProcess(args, 0, stdout="rcc 6.8.3\n", stderr="")
+        return subprocess.CompletedProcess(args, 0, stdout="rcc 5.15.2\n", stderr="")
+
+    monkeypatch.setattr(build.subprocess, "run", fake_run)
+
+    assert build.find_rcc() == "/fake/qt6-rcc"

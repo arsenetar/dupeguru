@@ -4,6 +4,7 @@
 
 - [Python 3.11+][python]
 - [uv 0.14.0][uv]
+- [Qt 6](https://www.qt.io/download-qt-installer) development tools (`rcc.exe`; install Qt 6 with the MSVC 2019/2022 64-bit kit and add its `bin` directory to `PATH`, or set `RCC` to `rcc.exe`). Headless alternative: `pip install aqtinstall`, then `aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -m qtbase` and point `RCC` at `C:\Qt\6.8.3\msvc2022_64\bin\rcc.exe`.
 - [Visual Studio 2019][vs] or [Visual Studio Build Tools 2019][vsBuildTools] with the Windows 10 SDK
 - [nsis][nsis] (for installer creation)
 - [msys2][msys2] (for using makefile method)
@@ -25,7 +26,7 @@ To build with a different supported Python version or architecture (32-bit or 64
 ### With makefile
 It is possible to build dupeGuru with the makefile on windows using a compatable POSIX environment.  The following steps have been tested using [msys2][msys2]. Before running make:
 1. Install msys2 or other POSIX environment
-2. Install PyQt5 globally via pip
+2. Install PyQt6 globally via pip
 3. Use the respective console for msys2 it is `msys2 msys`
 
 Then the following execution of the makefile should work.  Pass the correct value for PYTHON to the makefile if not on the path as python3.

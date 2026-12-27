@@ -8,8 +8,8 @@
 
 from collections import namedtuple
 
-from PyQt5.QtCore import QObject, pyqtSignal
-from PyQt5.QtWidgets import QAction
+from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtGui import QAction
 
 from dupeguru.hscommon.trans import trget
 from dupeguru.hscommon.util import dedupe
