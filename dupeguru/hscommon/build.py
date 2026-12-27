@@ -221,63 +221,6 @@ def copy_packages(
                 shutil.copy(source_path, dest_path)
 
 
-def build_debian_changelog(
-    changelogpath: os.PathLike,
-    destfile: os.PathLike,
-    pkgname: str,
-    from_version: Union[str, None] = None,
-    distribution: str = "precise",
-    fix_version: Union[str, None] = None,
-) -> None:
-    """Builds a debian changelog out of a YAML changelog.
-
-    Use fix_version to patch the top changelog to that version (if, for example, there was a
-    packaging error and you need to quickly fix it)
-    """
-
-    def desc2list(desc):
-        # We take each item, enumerated with the '*' character, and transform it into a list.
-        desc = desc.replace("\n", " ")
-        desc = desc.replace("  ", " ")
-        result = desc.split("*")
-        return [s.strip() for s in result if s.strip()]
-
-    ENTRY_MODEL = (
-        "{pkg} ({version}) {distribution}; urgency=low\n\n{changes}\n "
-        "-- Virgil Dupras <hsoft@hardcoded.net>  {date}\n\n"
-    )
-    CHANGE_MODEL = "  * {description}\n"
-    changelogs = read_changelog_file(changelogpath)
-    if from_version:
-        # We only want logs from a particular version
-        for index, log in enumerate(changelogs):
-            if log["version"] == from_version:
-                changelogs = changelogs[: index + 1]
-                break
-    if fix_version:
-        changelogs[0]["version"] = fix_version
-    rendered_logs = []
-    for log in changelogs:
-        version = log["version"]
-        logdate = log["date"]
-        desc = log["description"]
-        rendered_date = logdate.strftime("%a, %d %b %Y 00:00:00 +0000")
-        rendered_descs = [CHANGE_MODEL.format(description=d) for d in desc2list(desc)]
-        changes = "".join(rendered_descs)
-        rendered_log = ENTRY_MODEL.format(
-            pkg=pkgname,
-            version=version,
-            changes=changes,
-            date=rendered_date,
-            distribution=distribution,
-        )
-        rendered_logs.append(rendered_log)
-    result = "".join(rendered_logs)
-    fp = open(destfile, "w")
-    fp.write(result)
-    fp.close()
-
-
 re_changelog_header = re.compile(r"=== ([\d.b]*) \(([\d\-]*)\)")
 
 
