@@ -1,10 +1,92 @@
-Copyright 2014 Hardcoded Software Inc. (http://www.hardcoded.net)
-All rights reserved.
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: dupeGuru
+Source: https://github.com/arsenetar/dupeguru
 
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+Files: *
+Copyright: Hardcoded Software
+           Virgil Dupras
+           Andrew Senetar and dupeGuru contributors
+License: GPL-3
 
-    * Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-    * Neither the name of Hardcoded Software Inc. nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+Files: dupeguru/hscommon/*
+Copyright: 2014 Hardcoded Software Inc.
+License: BSD-3-Clause
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+Files: dupeguru/hscommon/build.py
+ dupeguru/hscommon/conflict.py
+ dupeguru/hscommon/desktop.py
+ dupeguru/hscommon/gui/base.py
+ dupeguru/hscommon/gui/column.py
+ dupeguru/hscommon/gui/progress_window.py
+ dupeguru/hscommon/gui/selectable_list.py
+ dupeguru/hscommon/gui/table.py
+ dupeguru/hscommon/gui/text_field.py
+ dupeguru/hscommon/gui/tree.py
+ dupeguru/hscommon/jobprogress/job.py
+ dupeguru/hscommon/jobprogress/performer.py
+ dupeguru/hscommon/notify.py
+ dupeguru/hscommon/path.py
+ dupeguru/hscommon/plat.py
+ dupeguru/hscommon/sphinxgen.py
+ dupeguru/hscommon/tests/conflict_test.py
+ dupeguru/hscommon/tests/notify_test.py
+ dupeguru/hscommon/tests/path_test.py
+ dupeguru/hscommon/tests/selectable_list_test.py
+ dupeguru/hscommon/tests/table_test.py
+ dupeguru/hscommon/tests/tree_test.py
+ dupeguru/hscommon/tests/util_test.py
+ dupeguru/hscommon/testutil.py
+ dupeguru/hscommon/trans.py
+ dupeguru/hscommon/util.py
+Copyright: Hardcoded Software
+           Virgil Dupras
+           dupeGuru contributors
+License: GPL-3
+
+Files: dupeguru/core/pe/modules/block.c
+ dupeguru/core/pe/modules/cache.c
+ dupeguru/core/pe/modules/common.c
+ dupeguru/qt/pe/modules/block.c
+Copyright: 2014-2015 Hardcoded Software
+License: BSD-3-Clause
+
+License: GPL-3
+ This package is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; version 3 of the License.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see https://www.gnu.org/licenses/.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License can be found in `/usr/share/common-licenses/GPL-3'.
+
+License: BSD-3-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. Neither the name of Hardcoded Software nor the names of its contributors
+    may be used to endorse or promote products derived from this software
+    without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ SUCH DAMAGE.

@@ -22,6 +22,4 @@ exts = [
     Extension("dupeguru.qt.pe._block_qt", [str(Path("dupeguru", "qt", "pe", "modules", "block.c"))]),
 ]
 
-headers = [str(Path("dupeguru", "core", "pe", "modules", "common.h"))]
-
-setup(ext_modules=exts, headers=headers)
+setup(ext_modules=exts)
