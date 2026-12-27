@@ -3,14 +3,14 @@ Upstream-Name: dupeGuru
 Source: https://github.com/arsenetar/dupeguru
 
 Files: *
-Copyright: Hardcoded Software
-           Virgil Dupras
-           Andrew Senetar and dupeGuru contributors
+Copyright: 2009-2016 Hardcoded Software
+           2016-2017 Virgil Dupras
+           2011-2026 Andrew Senetar and dupeGuru contributors
 License: GPL-3
 
 Files: dupeguru/hscommon/*
 Copyright: 2014 Hardcoded Software Inc.
-           Andrew Senetar and dupeGuru contributors
+           2021-2024 Andrew Senetar and dupeGuru contributors
 License: BSD-3-Clause
 
 Files: dupeguru/hscommon/build.py
@@ -39,17 +39,17 @@ Files: dupeguru/hscommon/build.py
  dupeguru/hscommon/testutil.py
  dupeguru/hscommon/trans.py
  dupeguru/hscommon/util.py
-Copyright: Hardcoded Software
-           Virgil Dupras
-           Andrew Senetar and dupeGuru contributors
+Copyright: 2011-2016 Hardcoded Software
+           2018 Virgil Dupras
+           2019-2026 Andrew Senetar and dupeGuru contributors
 License: GPL-3
 
 Files: dupeguru/core/pe/modules/block.c
  dupeguru/core/pe/modules/cache.c
  dupeguru/core/pe/modules/common.c
  dupeguru/qt/pe/modules/block.c
-Copyright: 2014-2015 Hardcoded Software
-           Andrew Senetar and dupeGuru contributors
+Copyright: 2010-2015 Hardcoded Software
+           2021-2022 Andrew Senetar and dupeGuru contributors
 License: BSD-3-Clause
 
 License: GPL-3
