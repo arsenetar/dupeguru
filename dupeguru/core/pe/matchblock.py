@@ -201,7 +201,11 @@ def getmatches(pictures, cache_path, threshold, match_scaled=False, match_rotate
             pass
     cache.close()
     pictures = [p for p in pictures if hasattr(p, "cache_id")]
-    pool = multiprocessing.Pool()
+    try:
+        pool = multiprocessing.Pool()
+    except PermissionError as e:
+        logging.warning("Cannot start picture matching workers (%s). Comparing pictures serially.", e)
+        pool = None
     async_results = []
     matches = []
     chunks = get_chunks(pictures)
@@ -220,7 +224,11 @@ def getmatches(pictures, cache_path, threshold, match_scaled=False, match_rotate
             else:
                 other_ids = None
             args = (ref_ids, other_ids, cache_path, threshold, picinfo, match_rotated)
-            async_results.append(pool.apply_async(async_compare, args))
+            if pool is None:
+                matches.extend(async_compare(*args))
+                comparison_count += 1
+            else:
+                async_results.append(pool.apply_async(async_compare, args))
             collect_results()
         collect_results(collect_all=True)
     except MemoryError:
@@ -235,7 +243,8 @@ def getmatches(pictures, cache_path, threshold, match_scaled=False, match_rotate
         )  # some wiggle room for the next statements
         logging.warning("Ran out of memory when scanning! We had %d matches.", len(matches))
         del matches[-len(matches) // 3 :]  # some wiggle room to ensure we don't run out of memory again.
-    pool.close()
+    if pool is not None:
+        pool.close()
     result = []
     myiter = j.iter_with_progress(
         iterconsume(matches, reverse=False),
@@ -254,7 +263,8 @@ def getmatches(pictures, cache_path, threshold, match_scaled=False, match_rotate
             ref.dimensions  # noqa: B018 -- pre-read dimensions for display in results
             other.dimensions  # noqa: B018 -- pre-read dimensions for display in results
             result.append(get_match(ref, other, percentage))
-    pool.join()
+    if pool is not None:
+        pool.join()
     return result
 
 
