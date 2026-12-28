@@ -15,10 +15,17 @@ override_dh_auto_build:
 	PYTHONSAFEPATH=1 PYTHONPATH=/usr/share/dh-python dh_auto_build
 
 execute_after_dh_install:
-	rm -rf debian/dupeguru/usr/lib/dupeguru/dupeguru/core/pe/modules \
+	rm -rf debian/dupeguru/usr/lib/dupeguru/.pytest_cache \
+		debian/dupeguru/usr/lib/dupeguru/dupeguru/core/pe/modules \
 		debian/dupeguru/usr/lib/dupeguru/dupeguru/qt/pe/modules \
 		debian/dupeguru/usr/lib/dupeguru/dupeguru/core/tests \
 		debian/dupeguru/usr/lib/dupeguru/dupeguru/hscommon/tests
+	if ls dupeguru/core/pe/*.so >/dev/null 2>&1; then \
+		cp -f dupeguru/core/pe/*.so debian/dupeguru/usr/lib/dupeguru/dupeguru/core/pe/; \
+	fi
+	if ls dupeguru/qt/pe/*.so >/dev/null 2>&1; then \
+		cp -f dupeguru/qt/pe/*.so debian/dupeguru/usr/lib/dupeguru/dupeguru/qt/pe/; \
+	fi
 	rm -f debian/dupeguru/usr/bin/dupeguru
 	find debian/dupeguru/usr/lib/dupeguru/locale -type f ! -name '*.mo' -delete
 

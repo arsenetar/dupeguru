@@ -12,6 +12,8 @@ import shutil
 import subprocess
 import sys
 from argparse import ArgumentParser
+from datetime import datetime, timezone
+from pathlib import Path
 
 import distro
 
@@ -32,6 +34,16 @@ HELP_DIR = "build/help"
 def parse_args():
     parser = ArgumentParser()
     setup_package_argparser(parser)
+    parser.add_argument(
+        "--modules-dir",
+        dest="modules_dir",
+        help="Directory containing precompiled Linux extension modules to include in the Debian package",
+    )
+    parser.add_argument(
+        "--deb-version",
+        dest="deb_version",
+        help="Override the version written to the generated Debian changelog",
+    )
     return parser.parse_args()
 
 
@@ -60,7 +72,38 @@ def copy_files_to_package(destpath, packages):
     compileall.compile_dir(destpath)
 
 
-def package_debian():
+def copy_precompiled_modules(srcpath, modules_dir):
+    modules_root = Path(modules_dir)
+    if not modules_root.is_dir():
+        raise RuntimeError(f"Precompiled module directory does not exist: {modules_dir}")
+    copied_by_version = {}
+    for module_path in sorted(modules_root.rglob("*.so")):
+        parts = module_path.parts
+        if "dupeguru" not in parts:
+            continue
+        package_index = len(parts) - 1 - parts[::-1].index("dupeguru")
+        relative_path = Path(*parts[package_index:])
+        destination = Path(srcpath, relative_path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(module_path, destination)
+        version_match = re.search(r"cpython-(\d+)", module_path.name)
+        version = version_match.group(1) if version_match else "unknown"
+        copied_by_version.setdefault(version, set()).add(module_path.name.split(".")[0])
+    if not copied_by_version:
+        raise RuntimeError(f"No precompiled extension modules found in: {modules_dir}")
+    expected_modules = set().union(*copied_by_version.values())
+    incomplete_versions = []
+    for version, module_names in sorted(copied_by_version.items()):
+        missing_modules = sorted(expected_modules - module_names)
+        if missing_modules:
+            incomplete_versions.append(f"Python {version}: missing {', '.join(missing_modules)}")
+    if incomplete_versions:
+        raise RuntimeError("Incomplete precompiled module artifacts: " + "; ".join(incomplete_versions))
+    versions = ", ".join(sorted(copied_by_version))
+    print(f"Copied precompiled extension modules for Python versions: {versions}")
+
+
+def package_debian(modules_dir=None, deb_version=None):
     print("Packaging for Debian/Ubuntu")
     destpath = op.join("build", f"dupeguru-{get_module_version('dupeguru.core')}")
     ignore = shutil.ignore_patterns(
@@ -86,12 +129,16 @@ def package_debian():
     if op.exists(destpath):
         shutil.rmtree(destpath)
     shutil.copytree(".", destpath, ignore=ignore)
+    if modules_dir:
+        copy_precompiled_modules(destpath, modules_dir)
     shutil.copytree(op.join("pkg", "debian"), op.join(destpath, "debian"))
     build_debian_changelog(
         op.join("help", "changelog"),
         op.join(destpath, "debian", "changelog"),
         "dupeguru",
         from_version="2.9.2",
+        fix_version=deb_version,
+        fix_date=datetime.now(timezone.utc) if deb_version else None,
     )
     subprocess.run(["dpkg-buildpackage", "-us", "-uc", "-b"], cwd=destpath, check=True)
 
@@ -116,8 +163,22 @@ def package_source_txz():
     base_path = os.getcwd()
     build_path = op.join(base_path, "build")
     dest = op.join(build_path, name)
-    print_and_do("git archive -o {} HEAD".format(dest))
-    print_and_do("xz {}".format(dest))
+    subprocess.check_call(["git", "archive", "-o", dest, "HEAD"])
+    subprocess.check_call(["xz", "-f", dest])
+
+
+def find_makensis():
+    makensis = shutil.which("makensis")
+    if makensis:
+        return makensis
+    for candidate in [
+        r"C:\Program Files (x86)\NSIS\makensis.exe",
+        r"C:\Program Files (x86)\NSIS\Bin\makensis.exe",
+        r"C:\Program Files\NSIS\makensis.exe",
+    ]:
+        if op.exists(candidate):
+            return candidate
+    raise RuntimeError("Unable to find makensis. Install NSIS or add makensis to PATH.")
 
 
 def package_windows():
@@ -167,12 +228,9 @@ def package_windows():
     )
     # remove version info file
     os.remove("win_version_info.txt")
-    # Call NSIS (TODO update to not use hardcoded path)
-    cmd = (
-        '"C:\\Program Files (x86)\\NSIS\\Bin\\makensis.exe" '
-        "/DVERSIONMAJOR={0} /DVERSIONMINOR={1} /DVERSIONPATCH={2} /DBITS={3} setup.nsi"
-    )
-    print_and_do(cmd.format(version_array[0], version_array[1], version_array[2], bits))
+    cmd = f'"{find_makensis()}" /DVERSIONMAJOR={{0}} /DVERSIONMINOR={{1}} /DVERSIONPATCH={{2}} /DBITS={{3}} setup.nsi'
+    if print_and_do(cmd.format(version_array[0], version_array[1], version_array[2], bits)) != 0:
+        raise RuntimeError("NSIS installer creation failed")
 
 
 def generate_macos_spec():
@@ -205,7 +263,7 @@ def generate_macos_spec():
     executable_name = "    name='dupeguru',\n    debug="
     if executable_name not in spec:
         raise RuntimeError("Unable to locate the executable name in the generated PyInstaller spec")
-    # PyInstaller 5 places collected extensions next to the executable in Contents/MacOS. The executable cannot
+    # PyInstaller places collected extensions next to the executable in Contents/MacOS. The executable cannot
     # keep the same name as the top-level dupeguru package directory without colliding with it there.
     spec = spec.replace(executable_name, "    name='dupeguru-bin',\n    debug=", 1)
     with open(spec_path, "w") as fp:
@@ -253,7 +311,7 @@ def main():
         if distname == "arch":
             package_arch()
         else:
-            package_debian()
+            package_debian(args.modules_dir, args.deb_version)
 
 
 if __name__ == "__main__":

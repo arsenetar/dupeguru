@@ -1,0 +1,363 @@
+name: Package Releases
+
+on:
+  push:
+    branches: [master]
+    tags:
+      - "*"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/master' }}
+
+env:
+  PACKAGE_PYTHON_VERSION: "3.15"
+
+jobs:
+  linux-modules:
+    name: Linux modules (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build extension modules
+        run: |
+          python -m pip install --only-binary :all: setuptools==84.2.1
+          python build.py --modules
+      - name: Upload extension modules
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-modules-${{ matrix.python-version }}
+          path: build/**/*.so
+          if-no-files-found: error
+          retention-days: 1
+
+  linux-packages:
+    name: Linux packages
+    needs: [linux-modules]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download extension modules
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: linux-modules-*
+          path: build/precompiled-modules
+          merge-multiple: true
+      - name: Build Debian, RPM, and source packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'from dupeguru.core import __version__; print(__version__)')
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            release_label="$version"
+          else
+            release_label="nightly"
+          fi
+          deb_version=""
+          if [ "$release_label" = nightly ]; then
+            next_version=$(python3 - <<'PY'
+          from dupeguru.core import __version__
+          parts = __version__.split(".")
+          parts[-1] = str(int(parts[-1]) + 1)
+          print(".".join(parts))
+          PY
+            )
+            deb_version="${next_version}~git$(date -u +%Y%m%d%H%M%S).${GITHUB_SHA::7}"
+          fi
+          docker run --rm \
+            -e DEB_VERSION="$deb_version" \
+            -e RELEASE_LABEL="$release_label" \
+            -v "$PWD:/src" \
+            -w /src \
+            debian:trixie \
+            bash -c '
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends \
+                build-essential devscripts equivs file git rpm xz-utils
+              mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" pkg/debian/control
+              git config --global --add safe.directory /src
+              package_args=(--modules-dir build/precompiled-modules)
+              if [ -n "$DEB_VERSION" ]; then
+                package_args+=(--deb-version "$DEB_VERSION")
+              fi
+              python3 package.py "${package_args[@]}"
+              python3 package.py --src-pkg
+              mkdir -p dist-packages
+              version=$(python3 -c "from dupeguru.core import __version__; print(__version__)")
+              deb_file=$(find build -maxdepth 1 -name "dupeguru_*_amd64.deb" -print -quit)
+              cp "$deb_file" "dist-packages/dupeguru_${RELEASE_LABEL}_amd64.deb"
+              rpm_args=("$deb_file" --output-dir dist-packages)
+              if [ "$RELEASE_LABEL" = nightly ]; then
+                rpm_args+=(--output-name "dupeguru-nightly.x86_64.rpm")
+              fi
+              python3 pkg/rpm/build_rpm.py "${rpm_args[@]}"
+              cp "build/dupeguru-src-${version}.tar.xz" "dist-packages/dupeguru_${RELEASE_LABEL}.tar.xz"
+            '
+          sudo chown -R "$(id -u):$(id -g)" build dist-packages
+      - name: Sign Linux packages when a GPG key is available
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: bash pkg/sign_artifacts.sh dist-packages
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-linux
+          path: dist-packages/*
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-packages:
+    name: Windows ${{ matrix.bits }}-bit packages
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - architecture: x86
+            bits: "32"
+          - architecture: x64
+            bits: "64"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python ${{ env.PACKAGE_PYTHON_VERSION }} (${{ matrix.architecture }})
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PACKAGE_PYTHON_VERSION }}
+          architecture: ${{ matrix.architecture }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          cache-dependency-glob: pylock.toml
+      - name: Install dependencies
+        run: uv --preview-features pylock pip install --no-build --system --python python -r pylock.toml
+      - name: Build application resources
+        run: python build.py
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Build installer
+        run: python package.py
+      - name: Stage release files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bits = "${{ matrix.bits }}"
+          $version = (python -c "from dupeguru.core import __version__; print(__version__)").Trim()
+          New-Item -ItemType Directory -Path dist-packages -Force | Out-Null
+          if ($env:GITHUB_REF -like "refs/tags/*") { $releaseLabel = $version } else { $releaseLabel = "nightly" }
+          Copy-Item "dist/dupeGuru_win${bits}_${version}.exe" -Destination "dist-packages/dupeGuru_win${bits}_${releaseLabel}.exe"
+          Compress-Archive -Path "dist/dupeguru-win${bits}" -DestinationPath "dist-packages/dupeguru-win${bits}_${releaseLabel}.zip" -Force
+      - name: Sign Windows packages when a GPG key is available
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: bash pkg/sign_artifacts.sh dist-packages
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-windows-${{ matrix.bits }}
+          path: dist-packages/*
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-package:
+    name: macOS ${{ matrix.arch }} package
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: macos-15-intel
+            arch: x86_64
+          - os: macos-latest
+            arch: arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python ${{ env.PACKAGE_PYTHON_VERSION }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PACKAGE_PYTHON_VERSION }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          cache-dependency-glob: pylock.toml
+      - name: Install dependencies
+        run: uv --preview-features pylock pip install --no-build --system --python python -r pylock.toml
+      - name: Build application resources
+        run: python build.py
+      - name: Build application bundle
+        run: python package.py
+      - name: Sign and notarize when credentials are available
+        shell: bash
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MACOS_CERTIFICATE:-}" ]; then
+            echo "MACOS_CERTIFICATE is not set; skipping signing and notarization"
+            exit 0
+          fi
+          app_path=$(find dist -maxdepth 1 -name '*.app' -print -quit)
+          keychain_password=$(uuidgen)
+          keychain_path="$RUNNER_TEMP/build.keychain-db"
+          printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$keychain_password" "$keychain_path"
+          security set-keychain-settings -lut 21600 "$keychain_path"
+          security unlock-keychain -p "$keychain_password" "$keychain_path"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain_path" -P "${MACOS_CERTIFICATE_PASSWORD:-}" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain_path"
+          existing_keychains=()
+          while IFS= read -r keychain; do
+            keychain=$(printf '%s' "$keychain" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"//' -e 's/"$//')
+            existing_keychains+=("$keychain")
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$keychain_path" "${existing_keychains[@]}"
+          identity="${MACOS_SIGNING_IDENTITY:-}"
+          if [ -z "$identity" ]; then
+            identity=$(security find-identity -v -p codesigning "$keychain_path" | sed -n 's/.*"\(.*\)"/\1/p' | head -1)
+          fi
+          if [ -z "$identity" ]; then
+            echo "Unable to determine a codesigning identity"
+            exit 1
+          fi
+          codesign --force --deep --options runtime --timestamp --sign "$identity" "$app_path"
+          codesign --verify --deep --strict --verbose=2 "$app_path"
+          if [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]; then
+            ditto -c -k --keepParent "$app_path" "$RUNNER_TEMP/notarize.zip"
+            xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --wait
+            xcrun stapler staple "$app_path"
+            xcrun stapler validate "$app_path"
+          else
+            echo "Apple notarization credentials are not set; skipping notarization"
+          fi
+      - name: Stage release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_path=$(find dist -maxdepth 1 -name '*.app' -print -quit)
+          version=$(python -c 'from dupeguru.core import __version__; print(__version__)')
+          mkdir -p dist-packages
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            release_label="$version"
+          else
+            release_label="nightly"
+          fi
+          ditto -c -k --keepParent "$app_path" "dist-packages/dupeguru_macOS_Qt_${{ matrix.arch }}_${release_label}.zip"
+      - name: Sign macOS packages when a GPG key is available
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: bash pkg/sign_artifacts.sh dist-packages
+      - name: Upload macOS package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-macos-${{ matrix.arch }}
+          path: dist-packages/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish release artifacts
+    needs: [linux-packages, windows-packages, macos-package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download Linux packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-linux
+          path: release-artifacts/linux
+      - name: Download Windows x86 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-windows-32
+          path: release-artifacts/windows-32
+      - name: Download Windows x64 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-windows-64
+          path: release-artifacts/windows-64
+      - name: Download macOS x86_64 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-macos-x86_64
+          path: release-artifacts/macos-x86_64
+      - name: Download macOS arm64 packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: package-macos-arm64
+          path: release-artifacts/macos-arm64
+      - name: Verify release artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for artifact_dir in linux windows-32 windows-64 macos-x86_64 macos-arm64; do
+            if ! find "release-artifacts/$artifact_dir" -mindepth 1 -type f -print -quit | grep -q .; then
+              echo "Missing or empty artifact directory: $artifact_dir"
+              exit 1
+            fi
+          done
+      - name: Verify release signatures when a GPG key is available
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "GPG_PRIVATE_KEY is not set; skipping signature verification"
+            exit 0
+          fi
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          verified_count=0
+          while IFS= read -r -d '' file; do
+            signature="${file}.sig"
+            if [ ! -f "$signature" ]; then
+              echo "Missing signature for $file"
+              exit 1
+            fi
+            gpg --batch --verify "$signature" "$file"
+            verified_count=$((verified_count + 1))
+          done < <(find release-artifacts -type f ! -name '*.sig' -print0)
+          if [ "$verified_count" -eq 0 ]; then
+            echo "No signed release files were produced"
+            exit 1
+          fi
+      - name: Upload release files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          release_tag="$GITHUB_REF_NAME"
+          if ! gh release view "$release_tag" >/dev/null 2>&1; then
+            gh release create "$release_tag" --target "$GITHUB_SHA" --title "$release_tag" --generate-notes
+          fi
+          mapfile -t release_files < <(find release-artifacts -type f -print)
+          if [ "${#release_files[@]}" -eq 0 ]; then
+            echo "No release files were produced"
+            exit 1
+          fi
+          gh release upload "$release_tag" "${release_files[@]}" --clobber
