@@ -39,7 +39,7 @@ dependencies = [
     "PyQt5 >=5.15.0,<6.0; sys_platform != 'linux'",
     "pywin32>=304; sys_platform == 'win32'",
     "semantic-version>=2.0.0,<3.0.0",
-    "xxhash>=3.0.0,<4.0.0",
+    "xxhash>=4.1.0,<4.2.0",
 ]
 
 [project.urls]
