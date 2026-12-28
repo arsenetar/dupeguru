@@ -1,0 +1,8 @@
+Document: dupeguru
+Title: dupeGuru User Guide
+Abstract: How to find and manage duplicate files with dupeGuru.
+Section: File Management
+
+Format: HTML
+Index: /usr/lib/dupeguru/help/en/index.html
+Files: /usr/lib/dupeguru/help/en/*.html

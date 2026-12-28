@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,9 +8,14 @@ dynamic = ["version"]
 description = "dupeGuru is a tool to find duplicate files on your computer."
 readme = "README.md"
 authors = [
+    {name = "Virgil Dupras"},
     {name = "Andrew Senetar", email = "arsenetar@voltaicideas.net"},
 ]
-license = {text = "GPL-3.0-only"}
+maintainers = [
+    {name = "Andrew Senetar", email = "arsenetar@voltaicideas.net"},
+]
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "dupeguru/hscommon/LICENSE"]
 requires-python = ">=3.10"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -38,7 +43,9 @@ dependencies = [
 ]
 
 [project.urls]
-"Bug Reports" = "https://github.com/arsenetar/dupeguru/issues"
+Homepage = "https://dupeguru.voltaicideas.net/"
+Repository = "https://github.com/arsenetar/dupeguru.git"
+Issues = "https://github.com/arsenetar/dupeguru/issues"
 
 [project.scripts]
 dupeguru = "run:main"
@@ -47,14 +54,12 @@ dupeguru = "run:main"
 build = [
     "polib>=1.1.0,<2.0.0",
     "sphinx>=5.3.0,<8.0.0",
-    # PyInstaller 5 needs pkg_resources, removed in setuptools 82.
-    "setuptools>=61,<82",
+    "setuptools>=77",
 ]
 test = ["pytest>=9,<10"]
 lint = ["ruff", "mypy"]
 package = [
-    "pyinstaller>=5.6,<6.0; sys_platform != 'linux' and python_version < '3.13'",
-    "pyinstaller>=6.10,<7.0; sys_platform != 'linux' and python_version >= '3.13'",
+    "pyinstaller>=6.10,<7.0; sys_platform != 'linux'",
 ]
 dev = [
     {include-group = "build"},
@@ -70,7 +75,6 @@ constraint-dependencies = ["PyQt5-Qt5==5.15.2; sys_platform == 'win32'"]
 [tool.setuptools]
 include-package-data = true
 py-modules = ["run"]
-license-files = ["LICENSE"]
 
 [tool.setuptools.dynamic]
 version = {attr = "dupeguru.core.__version__"}
