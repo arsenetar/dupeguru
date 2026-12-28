@@ -45,10 +45,6 @@ When running in a linux based environment the following system packages or equiv
 
 Note: On some linux systems pyrcc5 is not put on the path when installing python3-pyqt5, this will cause some issues with the resource files (and icons). These systems should have a respective pyqt5-dev-tools package, which should also be installed. The presence of pyrcc5 can be checked with `which pyrcc5`.  Debian based systems need the extra package, and Arch does not.
 
-To create packages the following are also needed:
-* python3-setuptools
-* debhelper
-
 ### Building with Make
 dupeGuru comes with a makefile that can be used to build and run:
 
@@ -63,19 +59,16 @@ dupeGuru comes with a makefile that can be used to build and run:
     $ python build.py
     $ python run.py
 
-### Generating Debian/Ubuntu package
-The lockfile includes the Python dependencies for packaging:
+### Generating a Debian package
+Use a distribution with the build dependencies listed in `pkg/debian/control`,
+such as Debian 13 (Trixie). Install those packages and `build-essential` with
+your package manager. From the repository root, run:
 
-    $ cd <dupeGuru directory>
-    $ python3 -m venv --system-site-packages ./env
-    $ source ./env/bin/activate
-    $ uv pip install -r pylock.toml
-    $ python build.py --clean
-    $ python package.py
+    $ /usr/bin/python3 package.py
 
-This can be made a one-liner (once in the directory) as:
-
-    $ bash -c "python3 -m venv --system-site-packages env && source env/bin/activate && uv pip install -r pylock.toml && python build.py --clean && python package.py"
+This builds the Qt resources, help, translations, and native extensions from source
+and writes the `.deb` to `build/`. No virtual environment, uv install, or separate
+application build is needed for this package.
 
 ## Running tests
 
