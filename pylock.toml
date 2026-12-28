@@ -849,9 +849,9 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/6a/23/8146aad7d88f4fc
 
 [[packages]]
 name = "send2trash"
-version = "1.8.3"
-sdist = { url = "https://files.pythonhosted.org/packages/fd/3a/aec9b02217bb79b87bbc1a21bc6abc51e3d5dcf65c30487ac96c0908c722/Send2Trash-1.8.3.tar.gz", upload-time = 2024-04-07T00:01:09Z, size = 17394, hashes = { sha256 = "b18e7a3966d99871aefeb00cfbcfdced55ce4871194810fc71f4aa484b953abf" } }
-wheels = [{ url = "https://files.pythonhosted.org/packages/40/b0/4562db6223154aa4e22f939003cb92514c79f3d4dccca3444253fd17f902/Send2Trash-1.8.3-py3-none-any.whl", upload-time = 2024-04-07T00:01:07Z, size = 18072, hashes = { sha256 = "0c31227e0bd08961c7665474a3d1ef7193929fedda4233843689baa056be46c9" } }]
+version = "2.2.0"
+sdist = { url = "https://files.pythonhosted.org/packages/aa/9c/41c11853a5fb67b4639993a628182d326ffe4327eb28a125d202fb49950f/send2trash-2.2.0.tar.gz", upload-time = 2026-11-12T00:35:19Z, size = 19703, hashes = { sha256 = "e0ac412073f7984288908d9d8b8d13c82be69a615bb513d948fa2f053447970a" } }
+wheels = [{ url = "https://files.pythonhosted.org/packages/b2/de/7a9e77bd4c5f6eb11d90eb75807c1e1f0ea54997b05ae86d6fc5fa080c04/send2trash-2.2.0-py3-none-any.whl", upload-time = 2026-11-12T00:35:18Z, size = 17436, hashes = { sha256 = "7f540296d59744fbf2f88b0d6f3a484af78c94d3c20e0875a4d5eed61aef037c" } }]
 
 [[packages]]
 name = "setuptools"
