@@ -1,3 +1,26 @@
 #!/usr/bin/make -f
+
+export NO_VENV = yes
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export PYBUILD_NAME = dupeguru
+export PYBUILD_SYSTEM = pyproject
+export PYBUILD_INSTALL_DIR = /usr/lib/dupeguru
+export PYBUILD_TEST_ARGS = dupeguru/core dupeguru/hscommon
+
 %:
-	dh $@
+	dh $@ --buildsystem=pybuild
+
+override_dh_auto_build:
+	$(MAKE) dupeguru/qt/dg_rc.py build/help i18n
+	PYTHONSAFEPATH=1 PYTHONPATH=/usr/share/dh-python dh_auto_build
+
+execute_after_dh_install:
+	rm -rf debian/dupeguru/usr/lib/dupeguru/dupeguru/core/pe/modules \
+		debian/dupeguru/usr/lib/dupeguru/dupeguru/qt/pe/modules \
+		debian/dupeguru/usr/lib/dupeguru/dupeguru/core/tests \
+		debian/dupeguru/usr/lib/dupeguru/dupeguru/hscommon/tests
+	rm -f debian/dupeguru/usr/bin/dupeguru
+	find debian/dupeguru/usr/lib/dupeguru/locale -type f ! -name '*.mo' -delete
+
+execute_after_dh_fixperms:
+	chmod +x debian/dupeguru/usr/lib/dupeguru/run.py

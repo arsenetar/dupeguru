@@ -1,8 +1,6 @@
-# Copyright 2017 Virgil Dupras
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2017 Virgil Dupras
+# SPDX-FileCopyrightText: 2017-2026 Andrew Senetar and dupeGuru contributors
 
 import compileall
 import json
@@ -19,8 +17,6 @@ import distro
 
 from dupeguru.hscommon.build import (
     build_debian_changelog,
-    copy,
-    copy_all,
     copy_packages,
     filereplace,
     get_module_version,
@@ -48,16 +44,12 @@ def check_loc_doc():
     return op.exists(LOCALE_DIR) and op.exists(HELP_DIR)
 
 
-def copy_files_to_package(destpath, packages, with_so):
-    # when with_so is true, we keep .so files in the package, and otherwise, we don't. We need this
-    # flag because when building debian src pkg, we *don't* want .so files (they're compiled later)
-    # and when we're packaging under Arch, we're packaging a binary package, so we want them.
+def copy_files_to_package(destpath, packages):
     if op.exists(destpath):
         shutil.rmtree(destpath)
     os.makedirs(destpath)
     shutil.copy(ENTRY_SCRIPT, op.join(destpath, ENTRY_SCRIPT))
-    extra_ignores = ["*.so"] if not with_so else None
-    copy_packages(packages, destpath, extra_ignores=extra_ignores)
+    copy_packages(packages, destpath)
     # include locale files if they are built otherwise exit as it will break
     # the localization
     if not check_loc_doc():
@@ -68,54 +60,40 @@ def copy_files_to_package(destpath, packages, with_so):
     compileall.compile_dir(destpath)
 
 
-def package_debian_distribution(distribution):
-    app_version = get_module_version("dupeguru.core")
-    version = "{}~{}".format(app_version, distribution)
-    destpath = op.join("build", "dupeguru-{}".format(version))
-    srcpath = op.join(destpath, "src")
-    packages = ["dupeguru", "send2trash"]
-    copy_files_to_package(srcpath, packages, with_so=False)
-    os.mkdir(op.join(destpath, "modules"))
-    copy_all(op.join("dupeguru", "core", "pe", "modules", "*.*"), op.join(destpath, "modules"))
-    copy(
-        op.join("dupeguru", "qt", "pe", "modules", "block.c"),
-        op.join(destpath, "modules", "block_qt.c"),
-    )
-    copy(
-        op.join("pkg", "debian", "build_pe_modules.py"),
-        op.join(destpath, "build_pe_modules.py"),
-    )
-    debdest = op.join(destpath, "debian")
-    debskel = op.join("pkg", "debian")
-    os.makedirs(debdest)
-    debopts = json.load(open(op.join(debskel, "dupeguru.json")))
-    for fn in ["compat", "copyright", "dirs", "rules", "source"]:
-        copy(op.join(debskel, fn), op.join(debdest, fn))
-    filereplace(op.join(debskel, "control"), op.join(debdest, "control"), **debopts)
-    filereplace(op.join(debskel, "Makefile"), op.join(destpath, "Makefile"), **debopts)
-    filereplace(op.join(debskel, "dupeguru.desktop"), op.join(debdest, "dupeguru.desktop"), **debopts)
-    changelogpath = op.join("help", "changelog")
-    changelog_dest = op.join(debdest, "changelog")
-    project_name = debopts["pkgname"]
-    from_version = "2.9.2"
-    build_debian_changelog(
-        changelogpath,
-        changelog_dest,
-        project_name,
-        from_version=from_version,
-        distribution=distribution,
-    )
-    shutil.copy(op.join("images", "dgse_logo_128.png"), srcpath)
-    os.chdir(destpath)
-    cmd = "dpkg-buildpackage -F -us -uc"
-    os.system(cmd)
-    os.chdir("../..")
-
-
 def package_debian():
     print("Packaging for Debian/Ubuntu")
-    for distribution in ["unstable"]:
-        package_debian_distribution(distribution)
+    destpath = op.join("build", f"dupeguru-{get_module_version('dupeguru.core')}")
+    ignore = shutil.ignore_patterns(
+        ".git",
+        ".venv",
+        "env*",
+        "venv",
+        "build",
+        "dist",
+        ".tox",
+        ".pybuild",
+        ".eggs",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        "__pycache__",
+        "*.pyc",
+        "*.so",
+        "*.mo",
+        "*.egg-info",
+        "dg_rc.py",
+    )
+    if op.exists(destpath):
+        shutil.rmtree(destpath)
+    shutil.copytree(".", destpath, ignore=ignore)
+    shutil.copytree(op.join("pkg", "debian"), op.join(destpath, "debian"))
+    build_debian_changelog(
+        op.join("help", "changelog"),
+        op.join(destpath, "debian", "changelog"),
+        "dupeguru",
+        from_version="2.9.2",
+    )
+    subprocess.run(["dpkg-buildpackage", "-us", "-uc", "-b"], cwd=destpath, check=True)
 
 
 def package_arch():
@@ -125,7 +103,7 @@ def package_arch():
     print("Packaging for Arch")
     srcpath = op.join("build", "dupeguru-arch")
     packages = ["dupeguru"]
-    copy_files_to_package(srcpath, packages, with_so=True)
+    copy_files_to_package(srcpath, packages)
     shutil.copy(op.join("images", "dgse_logo_128.png"), srcpath)
     debopts = json.load(open(op.join("pkg", "arch", "dupeguru.json")))
     filereplace(op.join("pkg", "arch", "dupeguru.desktop"), op.join(srcpath, "dupeguru.desktop"), **debopts)

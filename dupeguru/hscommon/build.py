@@ -1,10 +1,7 @@
-# Created By: Virgil Dupras
-# Created On: 2009-03-03
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2009 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 """This module is a collection of function to help in HS apps build process."""
 
@@ -18,7 +15,8 @@ import shutil
 import sys
 import tempfile
 from argparse import ArgumentParser
-from datetime import datetime
+from datetime import datetime, time, timezone
+from email.utils import format_datetime
 from subprocess import Popen
 from typing import Any, AnyStr, Callable, Dict, List, Union
 
@@ -225,57 +223,53 @@ def build_debian_changelog(
     changelogpath: os.PathLike,
     destfile: os.PathLike,
     pkgname: str,
-    from_version: Union[str, None] = None,
-    distribution: str = "precise",
-    fix_version: Union[str, None] = None,
+    from_version: str | None = None,
+    distribution: str = "unstable",
+    fix_version: str | None = None,
+    fix_date: datetime | None = None,
+    maintainer: str = "Andrew Senetar <arsenetar@voltaicideas.net>",
 ) -> None:
-    """Builds a debian changelog out of a YAML changelog.
+    """Build a Debian changelog from the user-facing changelog.
 
-    Use fix_version to patch the top changelog to that version (if, for example, there was a
-    packaging error and you need to quickly fix it)
+    ``fix_version`` and ``fix_date`` replace the newest entry's version and date, which allows
+    development snapshots to have increasing package versions without maintaining a second
+    changelog file.
     """
 
     def desc2list(desc):
-        # We take each item, enumerated with the '*' character, and transform it into a list.
         desc = desc.replace("\n", " ")
         desc = desc.replace("  ", " ")
         result = desc.split("*")
         return [s.strip() for s in result if s.strip()]
 
-    ENTRY_MODEL = (
-        "{pkg} ({version}) {distribution}; urgency=low\n\n{changes}\n "
-        "-- Virgil Dupras <hsoft@hardcoded.net>  {date}\n\n"
-    )
-    CHANGE_MODEL = "  * {description}\n"
+    entry_model = "{pkg} ({version}) {distribution}; urgency=medium\n\n{changes}\n -- {maintainer}  {date}\n\n"
+    change_model = "  * {description}\n"
     changelogs = read_changelog_file(changelogpath)
     if from_version:
-        # We only want logs from a particular version
         for index, log in enumerate(changelogs):
             if log["version"] == from_version:
                 changelogs = changelogs[: index + 1]
                 break
     if fix_version:
         changelogs[0]["version"] = fix_version
+    if fix_date:
+        changelogs[0]["date"] = fix_date
     rendered_logs = []
     for log in changelogs:
-        version = log["version"]
-        logdate = log["date"]
-        desc = log["description"]
-        rendered_date = logdate.strftime("%a, %d %b %Y 00:00:00 +0000")
-        rendered_descs = [CHANGE_MODEL.format(description=d) for d in desc2list(desc)]
-        changes = "".join(rendered_descs)
-        rendered_log = ENTRY_MODEL.format(
-            pkg=pkgname,
-            version=version,
-            changes=changes,
-            date=rendered_date,
-            distribution=distribution,
+        rendered_date = format_datetime(datetime.combine(log["date"], time.min, tzinfo=timezone.utc))
+        rendered_descs = [change_model.format(description=d) for d in desc2list(log["description"])]
+        rendered_logs.append(
+            entry_model.format(
+                pkg=pkgname,
+                version=log["version"],
+                changes="".join(rendered_descs),
+                date=rendered_date,
+                distribution=distribution,
+                maintainer=maintainer,
+            )
         )
-        rendered_logs.append(rendered_log)
-    result = "".join(rendered_logs)
-    fp = open(destfile, "w")
-    fp.write(result)
-    fp.close()
+    with open(destfile, "w", encoding="utf-8") as fp:
+        fp.write("".join(rendered_logs))
 
 
 re_changelog_header = re.compile(r"=== ([\d.b]*) \(([\d\-]*)\)")

@@ -1,0 +1,6 @@
+build/
+dupeGuru.egg-info/
+dupeguru/qt/dg_rc.py
+help/en/changelog.rst
+help/en/conf.py
+locale/*/LC_MESSAGES/*.mo
