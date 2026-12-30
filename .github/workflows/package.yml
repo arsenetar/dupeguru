@@ -348,7 +348,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 pkg/update_homebrew.py --output release-artifacts/dupeguru.rb
+          python3 pkg/update_homebrew.py --output release-artifacts/dupeguru.rb \
+            --version "$GITHUB_REF_NAME"
       - name: Upload release files
         shell: bash
         env:
