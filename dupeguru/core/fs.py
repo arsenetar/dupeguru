@@ -16,7 +16,7 @@ from math import floor
 from pathlib import Path
 from sys import platform
 from threading import Lock
-from typing import Any, AnyStr, Callable, Union
+from typing import AnyStr, Callable, Union
 
 from dupeguru.hscommon.util import get_file_ext, nonone
 
@@ -191,7 +191,7 @@ class FilesDB:
 
         return None
 
-    def put(self, path: Path, key: str, value: Any) -> None:
+    def put(self, path: Path, key: str, value: bytes | None) -> None:
         query = self.insert_queries.get(key)
         if query is None:
             raise ValueError(f"Invalid cache key: {key}")
@@ -230,7 +230,16 @@ filesdb = FilesDB()  # Singleton
 class File:
     """Represents a file and holds metadata to be used for scanning."""
 
-    INITIAL_INFO = {"size": 0, "mtime": 0, "digest": b"", "digest_partial": b"", "digest_samples": b""}
+    INITIAL_INFO: dict[str, object] = {
+        "size": 0,
+        "mtime": 0,
+        "digest": None,
+        "digest_partial": None,
+        "digest_samples": None,
+    }
+    digest: bytes | None
+    digest_partial: bytes | None
+    digest_samples: bytes | None
     # Slots for File make us save quite a bit of memory. In a memory test I've made with a lot of
     # files, I saved 35% memory usage with "unread" files (no _read_info() call) and gains become
     # even greater when we take into account read attributes (70%!). Yeah, it's worth it.
@@ -439,14 +448,17 @@ class Folder(File):
             # digest are always added up in the same order, but we also want a
             # different digest if a file gets moved in a different subdirectory.
 
-            def get_dir_digest_concat():
-                items = self._all_items()
-                items.sort(key=lambda f: f.path)
-                digests = [getattr(f, field) for f in items]
-                digests.extend(self._link_digest_parts())
-                return b"".join(digests)
-
-            digest = hasher(get_dir_digest_concat()).digest()
+            items = self._all_items()
+            items.sort(key=lambda f: f.path)
+            digests = []
+            for item in items:
+                digest = getattr(item, field)
+                if digest is None:
+                    setattr(self, field, None)
+                    return
+                digests.append(digest)
+            digests.extend(self._link_digest_parts())
+            digest = hasher(b"".join(digests)).digest()
             setattr(self, field, digest)
 
     @property

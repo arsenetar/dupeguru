@@ -1,10 +1,7 @@
-# Created By: Virgil Dupras
-# Created On: 2007/02/25
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2007 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
 import multiprocessing
@@ -249,8 +246,10 @@ def getmatches(pictures, cache_path, threshold, match_scaled=False, match_rotate
     for ref_id, other_id, percentage in myiter:
         ref = id2picture[ref_id]
         other = id2picture[other_id]
-        if percentage == 100 and ref.digest != other.digest:
-            percentage = 99
+        if percentage == 100:
+            ref_digest, other_digest = ref.digest, other.digest
+            if ref_digest is None or other_digest is None or ref_digest != other_digest:
+                percentage = 99
         if percentage >= threshold:
             ref.dimensions  # noqa: B018 -- pre-read dimensions for display in results
             other.dimensions  # noqa: B018 -- pre-read dimensions for display in results

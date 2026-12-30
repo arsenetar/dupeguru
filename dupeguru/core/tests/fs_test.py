@@ -11,6 +11,8 @@ from pathlib import Path
 import pytest
 
 from dupeguru.core import fs
+from dupeguru.core.engine import getmatches_by_contents
+from dupeguru.core.scanner import Scanner, ScanType
 from dupeguru.core.tests.directories_test import create_fake_fs, make_folder_link
 from dupeguru.hscommon.testutil import eq_
 
@@ -132,6 +134,79 @@ def test_folder_digests_include_links_without_following_them(tmpdir):
     digest = fs.Folder(first).digest
     target.joinpath("target.txt").write_bytes(b"changed target")
     eq_(fs.Folder(first).digest, digest)
+
+
+@pytest.fixture
+def digest_cache(monkeypatch):
+    db = fs.FilesDB()
+    db.connect(":memory:")
+    monkeypatch.setattr(fs, "filesdb", db)
+    yield db
+    db.close()
+
+
+def test_digest_lookup_stat_failure_does_not_match(tmp_path, monkeypatch, digest_cache):
+    for name in ("a", "b"):
+        (tmp_path / name).write_bytes(name.encode() * (4 * fs.CHUNK_SIZE))
+    files = fs.get_files(tmp_path)
+    for file in files:
+        file.is_ref = False
+    paths = {file.path for file in files}
+    stat = Path.stat
+
+    def failing_stat(path, *args, **kwargs):
+        if path in paths:
+            raise OSError("could not stat file")
+        return stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", failing_stat)
+
+    assert not getmatches_by_contents(files, bigsize=fs.MIN_FILE_SIZE)
+    for file in files:
+        assert file.digest is None
+        assert file.digest_partial is None
+        assert file.digest_samples is None
+
+
+def test_folders_with_unreadable_children_do_not_match(tmp_path, monkeypatch, digest_cache):
+    child_paths = set()
+    folders = []
+    for name in ("a", "b"):
+        path = tmp_path / name
+        path.mkdir()
+        child = path / "child"
+        child.write_bytes(name.encode())
+        child_paths.add(child)
+        folders.append(fs.Folder(path))
+    open_file = Path.open
+
+    def failing_open(path, *args, **kwargs):
+        if path in child_paths:
+            raise PermissionError("cannot read child")
+        return open_file(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", failing_open)
+    scanner = Scanner()
+    scanner.scan_type = ScanType.FOLDERS
+
+    assert not scanner.get_dupe_groups(folders)
+    for folder in folders:
+        for field in ("digest", "digest_partial", "digest_samples"):
+            assert getattr(folder, field) is None
+            assert object.__getattribute__(folder, field) is None
+
+
+def test_zero_byte_files_match_without_hashing(tmp_path, digest_cache):
+    for name in ("a", "b"):
+        (tmp_path / name).touch()
+    files = fs.get_files(tmp_path)
+    for file in files:
+        file.is_ref = False
+
+    assert len(getmatches_by_contents(files)) == 1
+    for file in files:
+        assert digest_cache.get(file.path, "digest") is None
+        assert digest_cache.get(file.path, "digest_partial") is None
 
 
 def test_updated_file_does_not_reuse_stale_digests(tmpdir):
