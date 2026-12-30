@@ -179,6 +179,19 @@ class Scanner:
         return result
 
     @staticmethod
+    def _apply_reference_assignment_path(start, partition_index, ref, parent_ref, parent_partition, assignments):
+        current_partition = partition_index
+        current_ref = ref
+        while True:
+            assignments[current_partition] = current_ref
+            if current_ref is start:
+                break
+            previous_partition = parent_ref[current_ref]
+            previous_ref = parent_partition[previous_partition]
+            current_partition = previous_partition
+            current_ref = previous_ref
+
+    @staticmethod
     def _augment_reference_assignment(start, compatible, assignments):
         parent_ref = {start: None}
         parent_partition = {}
@@ -202,16 +215,9 @@ class Scanner:
             parent_partition[partition_index] = ref
             occupant = assignments.get(partition_index)
             if occupant is None:
-                current_partition = partition_index
-                current_ref = ref
-                while True:
-                    assignments[current_partition] = current_ref
-                    if current_ref is start:
-                        break
-                    previous_partition = parent_ref[current_ref]
-                    previous_ref = parent_partition[previous_partition]
-                    current_partition = previous_partition
-                    current_ref = previous_ref
+                Scanner._apply_reference_assignment_path(
+                    start, partition_index, ref, parent_ref, parent_partition, assignments
+                )
                 return True
             if occupant not in seen_refs:
                 seen_refs.add(occupant)
@@ -243,7 +249,7 @@ class Scanner:
         if len(refs) > 1 and nonrefs:
             # Ref-ref matches are intentionally absent in the legacy pair representation, so only
             # one reference file can join a mixed exact group. Pick it deterministically.
-            selected_ref = sorted(refs, key=lambda f: str(f.path))[0]
+            selected_ref = min(refs, key=lambda f: str(f.path))
             for candidate in refs:
                 if self._tie_breaker(selected_ref, candidate):
                     selected_ref = candidate
