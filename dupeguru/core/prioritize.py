@@ -29,6 +29,9 @@ class CriterionCategory:
     def criteria_list(self):
         raise NotImplementedError()
 
+    def clear_cache(self):
+        pass
+
 
 class Criterion:
     def __init__(self, category, value):
@@ -75,6 +78,7 @@ class FolderCategory(ValueListCategory):
     def __init__(self, results):
         super().__init__(results)
         self._ancestors = {}
+        self._ancestors_by_folder = {}
 
     def extract_value(self, dupe):
         return dupe.folder_path
@@ -86,8 +90,15 @@ class FolderCategory(ValueListCategory):
         ancestors = self._ancestors.get(dupe)
         if ancestors is None:
             folder = self.extract_value(dupe)
-            ancestors = self._ancestors[dupe] = {folder, *folder.parents}
+            ancestors = self._ancestors_by_folder.get(folder)
+            if ancestors is None:
+                ancestors = self._ancestors_by_folder[folder] = {folder, *folder.parents}
+            self._ancestors[dupe] = ancestors
         return 0 if crit_value in ancestors else 1
+
+    def clear_cache(self):
+        self._ancestors.clear()
+        self._ancestors_by_folder.clear()
 
 
 class FilenameCategory(CriterionCategory):

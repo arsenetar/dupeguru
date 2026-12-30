@@ -2,10 +2,12 @@
 # SPDX-FileCopyrightText: 2026 Andrew Senetar and dupeGuru contributors
 
 from pathlib import PurePosixPath, PureWindowsPath
+from types import SimpleNamespace
 
 import pytest
 
-from dupeguru.core.prioritize import FolderCategory
+from dupeguru.core.gui.prioritize_dialog import PrioritizeDialog
+from dupeguru.core.prioritize import Criterion, FolderCategory
 
 
 class Dupe:
@@ -60,3 +62,40 @@ def test_folder_is_worked_out_once_per_dupe():
         for dupe in (photos, other):
             assert category.sort_key(dupe, path) == relative_to_answer(dupe.folder, path)
     assert photos.calls == other.calls == 1
+
+
+def test_dupes_in_the_same_folder_share_ancestor_set():
+    category = FolderCategory(results=None)
+    first = Dupe(PurePosixPath("/photos/2020"))
+    second = Dupe(PurePosixPath("/photos/2020"))
+    for dupe in (first, second):
+        assert category.sort_key(dupe, PurePosixPath("/photos")) == 0
+    assert category._ancestors[first] is category._ancestors[second]
+
+
+@pytest.mark.parametrize("outcome", ["success", "empty", "error"])
+def test_reprioritization_clears_folder_cache(outcome):
+    def reprioritize_groups(sort_key):
+        if outcome == "empty":
+            return
+        assert sort_key(Dupe(PurePosixPath("/photos/2020"))) == (0,)
+        assert category._ancestors
+        assert category._ancestors_by_folder
+        if outcome == "error":
+            raise RuntimeError("reprioritization failed")
+
+    app = SimpleNamespace(
+        results=None, _prioritization_categories=lambda: [FolderCategory], reprioritize_groups=reprioritize_groups
+    )
+    dialog = PrioritizeDialog(app)
+    (category,) = dialog.categories
+    dialog.prioritizations.append(Criterion(category, PurePosixPath("/photos")))
+
+    if outcome == "error":
+        with pytest.raises(RuntimeError, match="reprioritization failed"):
+            dialog.perform_reprioritization()
+    else:
+        dialog.perform_reprioritization()
+
+    assert not category._ancestors
+    assert not category._ancestors_by_folder
