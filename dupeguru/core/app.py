@@ -166,7 +166,7 @@ class DupeGuru(Broadcaster):
         self.stats_label = StatsLabel(self)
         self.result_table = None
         self.deletion_options = DeletionOptions()
-        self.progress_window = ProgressWindow(self._job_completed, self._job_error)
+        self.progress_window = ProgressWindow(self._job_completed, self._job_error, self._job_cancelled)
         children = [self.directory_tree, self.stats_label, self.details_panel]
         for child in children:
             child.connect()
@@ -397,6 +397,13 @@ class DupeGuru(Broadcaster):
                 else:
                     msg = tr("All marked files were successfully sent to Trash.")
                 self.view.show_message(msg)
+
+    def _job_cancelled(self, jobid):
+        if jobid == JobType.DELETE:
+            self._results_changed()
+            if self.results.problems:
+                self.problem_dialog.refresh()
+                self.view.show_problem_dialog()
 
     def _job_error(self, jobid, err):
         if jobid == JobType.LOAD:

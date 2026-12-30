@@ -272,3 +272,25 @@ def test_missing_files_skipped_from_batch_and_counted_once(tmp_path, monkeypatch
     eq_(app.results.problems, [])
     # Missing file did not get a replacement link.
     assert not missing.path.exists()
+
+
+def test_cancelled_delete_refreshes_result_table_via_progress_window(tmp_path, monkeypatch):
+    app = make_pairs(tmp_path, count=250)
+    app._results_changed()
+    eq_(len(app.result_table), 500)
+    dupes = list(app.results.dupes)
+    app.selected_dupes = [dupes[0], dupes[200]]
+    trash = FakeTrash()
+    job = RecordingJob(cancel_after_updates=1)
+    with pytest.raises(JobCancelled):
+        delete(app, trash, monkeypatch, job=job)
+    # Simulate ProgressWindow.pulse() finishing a cancelled DELETE job on the main thread.
+    app.progress_window.create_job()
+    app.progress_window.jobid = app_module.JobType.DELETE
+    app.progress_window._job_running = False
+    app.progress_window.job_cancelled = True
+    app.progress_window.pulse()
+    # Table rows and selected_dupes are refreshed so no stale rows remain.
+    eq_(len(app.result_table), 100)
+    eq_(app.selected_dupes, [dupes[200]])
+    eq_(app.without_ref(app.selected_dupes), [dupes[200]])
