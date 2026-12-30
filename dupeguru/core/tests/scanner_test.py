@@ -286,11 +286,37 @@ def test_content_scan_ignore_list_preserves_reference_preference(fake_fileexists
     assert copy_ref not in first_group
 
 
+def test_content_scan_ranks_references_lazily(fake_fileexists, monkeypatch):
+    comparison_count = 0
+    count_comparisons = Scanner._tie_breaker
+
+    def counting_tie_breaker(ref, dupe):
+        nonlocal comparison_count
+        comparison_count += 1
+        return count_comparisons(ref, dupe)
+
+    monkeypatch.setattr(Scanner, "_tie_breaker", staticmethod(counting_tie_breaker))
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    normal = no("normal", path="n")
+    refs = [no("file", path=f"p{i}") for i in range(80)]
+    files = [normal] + refs
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    for f in refs:
+        f.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(refs[-1].path), str(normal.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(1, len(groups))
+    assert comparison_count < 200
+
+
 def test_reference_preference_keeps_original_before_numbered_copy():
     original = no("file", path="pa")
     numbered = no("file1", path="p/pb")
     deeper = no("other", path="p/pc")
-    ordered = Scanner()._order_refs_by_preference([original, numbered, deeper])
+    ordered = list(Scanner()._iter_refs_by_preference([original, numbered, deeper]))
     assert ordered.index(original) < ordered.index(numbered)
 
 

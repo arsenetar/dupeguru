@@ -166,17 +166,15 @@ class Scanner:
                 return
         partitions.append([f])
 
-    def _order_refs_by_preference(self, refs):
+    def _iter_refs_by_preference(self, refs):
         remaining = sorted(refs, key=lambda f: str(f.path))
-        result = []
         while remaining:
             selected_ref = remaining[0]
             for candidate in remaining[1:]:
                 if self._tie_breaker(selected_ref, candidate):
                     selected_ref = candidate
             remaining.remove(selected_ref)
-            result.append(selected_ref)
-        return result
+            yield selected_ref
 
     @staticmethod
     def _apply_reference_assignment_path(start, partition_index, ref, parent_ref, parent_partition, assignments):
@@ -225,6 +223,16 @@ class Scanner:
                 stack.append((occupant, candidates_for(occupant)))
         return False
 
+    def _assign_refs_by_preference(self, refs, compatible, assignments, target_count, skipped_refs=frozenset()):
+        ref_iterator = self._iter_refs_by_preference(refs)
+        while len(assignments) < target_count:
+            try:
+                ref = next(ref_iterator)
+            except StopIteration:
+                break
+            if ref not in skipped_refs and compatible[ref]:
+                self._augment_reference_assignment(ref, compatible, assignments)
+
     def _assign_refs_to_exact_partitions(self, refs, ignored, partitions):
         compatible = {}
         for ref in refs:
@@ -235,7 +243,6 @@ class Scanner:
                 if not any(str(other.path) in conflicts for other in partition)
             ]
         eligible_refs = [ref for ref in refs if compatible[ref]]
-        preference_ordered_refs = self._order_refs_by_preference(eligible_refs)
         assignments = {}
         singleton_indexes = {index for index, partition in enumerate(partitions) if len(partition) == 1}
         singleton_compatible = {
@@ -244,14 +251,12 @@ class Scanner:
         # Reference-only groups are unactionable, and one reference per partition is enough. Singleton
         # partitions need a reference to remain visible, so cover them before adding references to
         # partitions that already contain duplicate normal files. The augmenting search is iterative
-        # so large ignore-partitioned scans can't hit recursion limits.
-        for ref in preference_ordered_refs:
-            if singleton_compatible[ref]:
-                self._augment_reference_assignment(ref, singleton_compatible, assignments)
+        # so large ignore-partitioned scans can't hit recursion limits. Preference selection is lazy:
+        # once every partition has a reference, the remaining references don't need to be ranked.
+        if singleton_indexes:
+            self._assign_refs_by_preference(eligible_refs, singleton_compatible, assignments, len(singleton_indexes))
         assigned_refs = set(assignments.values())
-        for ref in preference_ordered_refs:
-            if ref not in assigned_refs:
-                self._augment_reference_assignment(ref, compatible, assignments)
+        self._assign_refs_by_preference(eligible_refs, compatible, assignments, len(partitions), assigned_refs)
         for index, ref in assignments.items():
             partitions[index].append(ref)
 
