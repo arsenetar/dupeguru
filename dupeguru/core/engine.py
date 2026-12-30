@@ -282,7 +282,9 @@ def _bucket_by_digest(files, attrname):
         digest = getattr(f, attrname)
         if digest is not None:
             buckets[digest].append(f)
-    return [bucket for bucket in buckets.values() if len(bucket) > 1]
+    # Buckets containing only reference files can never produce actionable matches. Prune them
+    # before the next hashing stage so their files aren't read further.
+    return [bucket for bucket in buckets.values() if len(bucket) > 1 and any(not f.is_ref for f in bucket)]
 
 
 def _filesets_with_same_contents(same_size_files, bigsize):

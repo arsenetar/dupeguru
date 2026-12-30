@@ -595,6 +595,20 @@ class TestCaseGetMatchesByContents:
         eq_(getmatches_by_contents(f, bigsize=bigsize), [])
         eq_([o.digest_reads for o in f], [0, 0])
 
+    def test_reference_only_sample_groups_are_not_fully_hashed(self):
+        bigsize = 100 * 1024 * 1024
+        refs = [DigestCountingObject("ref0", size=bigsize + 1), DigestCountingObject("ref1", size=bigsize + 1)]
+        dupe = DigestCountingObject("dupe", size=bigsize + 1)
+        files = refs + [dupe]
+        for f in files:
+            f.digest_partial = "same partial"
+        for f in refs:
+            f.digest_samples = "reference samples"
+            f.is_ref = True
+        dupe.digest_samples = "different samples"
+        eq_(getmatches_by_contents(files, bigsize=bigsize), [])
+        eq_([f.digest_reads for f in refs], [0, 0])
+
     def test_big_files_that_differ_outside_the_samples_dont_match(self, tmpdir):
         # Real files, so that the partial digests and samples are really computed from them. They
         # differ in a single byte at 1 MiB, which neither the partial digest nor the samples cover.
