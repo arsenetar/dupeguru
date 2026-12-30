@@ -28,6 +28,29 @@ def add_fake_files_to_directories(directories, files):
 
 
 class TestCaseDupeGuru:
+    @pytest.mark.parametrize("template", [None, "", " \t"])
+    def test_custom_command_without_preference(self, monkeypatch, template):
+        dgapp = TestApp().app
+        monkeypatch.setattr(dgapp.view, "get_default", lambda key: template)
+        run = log_calls(lambda *_: b"")
+        monkeypatch.setattr(app, "run_custom_command", run)
+
+        dgapp.invoke_custom_command()
+
+        assert not run.calls
+        assert dgapp.view.messages == ["You have no custom command set up. Set it up in your preferences."]
+
+    def test_custom_command_without_selection(self, monkeypatch):
+        dgapp = TestApp().app
+        monkeypatch.setattr(dgapp.view, "get_default", lambda key: "tool %d")
+        run = log_calls(lambda *_: b"")
+        monkeypatch.setattr(app, "run_custom_command", run)
+
+        dgapp.invoke_custom_command()
+
+        assert not run.calls
+        assert not dgapp.view.messages
+
     def test_load_applies_saved_exclude_rule_before_building_directory_tree(self, tmp_path):
         root = tmp_path / "incoming"
         root.mkdir()
@@ -238,6 +261,34 @@ class TestCaseDupeGuruCleanEmptyDirs:
 
 
 class TestCaseDupeGuruWithResults:
+    def test_custom_command_uses_selected_duplicates_and_references(self, do_setup, monkeypatch):
+        monkeypatch.setattr(self.app.view, "get_default", lambda key: "tool %d %r")
+        calls = []
+        monkeypatch.setattr(app, "run_custom_command", lambda *args: calls.append(args) or b"")
+        self.app.selected_dupes = [self.objects[1], self.groups[1].ref]
+
+        self.app.invoke_custom_command()
+
+        assert calls == [
+            ("tool %d %r", str(self.objects[1].path), str(self.groups[0].ref.path)),
+            ("tool %d %r", str(self.groups[1].ref.path), str(self.groups[1].ref.path)),
+        ]
+        assert not self.app.view.messages
+
+    @pytest.mark.parametrize("error", [ValueError("invalid template"), FileNotFoundError("missing executable")])
+    def test_custom_command_reports_failure(self, do_setup, monkeypatch, error):
+        monkeypatch.setattr(self.app.view, "get_default", lambda key: "tool %d")
+        self.app.selected_dupes = [self.objects[1]]
+
+        def fail(*args):
+            raise error
+
+        monkeypatch.setattr(app, "run_custom_command", fail)
+
+        self.app.invoke_custom_command()
+
+        assert self.app.view.messages == [f"Could not run custom command: {error}"]
+
     @pytest.fixture
     def do_setup(self, request):
         app = TestApp()

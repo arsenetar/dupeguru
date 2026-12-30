@@ -7,15 +7,14 @@ import datetime
 import logging
 import os
 import os.path as op
-import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 from send2trash import send2trash
 
 from dupeguru.core import directories, export, fs, me, pe, prioritize, results, se
+from dupeguru.core.custom_command import run_custom_command
 from dupeguru.core.exclude import ExcludeDict as ExcludeList
 from dupeguru.core.gui.deletion_options import DeletionOptions
 from dupeguru.core.gui.details_panel import DetailsPanel
@@ -672,7 +671,7 @@ class DupeGuru(Broadcaster):
         If the dupe is a ref, ``%d`` and ``%r`` will be the same.
         """
         cmd = self.view.get_default("CustomCommand")
-        if not cmd:
+        if not cmd or not cmd.strip():
             msg = tr("You have no custom command set up. Set it up in your preferences.")
             self.view.show_message(msg)
             return
@@ -681,24 +680,13 @@ class DupeGuru(Broadcaster):
         dupes = self.selected_dupes
         refs = [self.results.get_group_of_duplicate(dupe).ref for dupe in dupes]
         for dupe, ref in zip(dupes, refs, strict=False):
-            dupe_cmd = cmd.replace("%d", str(dupe.path))
-            dupe_cmd = dupe_cmd.replace("%r", str(ref.path))
-            match = re.match(r'"([^"]+)"(.*)', dupe_cmd)
-            if match is not None:
-                # This code here is because subprocess. Popen doesn't seem to accept, under Windows,
-                # executable paths with spaces in it, *even* when they're enclosed in "". So this is
-                # a workaround to make the damn thing work.
-                exepath, args = match.groups()
-                path, exename = op.split(exepath)
-                p = subprocess.Popen(
-                    exename + args, shell=True, cwd=path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
-                )
-                output = p.stdout.read()
-                logging.info("Custom command %s %s: %s", exename, args, output)
-            else:
-                p = subprocess.Popen(dupe_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                output = p.stdout.read()
-                logging.info("Custom command %s: %s", dupe_cmd, output)
+            try:
+                output = run_custom_command(cmd, str(dupe.path), str(ref.path))
+            except (OSError, ValueError) as exc:
+                logging.warning("Custom command failed: %s", exc)
+                self.view.show_message(tr("Could not run custom command: {}").format(exc))
+                return
+            logging.info("Custom command %s: %s", cmd, output)
 
     def load(self):
         """Load the directory selection, exclude list and ignore list from appdata.
