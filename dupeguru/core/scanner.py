@@ -152,14 +152,17 @@ class Scanner:
         if not ignored:
             return [files]
         partitions = []
-        for f in files:
+        # Reference-only groups are unactionable. Place normal files first so a reference that
+        # conflicts with one of them never hides a valid duplicate behind another reference.
+        for f in sorted(files, key=lambda f: (f.is_ref, str(f.path))):
             conflicts = ignored.get(str(f.path), set())
             for partition in partitions:
                 if not any(str(other.path) in conflicts for other in partition):
                     partition.append(f)
                     break
             else:
-                partitions.append([f])
+                if not f.is_ref:
+                    partitions.append([f])
         return partitions
 
     def _limit_ref_files(self, files):
@@ -192,8 +195,8 @@ class Scanner:
         result = []
         for group in groups:
             for file_partition in self._exact_file_partitions(group):
-                file_partition = self._limit_ref_files(file_partition)
                 for files in self._partition_exact_files(file_partition, ignore_list):
+                    files = self._limit_ref_files(files)
                     if len(files) > 1:
                         result.append(engine.Group.from_exact_duplicates(files, group.exact_match_percentage))
         return result

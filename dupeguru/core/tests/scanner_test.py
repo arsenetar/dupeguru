@@ -166,6 +166,26 @@ def test_content_scan_ignore_list(fake_fileexists):
     assert files[2] in group
 
 
+def test_content_scan_ignore_list_keeps_nonconflicting_reference(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    refs = [no("ref0", path="p0"), no("ref1", path="p1")]
+    dupe = no("dupe", path="p2")
+    files = refs + [dupe]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    for f in refs:
+        f.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(refs[0].path), str(dupe.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(1, len(groups))
+    group = groups[0]
+    assert refs[0] not in group
+    assert refs[1] in group
+    assert dupe in group
+
+
 def test_content_scan_mix_file_kind(fake_fileexists):
     s = Scanner()
     s.scan_type = ScanType.CONTENTS
