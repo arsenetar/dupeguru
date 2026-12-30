@@ -155,15 +155,17 @@ class Scanner:
         # Reference-only groups are unactionable. Place normal files first so a reference that
         # conflicts with one of them never hides a valid duplicate behind another reference.
         for f in sorted(files, key=lambda f: (f.is_ref, str(f.path))):
-            conflicts = ignored.get(str(f.path), set())
-            for partition in partitions:
-                if not any(str(other.path) in conflicts for other in partition):
-                    partition.append(f)
-                    break
-            else:
-                if not f.is_ref:
-                    partitions.append([f])
+            Scanner._add_to_exact_partition(f, ignored.get(str(f.path), set()), partitions)
         return partitions
+
+    @staticmethod
+    def _add_to_exact_partition(f, conflicts, partitions):
+        for partition in partitions:
+            if not any(str(other.path) in conflicts for other in partition):
+                partition.append(f)
+                return
+        if not f.is_ref:
+            partitions.append([f])
 
     def _limit_ref_files(self, files):
         refs = [f for f in files if f.is_ref]
