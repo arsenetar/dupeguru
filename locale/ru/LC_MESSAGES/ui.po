@@ -93,8 +93,8 @@ msgid ""
 "Instead of sending files to trash, delete them directly. This option is "
 "usually used as a workaround when the normal deletion method doesn't work."
 msgstr ""
-"Удалить файлы с диска вместо отправки в Корзину. Используйте если нормальный"
-" метод удаления не работает."
+"Удалить файлы с диска вместо отправки в Корзину. Используйте, если "
+"нормальный метод удаления не работает."
 
 #: qt/deletion_options.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Proceed"
@@ -205,7 +205,7 @@ msgstr "Все файлы (*.*)"
 
 #: qt/directories_dialog.py:267 qt/result_window.py:311
 msgid "dupeGuru Results (*.dupeguru)"
-msgstr "Результаты dupeGuru (*. dupeguru)"
+msgstr "Результаты dupeGuru (*.dupeguru)"
 
 #: qt/directories_dialog.py:278
 msgid "Start a new scan"
@@ -256,7 +256,7 @@ msgstr "Теги для проверки:"
 
 #: qt/me/preferences_dialog.py:36 cocoa/en.lproj/Localizable.strings:0
 msgid "Track"
-msgstr "Трек"
+msgstr "Дорожка"
 
 #: qt/me/preferences_dialog.py:38 cocoa/en.lproj/Localizable.strings:0
 msgid "Artist"
@@ -323,7 +323,7 @@ msgstr "Уровень фильтрации:"
 
 #: qt/preferences_dialog.py:69
 msgid "More Results"
-msgstr "Дополнительные результаты"
+msgstr "Больше результатов"
 
 #: qt/preferences_dialog.py:74
 msgid "Fewer Results"
@@ -379,7 +379,7 @@ msgstr ""
 
 #: qt/problem_dialog.py:33 cocoa/en.lproj/Localizable.strings:0
 msgid "Problems!"
-msgstr "Проблемка!"
+msgstr "Проблема!"
 
 #: qt/problem_dialog.py:37 cocoa/en.lproj/Localizable.strings:0
 msgid ""
@@ -409,15 +409,15 @@ msgstr "Показать значения разницы"
 
 #: qt/result_window.py:60
 msgid "Send Marked to Recycle Bin..."
-msgstr "Переместить отмеченные в Корзину…"
+msgstr "Переместить отмеченные в Корзину..."
 
 #: qt/result_window.py:61 cocoa/en.lproj/Localizable.strings:0
 msgid "Move Marked to..."
-msgstr "Переместить отмеченные в…"
+msgstr "Переместить отмеченные в..."
 
 #: qt/result_window.py:62 cocoa/en.lproj/Localizable.strings:0
 msgid "Copy Marked to..."
-msgstr "Скопировать отмеченные в…"
+msgstr "Скопировать отмеченные в..."
 
 #: qt/result_window.py:63 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove Marked from Results"
@@ -477,7 +477,7 @@ msgstr "Экспорт в CSV"
 
 #: qt/result_window.py:89 cocoa/en.lproj/Localizable.strings:0
 msgid "Save Results..."
-msgstr "Сохранить результаты…"
+msgstr "Сохранить результаты..."
 
 #: qt/result_window.py:90 cocoa/en.lproj/Localizable.strings:0
 msgid "Invoke Custom Command"
@@ -509,15 +509,15 @@ msgstr "Значения разницы"
 
 #: qt/result_window.py:310 cocoa/en.lproj/Localizable.strings:0
 msgid "Select a file to save your results to"
-msgstr "Выберите файл, чтобы сохранить ваши результаты"
+msgstr "Выберите файл для сохранения результатов"
 
 #: qt/se/preferences_dialog.py:41
 msgid "Ignore files smaller than"
-msgstr "Игнорировать файлы меньше чем"
+msgstr "Игнорировать файлы меньше, чем"
 
 #: qt/se/preferences_dialog.py:52 cocoa/en.lproj/Localizable.strings:0
 msgid "KB"
-msgstr "КБ"
+msgstr "кБ"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "%@ Results"
@@ -798,7 +798,7 @@ msgstr ""
 
 #: qt\exclude_list_table.py:36
 msgid "Compilation error: "
-msgstr "Ошибка компиляции:"
+msgstr "Ошибка компиляции: "
 
 #: qt\pe\image_viewer.py:56
 msgid "Increase zoom"
@@ -835,7 +835,7 @@ msgstr "Переопределить значки темы на панели и�
 #: qt\pe\preferences_dialog.py:58
 msgid ""
 "Use our own internal icons instead of those provided by the theme engine"
-msgstr "Используйте внутренние значки вместо значков, встроенных в тему"
+msgstr "Использовать встроенные значки вместо значков, встроенных в тему"
 
 #: qt\pe\preferences_dialog.py:66
 msgid "Show scrollbars in image viewers"
@@ -965,7 +965,7 @@ msgstr ""
 
 #: qt\se\preferences_dialog.py:68
 msgid "Ignore files larger than"
-msgstr "Игнорировать файлы больше чем"
+msgstr "Игнорировать файлы больше, чем"
 
 #: qt\app.py:135 qt\app.py:293
 msgid "Clear Cache"
@@ -981,7 +981,7 @@ msgstr ""
 
 #: qt\app.py:299
 msgid "Cache cleared."
-msgstr "Кэш очищен "
+msgstr "Кэш очищен."
 
 #: qt\preferences_dialog.py:173
 msgid "Use dark style"
@@ -993,9 +993,7 @@ msgstr "Сохранить профиль сканирования"
 
 #: qt\preferences_dialog.py:242
 msgid "Profile the scan operation and save logs for optimization."
-msgstr ""
-"В папке установленной или портативной программы, есть папка Data в которую "
-"сохраняется логи и файл с раширением *.profile для оптимизации."
+msgstr "Настройте операцию сканирования и сохраните журналы для оптимизации."
 
 #: qt\preferences_dialog.py:246
 msgid "Logs located in: <a href=\"{}\">{}</a>"
@@ -1023,11 +1021,11 @@ msgstr "Под лицензией GPLv3"
 
 #: qt\about_box.py:68
 msgid "No update available."
-msgstr "У вас самая свежая версия"
+msgstr "Обновлений нет."
 
 #: qt\about_box.py:71
 msgid "New version {} available, download <a href=\"{}\">here</a>."
-msgstr "Обнаружена новая {} версия, загружать <a href=\"{}\">тут</a>."
+msgstr "Обнаружена новая {} версия, загрузить <a href=\"{}\">тут</a>."
 
 #: qt\error_report_dialog.py:50
 msgid "Error Report"
