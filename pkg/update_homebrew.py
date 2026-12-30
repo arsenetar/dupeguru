@@ -116,7 +116,7 @@ def render(version: str, local_tarball: str | None) -> str:
         tarball_url = path.resolve().as_uri()
         tarball_sha256 = sha256_of_file(path)
     else:
-        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z.+-]*", version):
+        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._+-]*", version):
             raise SystemExit(f"Invalid version for release tarball URL: {version!r}")
         tarball_url = f"https://github.com/arsenetar/dupeguru/archive/refs/tags/{version}.tar.gz"
         tarball_sha256 = sha256_of_url(tarball_url)
