@@ -62,9 +62,8 @@ which fills in the release tarball URL/checksum and builds the Python resource b
 To test the formula from a local checkout, render it into a throwaway local tap:
 
     $ version=$(python3 -c 'import re; print(re.search(r"__version__\s*=\s*\"([^\"]+)\"", open("dupeguru/core/__init__.py").read()).group(1))')
-    $ git archive --format=tar.gz --prefix="dupeguru-$version/" -o /tmp/dupeguru-$version.tar.gz HEAD
+    $ git archive --format=tar.gz --prefix="dupeguru-$version/" -o dupeguru-$version.tar.gz HEAD
     $ brew tap-new local-test/dupeguru
-    $ python3 pkg/update_homebrew.py \
-        --output "$(brew --repository local-test/dupeguru)/Formula/dupeguru.rb" \
-        --local-tarball /tmp/dupeguru-$version.tar.gz
+    $ python3 pkg/update_homebrew.py --local-tarball dupeguru-$version.tar.gz \
+        > "$(brew --repository local-test/dupeguru)/Formula/dupeguru.rb"
     $ brew install --build-from-source local-test/dupeguru/dupeguru

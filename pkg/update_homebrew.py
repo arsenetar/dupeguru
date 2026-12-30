@@ -16,13 +16,16 @@ the installable formula so no Ruby editing is needed at release time:
   derived from pyproject.toml (excluding Homebrew-provided or non-macOS
   dependencies) plus build-time-only polib.
 
+The rendered formula is written to stdout; redirect it into place. The local
+tarball used for testing must live inside the current working directory.
+
 Usage:
 
     # Render the release formula (requires the tag to exist on GitHub):
-    python pkg/update_homebrew.py --output dupeguru.rb
+    python pkg/update_homebrew.py > dupeguru.rb
 
-    # Render against a local tarball for testing:
-    python pkg/update_homebrew.py --output dupeguru.rb --local-tarball /tmp/dupeguru.tar.gz
+    # Render against a local checkout tarball for testing:
+    python pkg/update_homebrew.py --local-tarball dupeguru-test.tar.gz > dupeguru.rb
 """
 
 import argparse
@@ -110,10 +113,12 @@ def sha256_of_file(path: Path) -> str:
 
 def render(version: str, local_tarball: str | None) -> str:
     if local_tarball is not None:
-        path = Path(local_tarball)
+        path = Path(local_tarball).resolve()
+        if not path.is_relative_to(Path.cwd()):
+            raise SystemExit("Local tarball must be inside the current working directory")
         if not path.is_file():
             raise SystemExit(f"Local tarball not found: {local_tarball}")
-        tarball_url = path.resolve().as_uri()
+        tarball_url = path.as_uri()
         tarball_sha256 = sha256_of_file(path)
     else:
         if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._+-]*", version):
@@ -145,13 +150,10 @@ def main() -> None:
         default=None,
         help="Render against a local checkout tarball (file://) for testing instead of the release tarball",
     )
-    parser.add_argument("--output", required=True, help="Path to write the rendered formula")
     args = parser.parse_args()
 
     version = args.version or project_version()
-    rendered = render(version, args.local_tarball)
-    Path(args.output).write_text(rendered)
-    print(f"Rendered {args.output} for dupeguru {version}")
+    print(render(version, args.local_tarball), end="")
 
 
 if __name__ == "__main__":
