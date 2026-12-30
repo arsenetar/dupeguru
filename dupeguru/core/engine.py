@@ -460,6 +460,7 @@ class Group:
         self.unordered.add(item)
         self._percentage = None
         self._matches_for_ref = None
+        self._refresh_exact_matches()
 
     def add_match(self, match):
         """Adds ``match`` to internal match list and possibly add duplicates to the group.

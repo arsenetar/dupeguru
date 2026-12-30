@@ -648,6 +648,13 @@ class TestCaseGetGroupsByContents:
         groups = getgroups_by_contents(files)
         eq_([2, 3], sorted(len(group) for group in groups))
 
+    def test_match_metadata_follows_added_member(self):
+        files = [no(f"dupe{i}") for i in range(3)]
+        group = Group.from_exact_duplicates(files[:2])
+        group.add_member(files[2])
+        eq_(2, len(group.matches))
+        eq_(100, group.get_match_of(files[2]).percentage)
+
     def test_match_metadata_follows_reference_switch(self):
         files = [no(f"dupe{i}") for i in range(3)]
         for f in files:
