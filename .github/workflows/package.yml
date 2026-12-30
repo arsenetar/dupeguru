@@ -344,6 +344,11 @@ jobs:
             echo "No signed release files were produced"
             exit 1
           fi
+      - name: Render Homebrew formula
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 pkg/update_homebrew.py --output release-artifacts/dupeguru.rb
       - name: Upload release files
         shell: bash
         env:

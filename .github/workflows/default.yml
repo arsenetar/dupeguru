@@ -69,26 +69,11 @@ jobs:
       - name: Build and test Homebrew formula
         run: |
           set -euo pipefail
-          tarball="$RUNNER_TEMP/dupeguru-4.4.0.tar.gz"
-          git archive --format=tar.gz --prefix=dupeguru-4.4.0/ -o "$tarball" HEAD
+          version=$(python3 -c 'import re; print(re.search(r"__version__\s*=\s*\"([^\"]+)\"", open("dupeguru/core/__init__.py").read()).group(1))')
+          tarball="$RUNNER_TEMP/dupeguru-$version.tar.gz"
+          git archive --format=tar.gz --prefix="dupeguru-$version/" -o "$tarball" HEAD
           sha=$(shasum -a 256 "$tarball" | awk '{print $1}')
           formula="$RUNNER_TEMP/dupeguru.rb"
-          ruby - "$tarball" "$sha" pkg/dupeguru.rb "$formula" <<'RUBY'
-          tarball, sha, source, destination = ARGV
-          text = File.read(source)
-          text = text.sub(
-            'url "https://github.com/arsenetar/dupeguru/archive/refs/tags/4.4.0.tar.gz"',
-            "url \"file://#{tarball}\"",
-          )
-          text = text.sub(
-            'sha256 "UPDATE_WITH_4.4.0_SOURCE_TARBALL_SHA256"',
-            "sha256 \"#{sha}\"",
-          )
-          text = text.sub(
-            '  license "GPL-3.0-only"',
-            "  version \"4.4.0\"\n  license \"GPL-3.0-only\"",
-          )
-          File.write(destination, text)
-          RUBY
+          python3 pkg/update_homebrew.py --output "$formula" --tarball-url "file://$tarball" --tarball-sha256 "$sha"
           brew install --build-from-source "$formula"
           brew test dupeguru

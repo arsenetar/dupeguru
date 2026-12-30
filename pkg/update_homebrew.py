@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Andrew Senetar and dupeGuru contributors
+
+"""Render the Homebrew formula from the template in pkg/homebrew/dupeguru.rb.
+
+The vendored file is a template with placeholder tokens; this script produces
+the installable formula so no Ruby editing is needed at release time:
+
+- __TARBALL_URL__ / __TARBALL_SHA256__: the release source tarball. By default
+  the GitHub archive for the current dupeguru.core version, downloaded and
+  hashed on the fly. CI passes a local file:// tarball to test the formula
+  from a checkout instead.
+- __RESOURCES__: Python resource blocks rebuilt from pylock.toml, so they
+  always match the locked dependency versions exactly. The package list is
+  derived from pyproject.toml (excluding Homebrew-provided or non-macOS
+  dependencies) plus build-time-only polib.
+
+Usage:
+
+    # Render the release formula (requires the tag to exist on GitHub):
+    python pkg/update_homebrew.py --output dupeguru.rb
+
+    # Render against a local tarball for testing:
+    python pkg/update_homebrew.py --output dupeguru.rb \
+        --tarball-url file:///tmp/dupeguru.tar.gz --tarball-sha256 <sha256>
+"""
+
+import argparse
+import hashlib
+import re
+import tomllib
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE_PATH = ROOT / "pkg" / "homebrew" / "dupeguru.rb"
+
+# Dependencies provided by Homebrew itself (pyqt@5) or irrelevant on macOS
+# (pywin32) are excluded; polib is added because build.py --loc needs it.
+BREW_PROVIDED = {"pyqt5", "pywin32"}
+EXTRA_PACKAGES = ["polib"]
+
+
+def normalize(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def project_version() -> str:
+    init = (ROOT / "dupeguru" / "core" / "__init__.py").read_text()
+    match = re.search(r'__version__\s*=\s*"([^"]+)"', init)
+    if not match:
+        raise SystemExit("Could not read __version__ from dupeguru/core/__init__.py")
+    return match.group(1)
+
+
+def dependency_names() -> list[str]:
+    with open(ROOT / "pyproject.toml", "rb") as fp:
+        pyproject = tomllib.load(fp)
+    names = []
+    for dep in pyproject["project"]["dependencies"]:
+        name = normalize(re.split(r"[<>=!~;\s\[]", dep, maxsplit=1)[0])
+        if name not in BREW_PROVIDED and name not in names:
+            names.append(name)
+    for extra in EXTRA_PACKAGES:
+        if extra not in names:
+            names.append(extra)
+    return sorted(names)
+
+
+def locked_resources() -> dict[str, tuple[str, str]]:
+    """Map normalized package name to (sdist url, sha256) from pylock.toml."""
+    with open(ROOT / "pylock.toml", "rb") as fp:
+        lock = tomllib.load(fp)
+    resources = {}
+    for package in lock["packages"]:
+        sdist = package.get("sdist")
+        if sdist and "sha256" in sdist.get("hashes", {}):
+            resources[normalize(package["name"])] = (sdist["url"], sdist["hashes"]["sha256"])
+    return resources
+
+
+def resource_blocks() -> str:
+    locked = locked_resources()
+    blocks = []
+    missing = []
+    for name in dependency_names():
+        if name not in locked:
+            missing.append(name)
+            continue
+        url, sha256 = locked[name]
+        blocks.append(f'  resource "{name}" do\n    url "{url}"\n    sha256 "{sha256}"\n  end')
+    if missing:
+        raise SystemExit(f"No locked sdist for dependencies: {', '.join(missing)}")
+    return "\n\n".join(blocks)
+
+
+def sha256_of_url(url: str) -> str:
+    digest = hashlib.sha256()
+    with urllib.request.urlopen(url) as response:
+        while chunk := response.read(1 << 20):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def render(version: str, tarball_url: str | None, tarball_sha256: str | None) -> str:
+    if tarball_url is None:
+        tarball_url = f"https://github.com/arsenetar/dupeguru/archive/refs/tags/{version}.tar.gz"
+    if tarball_sha256 is None:
+        tarball_sha256 = sha256_of_url(tarball_url)
+    text = TEMPLATE_PATH.read_text()
+    for token, value in (
+        ("__TARBALL_URL__", tarball_url),
+        ("__TARBALL_SHA256__", tarball_sha256),
+    ):
+        quoted = f'"{token}"'
+        if text.count(quoted) != 1:
+            raise SystemExit(f"Expected exactly one quoted {token} token in {TEMPLATE_PATH}")
+        text = text.replace(quoted, f'"{value}"')
+    lines = text.splitlines(keepends=True)
+    token_lines = [i for i, line in enumerate(lines) if line.strip() == "__RESOURCES__"]
+    if len(token_lines) != 1:
+        raise SystemExit(f"Expected exactly one __RESOURCES__ token in {TEMPLATE_PATH}")
+    lines[token_lines[0]] = resource_blocks() + "\n"
+    return "".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", default=None, help="Release version (default: dupeguru.core.__version__)")
+    parser.add_argument("--tarball-url", default=None, help="Override the source tarball URL (e.g. file:// for CI)")
+    parser.add_argument("--tarball-sha256", default=None, help="Override the source tarball sha256")
+    parser.add_argument("--output", required=True, help="Path to write the rendered formula")
+    args = parser.parse_args()
+
+    version = args.version or project_version()
+    rendered = render(version, args.tarball_url, args.tarball_sha256)
+    Path(args.output).write_text(rendered)
+    print(f"Rendered {args.output} for dupeguru {version}")
+
+
+if __name__ == "__main__":
+    main()
