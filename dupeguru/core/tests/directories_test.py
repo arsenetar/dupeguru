@@ -92,8 +92,9 @@ def test_add_path_when_path_is_already_there():
     d.add_path(p)
     with pytest.raises(AlreadyThereError):
         d.add_path(p)
+    subpath = p.joinpath("foobar")
     with pytest.raises(AlreadyThereError):
-        d.add_path(p.joinpath("foobar"))
+        d.add_path(subpath)
     eq_(1, len(d))
 
 
