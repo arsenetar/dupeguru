@@ -40,7 +40,7 @@ __RESOURCES__
     sphinx_site_packages = Language::Python.site_packages(python)
     ENV.prepend_path "PYTHONPATH", Formula["sphinx-doc"].opt_libexec/sphinx_site_packages
 
-    system Formula["pyqt@5"].opt_bin/"pyrcc5", "dupeguru/qt/dg.qrc", out: "dupeguru/qt/dg_rc.py"
+    system Formula["pyqt@5"].opt_bin/"pyrcc5", "dupeguru/qt/dg.qrc", "-o", "dupeguru/qt/dg_rc.py"
     system venv_python, "build.py", "--loc"
     system venv_python, "build.py", "--doc"
 
