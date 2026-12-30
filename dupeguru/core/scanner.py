@@ -162,21 +162,6 @@ class Scanner:
                 partitions.append([f])
         return partitions
 
-    def _limit_ref_files(self, files):
-        refs = [f for f in files if f.is_ref]
-        nonrefs = [f for f in files if not f.is_ref]
-        if len(refs) > 1 and nonrefs:
-            # Contents scans intentionally don't match reference files with each other. Keep one
-            # deterministic reference representative instead of adding every identical reference to
-            # the actionable group.
-            ordered_refs = sorted(refs, key=lambda f: str(f.path))
-            selected_ref = ordered_refs[0]
-            for candidate in ordered_refs[1:]:
-                if self._tie_breaker(selected_ref, candidate):
-                    selected_ref = candidate
-            return [selected_ref] + nonrefs
-        return files
-
     def _split_exact_groups(self, groups, ignore_list):
         result = []
         for group in groups:
@@ -192,7 +177,6 @@ class Scanner:
                     files_by_extension[get_file_ext(f.name)].append(f)
                 file_partitions = list(files_by_extension.values())
             for file_partition in file_partitions:
-                file_partition = self._limit_ref_files(file_partition)
                 for files in self._partition_exact_files(file_partition, ignore_list):
                     if len(files) > 1:
                         result.append(engine.Group.from_exact_duplicates(files, group.exact_match_percentage))

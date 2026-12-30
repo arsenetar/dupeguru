@@ -262,7 +262,12 @@ class Results(Markable):
                     percentage = int(group_elem.get("match_percentage", "100"))
                 except ValueError:
                     percentage = 100
-                group = engine.Group.from_exact_duplicates(dupes, percentage) if len(dupes) >= 2 else engine.Group()
+                if len(dupes) >= 2:
+                    group = engine.Group.from_exact_duplicates(dupes, percentage)
+                else:
+                    group = engine.Group()
+                    for dupe in dupes:
+                        group.add_member(dupe)
             else:
                 group = engine.Group()
                 for match_elem in group_elem.iter("match"):
@@ -278,7 +283,7 @@ class Results(Markable):
                 if (not group.matches) and (len(dupes) >= 2):
                     do_match(dupes[0], dupes[1:], group)
             group.prioritize(lambda x, dupes=dupes: dupes.index(x))
-            if len(group) > 1:
+            if len(group) != 0:
                 groups.append(group)
             j.add_progress()
         self.groups = groups
