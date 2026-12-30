@@ -178,6 +178,47 @@ class Scanner:
             result.append(selected_ref)
         return result
 
+    @staticmethod
+    def _augment_reference_assignment(start, compatible, assignments):
+        parent_ref = {start: None}
+        parent_partition = {}
+        seen_partitions = set()
+        seen_refs = {start}
+
+        def candidates_for(ref):
+            return iter(sorted(compatible[ref], key=lambda index: index in assignments))
+
+        stack = [(start, candidates_for(start))]
+        while stack:
+            ref, candidates = stack[-1]
+            try:
+                partition_index = next(candidates)
+            except StopIteration:
+                stack.pop()
+                continue
+            if partition_index in seen_partitions:
+                continue
+            seen_partitions.add(partition_index)
+            parent_partition[partition_index] = ref
+            occupant = assignments.get(partition_index)
+            if occupant is None:
+                current_partition = partition_index
+                current_ref = ref
+                while True:
+                    assignments[current_partition] = current_ref
+                    if current_ref is start:
+                        break
+                    previous_partition = parent_ref[current_ref]
+                    previous_ref = parent_partition[previous_partition]
+                    current_partition = previous_partition
+                    current_ref = previous_ref
+                return True
+            if occupant not in seen_refs:
+                seen_refs.add(occupant)
+                parent_ref[occupant] = partition_index
+                stack.append((occupant, candidates_for(occupant)))
+        return False
+
     def _assign_refs_to_exact_partitions(self, refs, ignored, partitions):
         compatible = {}
         for ref in refs:
@@ -187,17 +228,14 @@ class Scanner:
                 for index, partition in enumerate(partitions)
                 if not any(str(other.path) in conflicts for other in partition)
             ]
-        preference_order = {ref: index for index, ref in enumerate(self._order_refs_by_preference(refs))}
-        ordered_refs = sorted(refs, key=lambda ref: (len(compatible[ref]), preference_order[ref]))
-        used_partitions = set()
-        # Reference-only groups are unactionable, and one reference per partition is enough.
-        # Constrained references are placed first so spare references can cover later partitions.
-        for ref in ordered_refs:
-            for index in compatible[ref]:
-                if index not in used_partitions:
-                    partitions[index].append(ref)
-                    used_partitions.add(index)
-                    break
+        eligible_refs = [ref for ref in refs if compatible[ref]]
+        assignments = {}
+        # Reference-only groups are unactionable, and one reference per partition is enough. The
+        # augmenting search is iterative so large ignore-partitioned scans can't hit recursion limits.
+        for ref in self._order_refs_by_preference(eligible_refs):
+            self._augment_reference_assignment(ref, compatible, assignments)
+        for index, ref in assignments.items():
+            partitions[index].append(ref)
 
     def _limit_ref_files(self, files):
         refs = [f for f in files if f.is_ref]
