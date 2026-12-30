@@ -73,7 +73,10 @@ jobs:
           tarball="$RUNNER_TEMP/dupeguru-$version.tar.gz"
           git archive --format=tar.gz --prefix="dupeguru-$version/" -o "$tarball" HEAD
           sha=$(shasum -a 256 "$tarball" | awk '{print $1}')
-          formula="dupeguru.rb"
-          python3 pkg/update_homebrew.py --output "$formula" --tarball-url "file://$tarball" --tarball-sha256 "$sha"
-          brew install --build-from-source "./$formula"
-          brew test dupeguru
+          # Homebrew no longer supports installing formulae from file paths,
+          # so test through a throwaway local tap.
+          brew tap-new ci-test/dupeguru >/dev/null
+          tap_formula="$(brew --repository ci-test/dupeguru)/Formula/dupeguru.rb"
+          python3 pkg/update_homebrew.py --output "$tap_formula" --tarball-url "file://$tarball" --tarball-sha256 "$sha"
+          brew install --build-from-source ci-test/dupeguru/dupeguru
+          brew test ci-test/dupeguru/dupeguru

@@ -53,21 +53,19 @@ Run the test suite with tox or follow the [manual instructions](README.md#runnin
 [uv]: https://docs.astral.sh/uv/getting-started/installation/
 
 ### Homebrew
-Each release publishes a rendered Homebrew formula (`dupeguru.rb`) as a release asset. To install from it:
+Current Homebrew can only install formulae through a tap — installing formula files directly
+was removed upstream — so distribution happens through a tap repository rather than this repo.
+The formula here is a template at `pkg/homebrew/dupeguru.rb`, rendered by `pkg/update_homebrew.py`,
+which fills in the release tarball URL/checksum and builds the Python resource blocks from
+`pylock.toml`. Dependency updates and version bumps therefore require no manual formula edits.
 
-    $ curl -LO https://github.com/arsenetar/dupeguru/releases/latest/download/dupeguru.rb
-    $ brew install --build-from-source ./dupeguru.rb
-
-(Homebrew only accepts relative `./` paths for formula files, not absolute paths.)
-
-The formula itself is generated from the template at `pkg/homebrew/dupeguru.rb` by `pkg/update_homebrew.py`,
-which fills in the release tarball URL/checksum and builds the Python resource blocks from `pylock.toml`.
-Dependency updates and version bumps therefore require no manual formula edits. To test the formula from a
-local checkout, render it against a local tarball first:
+To test the formula from a local checkout, render it into a throwaway local tap:
 
     $ version=$(python3 -c 'import re; print(re.search(r"__version__\s*=\s*\"([^\"]+)\"", open("dupeguru/core/__init__.py").read()).group(1))')
     $ git archive --format=tar.gz --prefix="dupeguru-$version/" -o /tmp/dupeguru-$version.tar.gz HEAD
-    $ python3 pkg/update_homebrew.py --output dupeguru.rb \
+    $ brew tap-new local-test/dupeguru
+    $ python3 pkg/update_homebrew.py \
+        --output "$(brew --repository local-test/dupeguru)/Formula/dupeguru.rb" \
         --tarball-url "file:///tmp/dupeguru-$version.tar.gz" \
         --tarball-sha256 "$(shasum -a 256 /tmp/dupeguru-$version.tar.gz | awk '{print $1}')"
-    $ brew install --build-from-source ./dupeguru.rb
+    $ brew install --build-from-source local-test/dupeguru/dupeguru
