@@ -8,6 +8,8 @@ import typing
 from os import urandom
 from pathlib import Path
 
+import pytest
+
 from dupeguru.core import fs
 from dupeguru.core.tests.directories_test import create_fake_fs, make_folder_link
 from dupeguru.hscommon.testutil import eq_
@@ -147,5 +149,44 @@ def test_updated_file_does_not_reuse_stale_digests(tmpdir):
 
         eq_(db.get(path, "digest"), None)
         eq_(db.get(path, "digest_partial"), b"new partial digest")
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("ignore_mtime", [False, True])
+def test_filesdb_digest_keys(tmp_path, ignore_mtime):
+    db = fs.FilesDB()
+    db.connect(tmp_path / "digests.db")
+    db.ignore_mtime = ignore_mtime
+    try:
+        path = tmp_path / "file.test"
+        path.write_bytes(b"data")
+        digests = {"digest": b"full", "digest_partial": b"partial", "digest_samples": b"samples"}
+        for key, digest in digests.items():
+            assert db.get(path, key) is None
+            db.put(path, key, digest)
+        for key, digest in digests.items():
+            assert db.get(path, key) == digest
+
+        before = path.stat()
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 10_000_000_000))
+        for key, digest in digests.items():
+            assert db.get(path, key) == (digest if ignore_mtime else None)
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("ignore_mtime", [False, True])
+def test_filesdb_rejects_unknown_key(tmp_path, ignore_mtime):
+    db = fs.FilesDB()
+    db.connect(tmp_path / "digests.db")
+    db.ignore_mtime = ignore_mtime
+    try:
+        path = tmp_path / "file.test"
+        path.touch()
+        with pytest.raises(ValueError, match="Invalid cache key"):
+            db.get(path, "unknown")
+        with pytest.raises(ValueError, match="Invalid cache key"):
+            db.put(path, "unknown", b"digest")
     finally:
         db.close()

@@ -103,13 +103,35 @@ class FilesDB:
     create_table_query = """CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER,
         entry_dt DATETIME, digest BLOB, digest_partial BLOB, digest_samples BLOB)"""
     drop_table_query = "DROP TABLE IF EXISTS files;"
-    select_query = "SELECT {key} FROM files WHERE path=:path AND size=:size and mtime_ns=:mtime_ns"
-    select_query_ignore_mtime = "SELECT {key} FROM files WHERE path=:path AND size=:size"
-    insert_query = """
-        INSERT INTO files (path, size, mtime_ns, entry_dt, {key})
-        VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
-        ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'), {key}=:value;
-    """
+    select_queries = {
+        "digest": "SELECT digest FROM files WHERE path=:path AND size=:size AND mtime_ns=:mtime_ns",
+        "digest_partial": "SELECT digest_partial FROM files WHERE path=:path AND size=:size AND mtime_ns=:mtime_ns",
+        "digest_samples": "SELECT digest_samples FROM files WHERE path=:path AND size=:size AND mtime_ns=:mtime_ns",
+    }
+    select_queries_ignore_mtime = {
+        "digest": "SELECT digest FROM files WHERE path=:path AND size=:size",
+        "digest_partial": "SELECT digest_partial FROM files WHERE path=:path AND size=:size",
+        "digest_samples": "SELECT digest_samples FROM files WHERE path=:path AND size=:size",
+    }
+    insert_queries = {
+        "digest": """
+            INSERT INTO files (path, size, mtime_ns, entry_dt, digest)
+            VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
+            ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'), digest=:value
+        """,
+        "digest_partial": """
+            INSERT INTO files (path, size, mtime_ns, entry_dt, digest_partial)
+            VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
+            ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'),
+                digest_partial=:value
+        """,
+        "digest_samples": """
+            INSERT INTO files (path, size, mtime_ns, entry_dt, digest_samples)
+            VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
+            ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'),
+                digest_samples=:value
+        """,
+    }
 
     ignore_mtime = False
 
@@ -149,20 +171,16 @@ class FilesDB:
             conn.execute(self.create_table_query)
 
     def get(self, path: Path, key: str) -> Union[bytes, None]:
+        queries = self.select_queries_ignore_mtime if self.ignore_mtime else self.select_queries
+        query = queries.get(key)
+        if query is None:
+            raise ValueError(f"Invalid cache key: {key}")
         stat = path.stat()
         size = stat.st_size
         mtime_ns = stat.st_mtime_ns
         try:
             with self.conn as conn:
-                if self.ignore_mtime:
-                    cursor = conn.execute(
-                        self.select_query_ignore_mtime.format(key=key), {"path": str(path), "size": size}
-                    )
-                else:
-                    cursor = conn.execute(
-                        self.select_query.format(key=key),
-                        {"path": str(path), "size": size, "mtime_ns": mtime_ns},
-                    )
+                cursor = conn.execute(query, {"path": str(path), "size": size, "mtime_ns": mtime_ns})
                 result = cursor.fetchone()
                 cursor.close()
 
@@ -174,6 +192,9 @@ class FilesDB:
         return None
 
     def put(self, path: Path, key: str, value: Any) -> None:
+        query = self.insert_queries.get(key)
+        if query is None:
+            raise ValueError(f"Invalid cache key: {key}")
         stat = path.stat()
         size = stat.st_size
         mtime_ns = stat.st_mtime_ns
@@ -188,7 +209,7 @@ class FilesDB:
                         {"path": str(path)},
                     )
                 conn.execute(
-                    self.insert_query.format(key=key),
+                    query,
                     {"path": str(path), "size": size, "mtime_ns": mtime_ns, "value": value},
                 )
         except Exception as ex:
