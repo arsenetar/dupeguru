@@ -57,16 +57,23 @@ jobs:
       - name: Run tests
         run: |
           python -m pytest dupeguru/core dupeguru/hscommon
-  homebrew:
-    name: test (macos-latest, homebrew)
-    needs: [pre-commit]
-    runs-on: macos-latest
-    env:
-      QT_QPA_PLATFORM: offscreen
-      HOMEBREW_NO_AUTO_UPDATE: 1
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check for Homebrew-relevant changes
+        if: matrix.os == 'macos-latest'
+        id: homebrew-changes
+        run: |
+          git fetch --depth=50 origin master >/dev/null 2>&1 || true
+          # When the merge-base is unavailable, run the test to be safe.
+          if ! git merge-base origin/master HEAD >/dev/null 2>&1; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only origin/master...HEAD | grep -qE '^(pkg/homebrew/|pkg/update_homebrew\.py|pylock\.toml|pyproject\.toml|\.github/workflows/default\.yml)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build and test Homebrew formula
+        if: matrix.os == 'macos-latest' && steps.homebrew-changes.outputs.changed == 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           set -euo pipefail
           version=$(python3 -c 'import re; print(re.search(r"__version__\s*=\s*\"([^\"]+)\"", open("dupeguru/core/__init__.py").read()).group(1))')
