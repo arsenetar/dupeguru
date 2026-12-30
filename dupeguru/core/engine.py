@@ -285,6 +285,24 @@ def _bucket_by_digest(files, attrname):
     return [bucket for bucket in buckets.values() if len(bucket) > 1]
 
 
+def _filesets_with_same_contents(same_size_files, bigsize):
+    size = next(iter(same_size_files)).size
+    if size == 0:
+        # Zero length files are always the same, don't hash them.
+        return [list(same_size_files)]
+    filesets = []
+    for partial_matches in _bucket_by_digest(same_size_files, "digest_partial"):
+        if bigsize > 0 and size > bigsize:
+            # Samples can only tell that big files differ: files that differ outside the
+            # sampled parts have the same samples, so a match still needs the full digest.
+            sample_matches = _bucket_by_digest(partial_matches, "digest_samples")
+        else:
+            sample_matches = [partial_matches]
+        for files_with_matching_samples in sample_matches:
+            filesets.extend(_bucket_by_digest(files_with_matching_samples, "digest"))
+    return filesets
+
+
 def _process_content_filesets(files, bigsize, process_fileset, j):
     size2files = defaultdict(set)
     for f in files:
@@ -297,22 +315,7 @@ def _process_content_filesets(files, bigsize, process_fileset, j):
     group_count = 0
     for same_size_files in possible_matches:
         if not all(f.is_ref for f in same_size_files):
-            size = next(iter(same_size_files)).size
-            if size == 0:
-                # Zero length files are always the same, don't hash them.
-                filesets = [list(same_size_files)]
-            else:
-                filesets = []
-                for partial_matches in _bucket_by_digest(same_size_files, "digest_partial"):
-                    if bigsize > 0 and size > bigsize:
-                        # Samples can only tell that big files differ: files that differ outside the
-                        # sampled parts have the same samples, so a match still needs the full digest.
-                        sample_matches = _bucket_by_digest(partial_matches, "digest_samples")
-                    else:
-                        sample_matches = [partial_matches]
-                    for files_with_matching_samples in sample_matches:
-                        filesets.extend(_bucket_by_digest(files_with_matching_samples, "digest"))
-            for fileset in filesets:
+            for fileset in _filesets_with_same_contents(same_size_files, bigsize):
                 match_count += process_fileset(fileset)
         group_count += 1
         j.add_progress(desc=PROGRESS_MESSAGE % (match_count, group_count))

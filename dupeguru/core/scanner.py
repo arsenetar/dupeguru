@@ -162,21 +162,22 @@ class Scanner:
                 partitions.append([f])
         return partitions
 
+    def _exact_file_partitions(self, group):
+        group_files = list(group)
+        if self.include_exists_check:
+            # Files can disappear while their contents are being hashed.
+            group_files = [f for f in group_files if f.exists()]
+        if self.mix_file_kind:
+            return [group_files]
+        files_by_extension = defaultdict(list)
+        for f in group_files:
+            files_by_extension[get_file_ext(f.name)].append(f)
+        return list(files_by_extension.values())
+
     def _split_exact_groups(self, groups, ignore_list):
         result = []
         for group in groups:
-            group_files = list(group)
-            if self.include_exists_check:
-                # Files can disappear while their contents are being hashed.
-                group_files = [f for f in group_files if f.exists()]
-            if self.mix_file_kind:
-                file_partitions = [group_files]
-            else:
-                files_by_extension = defaultdict(list)
-                for f in group_files:
-                    files_by_extension[get_file_ext(f.name)].append(f)
-                file_partitions = list(files_by_extension.values())
-            for file_partition in file_partitions:
+            for file_partition in self._exact_file_partitions(group):
                 for files in self._partition_exact_files(file_partition, ignore_list):
                     if len(files) > 1:
                         result.append(engine.Group.from_exact_duplicates(files, group.exact_match_percentage))
