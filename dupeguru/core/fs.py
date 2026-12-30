@@ -179,6 +179,14 @@ class FilesDB:
         mtime_ns = stat.st_mtime_ns
         try:
             with self.lock, self.conn as conn:
+                row = conn.execute("SELECT size, mtime_ns FROM files WHERE path=:path", {"path": str(path)}).fetchone()
+                if row and (row[0] != size or (row[1] != mtime_ns and not self.ignore_mtime)):
+                    # All digest types share one row. Updating that row for one type must not make
+                    # the other types look current for a changed file.
+                    conn.execute(
+                        "UPDATE files SET digest=NULL, digest_partial=NULL, digest_samples=NULL WHERE path=:path",
+                        {"path": str(path)},
+                    )
                 conn.execute(
                     self.insert_query.format(key=key),
                     {"path": str(path), "size": size, "mtime_ns": mtime_ns, "value": value},

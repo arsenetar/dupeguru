@@ -1,11 +1,9 @@
-# Created By: Virgil Dupras
-# Created On: 2009-10-23
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2009 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
+import os
 import typing
 from os import urandom
 from pathlib import Path
@@ -110,3 +108,22 @@ def test_has_file_attrs(tmpdir):
     b = fs.Folder(Path(str(tmpdir)))
     assert b.mtime > 0
     eq_(b.extension, "")
+
+
+def test_updated_file_does_not_reuse_stale_digests(tmpdir):
+    db = fs.FilesDB()
+    db.connect(str(tmpdir.join("digests.db")))
+    try:
+        path = Path(str(tmpdir.join("file.test")))
+        path.write_bytes(b"old")
+        db.put(path, "digest", b"old digest")
+
+        old_stat = path.stat()
+        path.write_bytes(b"new")
+        os.utime(path, ns=(old_stat.st_atime_ns + 1, old_stat.st_mtime_ns + 1))
+        db.put(path, "digest_partial", b"new partial digest")
+
+        eq_(db.get(path, "digest"), None)
+        eq_(db.get(path, "digest_partial"), b"new partial digest")
+    finally:
+        db.close()
