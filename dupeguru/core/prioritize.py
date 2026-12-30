@@ -1,10 +1,8 @@
 # Created By: Virgil Dupras
 # Created On: 2011/09/07
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 from dupeguru.hscommon.trans import tr, trget
 from dupeguru.hscommon.util import dedupe, flatten, rem_file_ext
@@ -74,6 +72,10 @@ class KindCategory(ValueListCategory):
 class FolderCategory(ValueListCategory):
     NAME = coltr("Folder")
 
+    def __init__(self, results):
+        super().__init__(results)
+        self._ancestors = {}
+
     def extract_value(self, dupe):
         return dupe.folder_path
 
@@ -81,13 +83,11 @@ class FolderCategory(ValueListCategory):
         return str(value)
 
     def sort_key(self, dupe, crit_value):
-        value = self.extract_value(dupe)
-        # This is instead of using is_relative_to() which was added in py 3.9
-        try:
-            value.relative_to(crit_value)
-        except ValueError:
-            return 1
-        return 0
+        ancestors = self._ancestors.get(dupe)
+        if ancestors is None:
+            folder = self.extract_value(dupe)
+            ancestors = self._ancestors[dupe] = {folder, *folder.parents}
+        return 0 if crit_value in ancestors else 1
 
 
 class FilenameCategory(CriterionCategory):
