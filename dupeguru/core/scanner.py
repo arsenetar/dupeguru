@@ -249,12 +249,8 @@ class Scanner:
                 self._augment_reference_assignment(ref, singleton_compatible, assignments)
         assigned_refs = set(assignments.values())
         for ref in preference_ordered_refs:
-            if ref in assigned_refs:
-                continue
-            for index in compatible[ref]:
-                if index not in assignments:
-                    assignments[index] = ref
-                    break
+            if ref not in assigned_refs:
+                self._augment_reference_assignment(ref, compatible, assignments)
         for index, ref in assignments.items():
             partitions[index].append(ref)
 

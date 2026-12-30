@@ -246,6 +246,27 @@ def test_content_scan_ignore_list_prioritizes_singleton_reference_coverage(fake_
     assert any(first_multi in group and second_multi in group for group in groups)
 
 
+def test_content_scan_ignore_list_reassigns_references_across_multi_file_partitions(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    first_partition = [no("dupe", path="a0"), no("dupe", path="a1")]
+    second_partition = [no("dupe", path="b0"), no("dupe", path="b1")]
+    flexible_ref = no("ref0", path="p0")
+    constrained_ref = no("ref1", path="p1")
+    files = first_partition + second_partition + [flexible_ref, constrained_ref]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    flexible_ref.is_ref = constrained_ref.is_ref = True
+    ignore_list = IgnoreList()
+    for first in first_partition:
+        for second in second_partition:
+            ignore_list.ignore(str(first.path), str(second.path))
+    ignore_list.ignore(str(constrained_ref.path), str(second_partition[0].path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    assert any(flexible_ref in group for group in groups)
+    assert any(constrained_ref in group for group in groups)
+
+
 def test_content_scan_ignore_list_preserves_reference_preference(fake_fileexists):
     s = Scanner()
     s.scan_type = ScanType.CONTENTS
