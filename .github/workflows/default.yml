@@ -57,27 +57,8 @@ jobs:
       - name: Run tests
         run: |
           python -m pytest dupeguru/core dupeguru/hscommon
-      - name: Check for Homebrew-relevant changes
-        if: matrix.os == 'macos-latest'
-        id: homebrew-changes
-        run: |
-          git fetch --depth=50 origin master >/dev/null 2>&1 || true
-          # Compare pull requests against master and master pushes against
-          # the previous commit; when in doubt, run the test to be safe.
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            range="origin/master...HEAD"
-          else
-            range="${{ github.event.before }}..HEAD"
-          fi
-          if ! git rev-parse "$range" >/dev/null 2>&1 || { [ "${{ github.event_name }}" = "pull_request" ] && ! git merge-base origin/master HEAD >/dev/null 2>&1; }; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$range" | grep -qE '^(pkg/homebrew/|pkg/update_homebrew\.py|pylock\.toml|pyproject\.toml|\.github/workflows/default\.yml)'; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
       - name: Build and test Homebrew formula
-        if: matrix.os == 'macos-latest' && steps.homebrew-changes.outputs.changed == 'true'
+        if: matrix.os == 'macos-latest'
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
