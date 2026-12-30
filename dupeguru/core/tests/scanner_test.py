@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from dupeguru.core import fs
-from dupeguru.core.engine import Match, getwords
+from dupeguru.core import engine, fs
+from dupeguru.core.engine import getwords
 from dupeguru.core.ignore import IgnoreList
 from dupeguru.core.me.scanner import ScannerME
 from dupeguru.core.scanner import Scanner, ScanType, remove_dupe_paths
@@ -132,6 +132,52 @@ def test_content_scan(fake_fileexists):
     eq_(len(r), 1)
     eq_(len(r[0]), 2)
     eq_(s.discarded_file_count, 0)  # don't count the different digest as discarded!
+
+
+def test_content_scan_makes_single_group_for_multiple_duplicates(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    files = [no(f"dupe{i}", path=f"p{i}") for i in range(4)]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    groups = s.get_dupe_groups(files)
+    eq_(1, len(groups))
+    group = groups[0]
+    eq_(4, len(group))
+    eq_(3, len(group.matches))
+    assert all(f in group for f in files)
+    eq_(100, group.percentage)
+
+
+def test_content_scan_ignore_list(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    files = [no(f"dupe{i}", path=f"p{i}") for i in range(3)]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(files[0].path), str(files[1].path))
+    ignore_list.ignore(str(files[0].path), str(files[2].path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(1, len(groups))
+    group = groups[0]
+    assert files[0] not in group
+    assert files[1] in group
+    assert files[2] in group
+
+
+def test_content_scan_mix_file_kind(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    s.mix_file_kind = False
+    files = [no("dupe0.1", path="p0"), no("dupe1.1", path="p1"), no("dupe2.2", path="p2"), no("dupe3.2", path="p3")]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    groups = s.get_dupe_groups(files)
+    eq_(2, len(groups))
+    eq_([2, 2], sorted(len(group) for group in groups))
+    for group in groups:
+        eq_(1, len({f.name.rsplit(".", 1)[1] for f in group}))
 
 
 def test_content_scan_compare_sizes_first(fake_fileexists):
@@ -580,11 +626,10 @@ def test_partial_group_match(fake_fileexists):
     eq_(s.discarded_file_count, 1)
 
 
-def test_dont_group_files_that_dont_exist(tmpdir):
+def test_dont_group_files_that_dont_exist(tmpdir, monkeypatch):
     # when creating groups, check that files exist first. It's possible that these files have
     # been moved during the scan by the user.
-    # In this test, we have to delete one of the files between the get_matches() part and the
-    # get_groups() part.
+    # In this test, we have to delete one of the files between content scanning and group filtering.
     s = Scanner()
     s.scan_type = ScanType.CONTENTS
     p = Path(str(tmpdir))
@@ -594,11 +639,11 @@ def test_dont_group_files_that_dont_exist(tmpdir):
         fp.write("foo")
     file1, file2 = fs.get_files(p)
 
-    def getmatches(*args, **kw):
+    def getgroups_by_contents(*args, **kw):
         file2.path.unlink()
-        return [Match(file1, file2, 100)]
+        return [engine.Group.from_exact_duplicates([file1, file2])]
 
-    s._getmatches = getmatches
+    monkeypatch.setattr("dupeguru.core.scanner.engine.getgroups_by_contents", getgroups_by_contents)
 
     assert not s.get_dupe_groups([file1, file2])
 
@@ -662,7 +707,12 @@ def test_dont_count_ref_files_as_discarded(fake_fileexists):
     o3.digest = o3.digest_partial = o3.digest_samples = "foobar"
     o1.is_ref = True
     o2.is_ref = True
-    eq_(len(s.get_dupe_groups([o1, o2, o3])), 1)
+    groups = s.get_dupe_groups([o1, o2, o3])
+    eq_(len(groups), 1)
+    eq_(len(groups[0]), 2)
+    assert o1 in groups[0]
+    assert o2 not in groups[0]
+    assert o3 in groups[0]
     eq_(s.discarded_file_count, 0)
 
 

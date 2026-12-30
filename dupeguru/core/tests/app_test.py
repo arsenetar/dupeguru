@@ -160,6 +160,23 @@ class TestCaseDupeGuru:
         add_fake_files_to_directories(app.directories, [f1, f2])
         app.start_scanning()  # no exception
 
+    def test_contents_scan_returns_single_multi_file_group(self, tmpdir, monkeypatch):
+        tmppath = Path(str(tmpdir))
+        for index in range(4):
+            tmppath.joinpath(f"dupe{index}").write_text("foo")
+        tmppath.joinpath("different").write_text("bar")
+        dgapp = TestApp().app
+        monkeypatch.setattr(dgapp.progress_window, "run_threaded", lambda target, args: target(*args))
+        dgapp.directories.add_path(tmppath)
+        dgapp.options["scan_type"] = ScanType.CONTENTS
+        dgapp.start_scanning()
+        eq_(1, len(dgapp.results.groups))
+        group = dgapp.results.groups[0]
+        eq_(4, len(group))
+        eq_(3, len(group.matches))
+        dgapp.results.mark_all()
+        eq_(3, dgapp.results.mark_count)
+
     @pytest.mark.skipif("not hasattr(os, 'link')")
     def test_ignore_hardlink_matches(self, tmpdir):
         # If the ignore_hardlink_matches option is set, don't match files hardlinking to the same

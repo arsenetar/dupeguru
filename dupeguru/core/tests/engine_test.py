@@ -18,6 +18,7 @@ from dupeguru.core.engine import (
     get_groups,
     get_match,
     getfields,
+    getgroups_by_contents,
     getmatches,
     getmatches_by_contents,
     getwords,
@@ -609,6 +610,54 @@ class TestCaseGetMatchesByContents:
         eq_(files[0].digest_partial, files[1].digest_partial)
         eq_(files[0].digest_samples, files[1].digest_samples)
         eq_(getmatches_by_contents(files, bigsize=1024 * 1024), [])
+
+
+class TestCaseGetGroupsByContents:
+    def test_multiple_identical_files_are_one_group(self):
+        files = [no(f"dupe{i}") for i in range(4)]
+        for f in files:
+            f.digest = f.digest_partial = f.digest_samples = "same"
+        groups = getgroups_by_contents(files)
+        eq_(1, len(groups))
+        group = groups[0]
+        eq_(4, len(group))
+        eq_(3, len(group.matches))
+        assert group.is_exact
+        eq_(100, group.percentage)
+
+    def test_separate_digest_groups(self):
+        files = [no(f"dupe{i}") for i in range(5)]
+        for f in files[:3]:
+            f.digest = f.digest_partial = f.digest_samples = "same"
+        for f in files[3:]:
+            f.digest = f.digest_partial = f.digest_samples = "other"
+        groups = getgroups_by_contents(files)
+        eq_([2, 3], sorted(len(group) for group in groups))
+
+    def test_match_metadata_follows_reference_switch(self):
+        files = [no(f"dupe{i}") for i in range(3)]
+        for f in files:
+            f.digest = f.digest_partial = f.digest_samples = "same"
+        group = getgroups_by_contents(files)[0]
+        group.prioritize(lambda x: x.name)
+        group.switch_ref(group.dupes[0])
+        eq_(2, len(group.matches))
+        for dupe in group.dupes:
+            match = group.get_match_of(dupe)
+            assert group.ref in match
+            assert dupe in match
+            eq_(100, match.percentage)
+
+    def test_match_metadata_follows_ref_removal(self):
+        files = [no(f"dupe{i}") for i in range(3)]
+        for f in files:
+            f.digest = f.digest_partial = f.digest_samples = "same"
+        group = getgroups_by_contents(files)[0]
+        group.remove_dupe(group.ref)
+        eq_(2, len(group))
+        eq_(1, len(group.matches))
+        for dupe in group.dupes:
+            assert group.ref in group.get_match_of(dupe)
 
 
 class TestCaseGroup:

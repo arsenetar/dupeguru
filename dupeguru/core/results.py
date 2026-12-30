@@ -243,7 +243,6 @@ class Results(Markable):
         groups = []
         marked = set()
         for group_elem in j.iter_with_progress(group_elems, every=100):
-            group = engine.Group()
             dupes = []
             for file_elem in group_elem.iter("file"):
                 path = file_elem.get("path")
@@ -258,20 +257,28 @@ class Results(Markable):
                 dupes.append(file)
                 if file_elem.get("marked") == "y":
                     marked.add(file)
-            for match_elem in group_elem.iter("match"):
+            if group_elem.get("exact") == "y":
                 try:
-                    attrs = match_elem.attrib
-                    first_file = dupes[int(attrs["first"])]
-                    second_file = dupes[int(attrs["second"])]
-                    percentage = int(attrs["percentage"])
-                    group.add_match(engine.Match(first_file, second_file, percentage))
-                except (IndexError, KeyError, ValueError):
-                    # Covers missing attr, non-int values and indexes out of bounds
-                    pass
-            if (not group.matches) and (len(dupes) >= 2):
-                do_match(dupes[0], dupes[1:], group)
+                    percentage = int(group_elem.get("match_percentage", "100"))
+                except ValueError:
+                    percentage = 100
+                group = engine.Group.from_exact_duplicates(dupes, percentage) if len(dupes) >= 2 else engine.Group()
+            else:
+                group = engine.Group()
+                for match_elem in group_elem.iter("match"):
+                    try:
+                        attrs = match_elem.attrib
+                        first_file = dupes[int(attrs["first"])]
+                        second_file = dupes[int(attrs["second"])]
+                        percentage = int(attrs["percentage"])
+                        group.add_match(engine.Match(first_file, second_file, percentage))
+                    except (IndexError, KeyError, ValueError):
+                        # Covers missing attr, non-int values and indexes out of bounds
+                        pass
+                if (not group.matches) and (len(dupes) >= 2):
+                    do_match(dupes[0], dupes[1:], group)
             group.prioritize(lambda x, dupes=dupes: dupes.index(x))
-            if len(group):
+            if len(group) > 1:
                 groups.append(group)
             j.add_progress()
         self.groups = groups
@@ -357,6 +364,9 @@ class Results(Markable):
         root = ET.Element("results")
         for g in self.groups:
             group_elem = ET.SubElement(root, "group")
+            if g.is_exact:
+                group_elem.set("exact", "y")
+                group_elem.set("match_percentage", str(int(g.exact_match_percentage)))
             dupe2index = {}
             for index, d in enumerate(g):
                 dupe2index[d] = index
@@ -372,7 +382,11 @@ class Results(Markable):
                     file_elem.set("path", "")
                 file_elem.set("is_ref", ("y" if d.is_ref else "n"))
                 file_elem.set("marked", ("y" if self.is_marked(d) else "n"))
-            for match in g.matches:
+            # Exact groups intentionally have no match elements. Older versions reconstruct their
+            # clique from the file elements, while this version uses the exact group marker and keeps
+            # result files linear in group size.
+            matches = [] if g.is_exact else g.matches
+            for match in matches:
                 match_elem = ET.SubElement(group_elem, "match")
                 match_elem.set("first", str(dupe2index[match.first]))
                 match_elem.set("second", str(dupe2index[match.second]))

@@ -482,6 +482,55 @@ class TestCaseResultsXML:
         eq_("ibabtu", d1.get("words"))
         eq_("ibabtu", d2.get("words"))
 
+    def test_save_and_load_exact_group(self):
+        objects = [NamedObject(f"dupe{i}") for i in range(3)]
+        object_by_path = {str(o.path): o for o in objects}
+        group = engine.Group.from_exact_duplicates(objects)
+        self.results.groups = [group]
+        f = io.BytesIO()
+        self.results.save_to_xml(f)
+        f.seek(0)
+        root = ET.parse(f).getroot()
+        group_elem = first(root.iter("group"))
+        eq_("y", group_elem.get("exact"))
+        eq_(3, len([c for c in group_elem if c.tag == "file"]))
+        eq_(0, len([c for c in group_elem if c.tag == "match"]))
+
+        f.seek(0)
+        results = Results(DupeGuru())
+        results.load_from_xml(f, lambda path: object_by_path[path])
+        eq_(1, len(results.groups))
+        loaded_group = results.groups[0]
+        eq_(3, len(loaded_group))
+        eq_(2, len(loaded_group.matches))
+        assert loaded_group.is_exact
+        eq_(100, loaded_group.percentage)
+        loaded_group.switch_ref(loaded_group.dupes[0])
+        for dupe in loaded_group.dupes:
+            eq_(100, loaded_group.get_match_of(dupe).percentage)
+
+    def test_exact_group_xml_is_backward_compatible(self):
+        objects = [NamedObject(f"dupe{i}") for i in range(3)]
+        object_by_path = {str(o.path): o for o in objects}
+        self.results.groups = [engine.Group.from_exact_duplicates(objects)]
+        f = io.BytesIO()
+        self.results.save_to_xml(f)
+
+        # Older versions don't know the exact marker and reconstruct groups from file elements when
+        # no match elements are present.
+        root = ET.fromstring(f.getvalue())
+        group_elem = first(root.iter("group"))
+        del group_elem.attrib["exact"]
+        f = io.BytesIO()
+        ET.ElementTree(root).write(f)
+        f.seek(0)
+        results = Results(DupeGuru())
+        results.load_from_xml(f, lambda path: object_by_path[path])
+        eq_(1, len(results.groups))
+        eq_(3, len(results.groups[0]))
+        eq_(3, len(results.groups[0].matches))
+        eq_(100, results.groups[0].percentage)
+
     def test_load_xml(self):
         def get_file(path):
             return [f for f in self.objects if str(f.path) == path][0]
