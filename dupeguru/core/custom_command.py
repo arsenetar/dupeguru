@@ -8,7 +8,8 @@ import subprocess
 
 _PATH_NAMES = {"%d": "DUPEGURU_DUPE", "%r": "DUPEGURU_REF"}
 _POSIX_VARIABLE = re.compile(r"\$\{[A-Za-z_][A-Za-z_0-9]*\}")
-_WINDOWS_PERCENT = re.compile(r"%(?![dr]%)[A-Za-z_0-9][A-Za-z_0-9().-]*%|%[dr]")
+_PATH_PLACEHOLDER = re.compile(r"%[dr]")
+_WINDOWS_VARIABLE = re.compile(r"%(?![dr]%)[A-Za-z_0-9][A-Za-z_0-9().-]*%")
 _WINDOWS_BUILTINS = frozenset(
     "assoc break call cd chdir cls color copy date del dir echo endlocal erase exit for ftype goto if md mkdir "
     "mklink move path pause popd prompt pushd rd rem ren rename rmdir set setlocal shift start time title type ver "
@@ -118,6 +119,25 @@ def _windows_tokens(template: str) -> tuple[list[str], bool]:
     return tokens, shell_syntax
 
 
+def _windows_expansions(template: str) -> tuple[dict[int, tuple[int, str]], bool]:
+    placeholders = {}
+    has_variable = False
+    index = template.find("%")
+    while index != -1:
+        placeholder = _PATH_PLACEHOLDER.match(template, index)
+        variable = _WINDOWS_VARIABLE.match(template, index)
+        if placeholder and (not variable or _PATH_PLACEHOLDER.match(template, variable.end() - 1)):
+            placeholders[index] = (placeholder.end(), placeholder[0])
+            index = placeholder.end()
+        elif variable:
+            has_variable = True
+            index = variable.end()
+        else:
+            index += 1
+        index = template.find("%", index)
+    return placeholders, has_variable
+
+
 def _windows_shell_template(template: str, placeholders: dict[int, tuple[int, str]]) -> str:
     parts = []
     quoted = False
@@ -142,11 +162,9 @@ def _compile_windows(template: str, paths: dict[str, str]) -> tuple[str | list[s
         raise ValueError("Custom command has no executable.")
     executable = ntpath.basename(argv[0].rstrip(" .")).lower()
     batch = executable.endswith((".bat", ".cmd"))
-    percents = list(_WINDOWS_PERCENT.finditer(template))
-    placeholders = {match.start(): (match.end(), match[0]) for match in percents if match[0] in _PATH_NAMES}
-    has_expansion = len(percents) != len(placeholders)
+    placeholders, has_expansion = _windows_expansions(template)
     builtin = executable in _WINDOWS_BUILTINS and argv[0].lower() == executable
-    if any(match[0] in _PATH_NAMES for match in _WINDOWS_PERCENT.finditer(argv[0])):
+    if _windows_expansions(argv[0])[0]:
         raise ValueError("The custom command executable must not be a path placeholder.")
     if placeholders and executable in {"cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "pwsh.exe"}:
         raise ValueError(f"Path placeholders are not supported in shell interpreter commands. {_WRAPPER_REQUIRED}")
@@ -166,7 +184,8 @@ def _compile_windows(template: str, paths: dict[str, str]) -> tuple[str | list[s
             or template.count("%") != len(placeholders)
         ):
             raise ValueError(f"Unsupported Windows shell syntax around path placeholders. {_WRAPPER_REQUIRED}")
-        if any(any(char in path for char in '\r\n"%!') for path in paths.values()):
+        used_paths = {paths[_PATH_NAMES[key]] for _, key in placeholders.values()}
+        if any(any(char in path for char in '\r\n"%!') for path in used_paths):
             raise ValueError(f"Unsupported characters in a Windows shell path. {_WRAPPER_REQUIRED}")
         return _windows_shell_template(template, placeholders), True
 
@@ -176,7 +195,7 @@ def _compile_windows(template: str, paths: dict[str, str]) -> tuple[str | list[s
         argv[0] += ".exe"
     elif extension not in {".exe", ".com"}:
         raise ValueError("Use a native Windows executable (.exe or .com) for a direct custom command.")
-    return [re.sub(r"%[dr]", lambda match: paths[_PATH_NAMES[match[0]]], arg) for arg in argv], False
+    return [_PATH_PLACEHOLDER.sub(lambda match: paths[_PATH_NAMES[match[0]]], arg) for arg in argv], False
 
 
 def run_custom_command(template: str, dupe_path: str, ref_path: str) -> bytes:

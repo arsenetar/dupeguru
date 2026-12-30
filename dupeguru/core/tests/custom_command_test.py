@@ -79,6 +79,12 @@ def test_windows_tokenizer_preserves_backslashes_and_embedded_quotes():
     assert _windows_tokens(subprocess.list2cmdline(argv[:-1]) + ' "a|b"') == (argv, False)
 
 
+def test_windows_paired_placeholders_do_not_form_an_environment_variable():
+    command, shell = _compile_windows("tool.exe --label=%d-vs-%r", _WINDOWS_PATHS)
+    assert not shell
+    assert command == ["tool.exe", f"--label={_WINDOWS_PATHS['DUPEGURU_DUPE']}-vs-{_WINDOWS_PATHS['DUPEGURU_REF']}"]
+
+
 @pytest.mark.parametrize("template", ['tool.exe "%d', '"" %d'])
 def test_windows_rejects_malformed_direct_invocations(template):
     with pytest.raises(ValueError):
@@ -92,7 +98,15 @@ def test_windows_simple_builtin_quotes_paths():
     assert command == 'echo "%DUPEGURU_DUPE%" "%DUPEGURU_REF%"'
 
 
-@pytest.mark.parametrize("template", ["echo hi | findstr hi", "echo %PATH%", "wrapper.cmd", "wrapper.bat"])
+@pytest.mark.parametrize("character", ["%", "!"])
+def test_windows_simple_builtin_ignores_unused_path(character):
+    paths = {"DUPEGURU_DUPE": r"C:\dupe file.txt", "DUPEGURU_REF": f"C:\\ref{character}.txt"}
+    assert _compile_windows("type %d", paths) == ('type "%DUPEGURU_DUPE%"', True)
+
+
+@pytest.mark.parametrize(
+    "template", ["echo hi | findstr hi", "echo %PATH%", "echo %date%", "wrapper.cmd", "wrapper.bat"]
+)
 def test_windows_shell_without_placeholders_is_not_rewritten(template):
     assert _compile_windows(template, _WINDOWS_PATHS) == (template, True)
 
