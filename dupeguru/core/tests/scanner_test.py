@@ -286,6 +286,14 @@ def test_content_scan_ignore_list_preserves_reference_preference(fake_fileexists
     assert copy_ref not in first_group
 
 
+def test_reference_preference_keeps_original_before_numbered_copy():
+    original = no("file", path="pa")
+    numbered = no("file1", path="p/pb")
+    deeper = no("other", path="p/pc")
+    ordered = Scanner()._order_refs_by_preference([original, numbered, deeper])
+    assert ordered.index(original) < ordered.index(numbered)
+
+
 def test_limit_ref_files_is_stable_for_equally_preferred_references():
     copy_ref = no("file copy", path="p0")
     first_ref = no("file", path="p1")
