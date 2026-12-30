@@ -33,6 +33,7 @@ Files: dupeguru/hscommon/build.py
  dupeguru/hscommon/tests/notify_test.py
  dupeguru/hscommon/tests/path_test.py
  dupeguru/hscommon/tests/selectable_list_test.py
+ dupeguru/hscommon/tests/sphinxgen_test.py
  dupeguru/hscommon/tests/table_test.py
  dupeguru/hscommon/tests/tree_test.py
  dupeguru/hscommon/tests/util_test.py

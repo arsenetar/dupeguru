@@ -1,8 +1,6 @@
 Foire aux questions
 ===================
 
-.. contents::
-
 Qu'est-ce que dupeGuru?
 ------------------------
 
