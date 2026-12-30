@@ -42,7 +42,7 @@ def rpm_escape(value):
 def dependency_versions(depends):
     minimum_match = re.search(r"python3 \(>=\s*([0-9.]+)\)", depends)
     maximum_match = re.search(r"python3 \(<<\s*([0-9.]+)\)", depends)
-    minimum = minimum_match.group(1) if minimum_match else "3.10"
+    minimum = minimum_match.group(1) if minimum_match else "3.11"
     maximum = maximum_match.group(1) if maximum_match else "3.16"
     return minimum, maximum
 

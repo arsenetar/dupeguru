@@ -28,7 +28,7 @@ Rules for updating headers:
 
 ## Build and checks
 
-Use Python 3.10 or newer. Run these commands from the repository root in an active virtual environment:
+Use Python 3.11 or newer. Run these commands from the repository root in an active virtual environment:
 
 ```sh
 uv --preview-features pylock pip install -r pylock.toml
@@ -45,7 +45,7 @@ Install pre-commit separately if needed. For a full Linux application build, use
 Declare dependencies in `pyproject.toml`. After changing runtime dependencies or development groups, regenerate and commit the cross-platform lockfile:
 
 ```sh
-uv pip compile --universal --group dev pyproject.toml -o pylock.toml
+uv pip compile --universal --python-version 3.11 --group dev pyproject.toml -o pylock.toml
 ```
 
 ## Packaging dependency metadata

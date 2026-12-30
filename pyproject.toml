@@ -16,14 +16,13 @@ maintainers = [
 ]
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "dupeguru/hscommon/LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: End Users/Desktop",
     "Operating System :: MacOS :: MacOS X",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -84,14 +83,14 @@ namespaces = false
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 extend-exclude = [".tox", "env*", "build", "help", "dupeguru/qt/dg_rc.py", "pkg"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "I"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 files = ["dupeguru"]
 warn_unused_ignores = true
 

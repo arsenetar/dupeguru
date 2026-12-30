@@ -31,7 +31,7 @@ For windows instructions see the [Windows Instructions](Windows.md).
 For macos instructions (qt version) see the [macOS Instructions](macos.md).
 
 ### Prerequisites
-* [Python 3.10+][python]
+* [Python 3.11+][python]
 * [uv 0.14.0][uv] (for installing development dependencies and refreshing the lockfile)
 * PyQt5
 
@@ -115,7 +115,7 @@ To run the tests without tox, activate your virtual environment and run:
 Runtime dependencies and development dependency groups are declared in `pyproject.toml`.
 After editing them, regenerate and commit the cross-platform PEP 751 lockfile:
 
-    $ uv pip compile --universal --group dev pyproject.toml -o pylock.toml
+    $ uv pip compile --universal --python-version 3.11 --group dev pyproject.toml -o pylock.toml
 
 Add `--upgrade` to refresh all pinned versions within the declared bounds. The lockfile
 covers both runtime dependencies and the `dev` group; Linux still uses system PyQt5.
