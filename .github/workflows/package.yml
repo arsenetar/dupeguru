@@ -44,6 +44,7 @@ jobs:
 
   linux-packages:
     name: Linux packages
+    environment: release
     needs: [linux-modules]
     runs-on: ubuntu-latest
     steps:
@@ -123,6 +124,7 @@ jobs:
 
   windows-packages:
     name: Windows ${{ matrix.bits }}-bit packages
+    environment: release
     runs-on: windows-latest
     strategy:
       matrix:
@@ -176,6 +178,7 @@ jobs:
 
   macos-package:
     name: macOS ${{ matrix.arch }} package
+    environment: release
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -277,6 +280,7 @@ jobs:
 
   publish:
     name: Publish release artifacts
+    environment: release
     needs: [linux-packages, windows-packages, macos-package]
     runs-on: ubuntu-latest
     permissions:
