@@ -1,10 +1,7 @@
-# Created By: Virgil Dupras
-# Created On: 2009-10-22
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2009 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 # This is a fork from hsfs. The reason for this fork is that hsfs has been designed for musicGuru
 # and was re-used for dupeGuru. The problem is that hsfs is way over-engineered for dupeGuru,
@@ -14,11 +11,12 @@
 import logging
 import os
 import sqlite3
+import stat
 from math import floor
 from pathlib import Path
 from sys import platform
 from threading import Lock
-from typing import Any, AnyStr, Callable, Union
+from typing import AnyStr, Callable, Union
 
 from dupeguru.hscommon.util import get_file_ext, nonone
 
@@ -105,13 +103,35 @@ class FilesDB:
     create_table_query = """CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER,
         entry_dt DATETIME, digest BLOB, digest_partial BLOB, digest_samples BLOB)"""
     drop_table_query = "DROP TABLE IF EXISTS files;"
-    select_query = "SELECT {key} FROM files WHERE path=:path AND size=:size and mtime_ns=:mtime_ns"
-    select_query_ignore_mtime = "SELECT {key} FROM files WHERE path=:path AND size=:size"
-    insert_query = """
-        INSERT INTO files (path, size, mtime_ns, entry_dt, {key})
-        VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
-        ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'), {key}=:value;
-    """
+    select_queries = {
+        "digest": "SELECT digest FROM files WHERE path=:path AND size=:size AND mtime_ns=:mtime_ns",
+        "digest_partial": "SELECT digest_partial FROM files WHERE path=:path AND size=:size AND mtime_ns=:mtime_ns",
+        "digest_samples": "SELECT digest_samples FROM files WHERE path=:path AND size=:size AND mtime_ns=:mtime_ns",
+    }
+    select_queries_ignore_mtime = {
+        "digest": "SELECT digest FROM files WHERE path=:path AND size=:size",
+        "digest_partial": "SELECT digest_partial FROM files WHERE path=:path AND size=:size",
+        "digest_samples": "SELECT digest_samples FROM files WHERE path=:path AND size=:size",
+    }
+    insert_queries = {
+        "digest": """
+            INSERT INTO files (path, size, mtime_ns, entry_dt, digest)
+            VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
+            ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'), digest=:value
+        """,
+        "digest_partial": """
+            INSERT INTO files (path, size, mtime_ns, entry_dt, digest_partial)
+            VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
+            ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'),
+                digest_partial=:value
+        """,
+        "digest_samples": """
+            INSERT INTO files (path, size, mtime_ns, entry_dt, digest_samples)
+            VALUES (:path, :size, :mtime_ns, datetime('now'), :value)
+            ON CONFLICT(path) DO UPDATE SET size=:size, mtime_ns=:mtime_ns, entry_dt=datetime('now'),
+                digest_samples=:value
+        """,
+    }
 
     ignore_mtime = False
 
@@ -151,20 +171,16 @@ class FilesDB:
             conn.execute(self.create_table_query)
 
     def get(self, path: Path, key: str) -> Union[bytes, None]:
+        queries = self.select_queries_ignore_mtime if self.ignore_mtime else self.select_queries
+        query = queries.get(key)
+        if query is None:
+            raise ValueError(f"Invalid cache key: {key}")
         stat = path.stat()
         size = stat.st_size
         mtime_ns = stat.st_mtime_ns
         try:
             with self.conn as conn:
-                if self.ignore_mtime:
-                    cursor = conn.execute(
-                        self.select_query_ignore_mtime.format(key=key), {"path": str(path), "size": size}
-                    )
-                else:
-                    cursor = conn.execute(
-                        self.select_query.format(key=key),
-                        {"path": str(path), "size": size, "mtime_ns": mtime_ns},
-                    )
+                cursor = conn.execute(query, {"path": str(path), "size": size, "mtime_ns": mtime_ns})
                 result = cursor.fetchone()
                 cursor.close()
 
@@ -175,14 +191,25 @@ class FilesDB:
 
         return None
 
-    def put(self, path: Path, key: str, value: Any) -> None:
+    def put(self, path: Path, key: str, value: bytes | None) -> None:
+        query = self.insert_queries.get(key)
+        if query is None:
+            raise ValueError(f"Invalid cache key: {key}")
         stat = path.stat()
         size = stat.st_size
         mtime_ns = stat.st_mtime_ns
         try:
             with self.lock, self.conn as conn:
+                row = conn.execute("SELECT size, mtime_ns FROM files WHERE path=:path", {"path": str(path)}).fetchone()
+                if row and (row[0] != size or (row[1] != mtime_ns and not self.ignore_mtime)):
+                    # All digest types share one row. Updating that row for one type must not make
+                    # the other types look current for a changed file.
+                    conn.execute(
+                        "UPDATE files SET digest=NULL, digest_partial=NULL, digest_samples=NULL WHERE path=:path",
+                        {"path": str(path)},
+                    )
                 conn.execute(
-                    self.insert_query.format(key=key),
+                    query,
                     {"path": str(path), "size": size, "mtime_ns": mtime_ns, "value": value},
                 )
         except Exception as ex:
@@ -203,7 +230,16 @@ filesdb = FilesDB()  # Singleton
 class File:
     """Represents a file and holds metadata to be used for scanning."""
 
-    INITIAL_INFO = {"size": 0, "mtime": 0, "digest": b"", "digest_partial": b"", "digest_samples": b""}
+    INITIAL_INFO: dict[str, object] = {
+        "size": 0,
+        "mtime": 0,
+        "digest": None,
+        "digest_partial": None,
+        "digest_samples": None,
+    }
+    digest: bytes | None
+    digest_partial: bytes | None
+    digest_samples: bytes | None
     # Slots for File make us save quite a bit of memory. In a memory test I've made with a lot of
     # files, I saved 35% memory usage with "unread" files (no _read_info() call) and gains become
     # even greater when we take into account read attributes (70%!). Yeah, it's worth it.
@@ -382,6 +418,24 @@ class Folder(File):
         files = get_files(self.path)
         return folders + files
 
+    def _link_digest_parts(self):
+        # Links are not followed, but they are still part of the folder's contents. Include
+        # their names and targets in digests so two folders differing only by a link don't match.
+        parts = []
+        try:
+            with os.scandir(self.path) as entries:
+                for entry in entries:
+                    if not is_link(entry):
+                        continue
+                    try:
+                        target = os.readlink(entry.path)
+                    except OSError:
+                        target = ""
+                    parts.append(b"link\0" + os.fsencode(entry.name) + b"\0" + os.fsencode(target) + b"\0")
+        except OSError:
+            pass
+        return sorted(parts)
+
     def _read_info(self, field):
         # print(f"_read_info({field}) for Folder {self}")
         if field in {"size", "mtime"}:
@@ -394,26 +448,42 @@ class Folder(File):
             # digest are always added up in the same order, but we also want a
             # different digest if a file gets moved in a different subdirectory.
 
-            def get_dir_digest_concat():
-                items = self._all_items()
-                items.sort(key=lambda f: f.path)
-                digests = [getattr(f, field) for f in items]
-                return b"".join(digests)
-
-            digest = hasher(get_dir_digest_concat()).digest()
+            items = self._all_items()
+            items.sort(key=lambda f: f.path)
+            digests = []
+            for item in items:
+                digest = getattr(item, field)
+                if digest is None:
+                    setattr(self, field, None)
+                    return
+                digests.append(digest)
+            digests.extend(self._link_digest_parts())
+            digest = hasher(b"".join(digests)).digest()
             setattr(self, field, digest)
 
     @property
     def subfolders(self):
         if self._subfolders is None:
             with os.scandir(self.path) as iter:
-                subfolders = [p for p in iter if not p.is_symlink() and p.is_dir()]
+                subfolders = [p for p in iter if not is_link(p) and p.is_dir()]
             self._subfolders = [self.__class__(p) for p in subfolders]
         return self._subfolders
 
     @classmethod
     def can_handle(cls, path):
         return not path.is_symlink() and path.is_dir()
+
+
+def is_link(entry: os.DirEntry) -> bool:
+    """Returns whether ``entry`` is a symlink or a Windows junction, which lead to another path."""
+    if entry.is_symlink():
+        return True
+    is_junction = getattr(entry, "is_junction", None)
+    if is_junction is not None:
+        return is_junction()
+    # Before Python 3.12, a junction only shows in its reparse tag.
+    reparse_tag = getattr(entry.stat(follow_symlinks=False), "st_reparse_tag", 0)
+    return reparse_tag == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
 
 
 def get_file(path, fileclasses=None):

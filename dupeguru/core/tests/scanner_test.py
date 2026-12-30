@@ -1,18 +1,16 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 from pathlib import Path
 
 import pytest
 
-from dupeguru.core import fs
-from dupeguru.core.engine import Match, getwords
+from dupeguru.core import engine, fs
+from dupeguru.core.engine import getwords
 from dupeguru.core.ignore import IgnoreList
 from dupeguru.core.me.scanner import ScannerME
-from dupeguru.core.scanner import Scanner, ScanType
+from dupeguru.core.scanner import Scanner, ScanType, remove_dupe_paths
 from dupeguru.hscommon.jobprogress import job
 from dupeguru.hscommon.testutil import eq_
 
@@ -134,6 +132,219 @@ def test_content_scan(fake_fileexists):
     eq_(len(r), 1)
     eq_(len(r[0]), 2)
     eq_(s.discarded_file_count, 0)  # don't count the different digest as discarded!
+
+
+def test_content_scan_makes_single_group_for_multiple_duplicates(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    files = [no(f"dupe{i}", path=f"p{i}") for i in range(4)]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    groups = s.get_dupe_groups(files)
+    eq_(1, len(groups))
+    group = groups[0]
+    eq_(4, len(group))
+    eq_(3, len(group.matches))
+    assert all(f in group for f in files)
+    eq_(100, group.percentage)
+
+
+def test_content_scan_ignore_list(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    files = [no(f"dupe{i}", path=f"p{i}") for i in range(3)]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(files[0].path), str(files[1].path))
+    ignore_list.ignore(str(files[0].path), str(files[2].path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(1, len(groups))
+    group = groups[0]
+    assert files[0] not in group
+    assert files[1] in group
+    assert files[2] in group
+
+
+def test_content_scan_ignore_list_keeps_nonconflicting_reference(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    refs = [no("ref0", path="p0"), no("ref1", path="p1")]
+    dupe = no("dupe", path="p2")
+    files = refs + [dupe]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    for f in refs:
+        f.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(refs[0].path), str(dupe.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(1, len(groups))
+    group = groups[0]
+    assert refs[0] not in group
+    assert refs[1] in group
+    assert dupe in group
+
+
+def test_content_scan_ignore_list_distributes_references_across_partitions(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    first_dupe = no("dupe0", path="n0")
+    second_dupe = no("dupe1", path="n1")
+    refs = [no("ref0", path="p0"), no("ref1", path="p1")]
+    files = [first_dupe, second_dupe] + refs
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    for f in refs:
+        f.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(first_dupe.path), str(second_dupe.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(2, len(groups))
+    assert all(any(dupe in group for group in groups) for dupe in (first_dupe, second_dupe))
+    assert all(any(ref in group for group in groups) for ref in refs)
+
+
+def test_content_scan_ignore_list_reassigns_references_to_cover_partitions(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    dupes = [no(f"dupe{i}", path=f"n{i}") for i in range(3)]
+    refs = [no(f"ref{i}", path=f"p{i}") for i in range(3)]
+    files = dupes + refs
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    for f in refs:
+        f.is_ref = True
+    ignore_list = IgnoreList()
+    for first, second in ((0, 1), (0, 2), (1, 2)):
+        ignore_list.ignore(str(dupes[first].path), str(dupes[second].path))
+    for ref_index, dupe_indexes in ((0, (0, 1)), (1, (2,)), (2, (1,))):
+        for dupe_index in dupe_indexes:
+            ignore_list.ignore(str(refs[ref_index].path), str(dupes[dupe_index].path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(3, len(groups))
+    assert all(any(dupe in group for group in groups) for dupe in dupes)
+
+
+def test_content_scan_ignore_list_prioritizes_singleton_reference_coverage(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    first_multi = no("dupe", path="a0")
+    second_multi = no("dupe", path="a1")
+    single = no("dupe", path="z0")
+    ref = no("ref", path="p0")
+    files = [first_multi, second_multi, single, ref]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    ref.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(single.path), str(first_multi.path))
+    ignore_list.ignore(str(single.path), str(second_multi.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    single_group = next(group for group in groups if single in group)
+    assert ref in single_group
+    assert any(first_multi in group and second_multi in group for group in groups)
+
+
+def test_content_scan_ignore_list_reassigns_references_across_multi_file_partitions(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    first_partition = [no("dupe", path="a0"), no("dupe", path="a1")]
+    second_partition = [no("dupe", path="b0"), no("dupe", path="b1")]
+    flexible_ref = no("ref0", path="p0")
+    constrained_ref = no("ref1", path="p1")
+    files = first_partition + second_partition + [flexible_ref, constrained_ref]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    flexible_ref.is_ref = constrained_ref.is_ref = True
+    ignore_list = IgnoreList()
+    for first in first_partition:
+        for second in second_partition:
+            ignore_list.ignore(str(first.path), str(second.path))
+    ignore_list.ignore(str(constrained_ref.path), str(second_partition[0].path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    assert any(flexible_ref in group for group in groups)
+    assert any(constrained_ref in group for group in groups)
+
+
+def test_content_scan_ignore_list_preserves_reference_preference(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    first_dupe = no("dupe0", path="n0")
+    second_dupe = no("dupe1", path="n1")
+    copy_ref = no("file copy", path="p0")
+    original_ref = no("file", path="p1")
+    files = [first_dupe, second_dupe, copy_ref, original_ref]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    copy_ref.is_ref = original_ref.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(first_dupe.path), str(second_dupe.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    first_group = next(group for group in groups if first_dupe in group)
+    assert original_ref in first_group
+    assert copy_ref not in first_group
+
+
+def test_content_scan_ranks_references_lazily(fake_fileexists, monkeypatch):
+    comparison_count = 0
+    count_comparisons = Scanner._tie_breaker
+
+    def counting_tie_breaker(ref, dupe):
+        nonlocal comparison_count
+        comparison_count += 1
+        return count_comparisons(ref, dupe)
+
+    monkeypatch.setattr(Scanner, "_tie_breaker", staticmethod(counting_tie_breaker))
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    normal = no("normal", path="n")
+    refs = [no("file", path=f"p{i}") for i in range(80)]
+    files = [normal] + refs
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    for f in refs:
+        f.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(refs[-1].path), str(normal.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(1, len(groups))
+    assert comparison_count < 200
+
+
+def test_reference_preference_keeps_original_before_numbered_copy():
+    original = no("file", path="pa")
+    numbered = no("file1", path="p/pb")
+    deeper = no("other", path="p/pc")
+    ordered = list(Scanner()._iter_refs_by_preference([original, numbered, deeper]))
+    assert ordered.index(original) < ordered.index(numbered)
+
+
+def test_limit_ref_files_is_stable_for_equally_preferred_references():
+    copy_ref = no("file copy", path="p0")
+    first_ref = no("file", path="p1")
+    second_ref = no("file", path="p2")
+    normal = no("normal", path="n")
+    normal.is_ref = False
+    refs = [copy_ref, first_ref, second_ref]
+    for f in refs:
+        f.is_ref = True
+    limited = Scanner()._limit_ref_files([copy_ref, second_ref, first_ref, normal])
+    eq_(first_ref, limited[0])
+
+
+def test_content_scan_mix_file_kind(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    s.mix_file_kind = False
+    files = [no("dupe0.1", path="p0"), no("dupe1.1", path="p1"), no("dupe2.2", path="p2"), no("dupe3.2", path="p3")]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    groups = s.get_dupe_groups(files)
+    eq_(2, len(groups))
+    eq_([2, 2], sorted(len(group) for group in groups))
+    for group in groups:
+        eq_(1, len({f.name.rsplit(".", 1)[1] for f in group}))
 
 
 def test_content_scan_compare_sizes_first(fake_fileexists):
@@ -550,6 +761,20 @@ def test_tie_breaker_same_name_plus_digit(fake_fileexists):
     assert group.ref is o5
 
 
+@pytest.mark.parametrize("scan_type", [ScanType.FILENAME, ScanType.CONTENTS])
+def test_tie_breaker_path_order(fake_fileexists, scan_type):
+    # Files that tie on every rule get the same reference whatever order they come in: the first
+    # by path. Their order in the group follows their paths too.
+    s = Scanner()
+    s.scan_type = scan_type
+    files = [no("foo", size=10, path=p) for p in ("c", "a", "b")]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = b"same"
+    for order in ([0, 1, 2], [2, 1, 0], [1, 2, 0]):
+        [group] = s.get_dupe_groups([files[i] for i in order])
+        eq_([str(f.path.parent) for f in group], ["a", "b", "c"])
+
+
 def test_partial_group_match(fake_fileexists):
     # Count the number of discarded matches (when a file doesn't match all other dupes of the
     # group) in Scanner.discarded_file_count
@@ -568,11 +793,10 @@ def test_partial_group_match(fake_fileexists):
     eq_(s.discarded_file_count, 1)
 
 
-def test_dont_group_files_that_dont_exist(tmpdir):
+def test_dont_group_files_that_dont_exist(tmpdir, monkeypatch):
     # when creating groups, check that files exist first. It's possible that these files have
     # been moved during the scan by the user.
-    # In this test, we have to delete one of the files between the get_matches() part and the
-    # get_groups() part.
+    # In this test, we have to delete one of the files between content scanning and group filtering.
     s = Scanner()
     s.scan_type = ScanType.CONTENTS
     p = Path(str(tmpdir))
@@ -582,11 +806,11 @@ def test_dont_group_files_that_dont_exist(tmpdir):
         fp.write("foo")
     file1, file2 = fs.get_files(p)
 
-    def getmatches(*args, **kw):
+    def getgroups_by_contents(*args, **kw):
         file2.path.unlink()
-        return [Match(file1, file2, 100)]
+        return [engine.Group.from_exact_duplicates([file1, file2])]
 
-    s._getmatches = getmatches
+    monkeypatch.setattr("dupeguru.core.scanner.engine.getgroups_by_contents", getgroups_by_contents)
 
     assert not s.get_dupe_groups([file1, file2])
 
@@ -625,6 +849,17 @@ def test_ignore_files_with_same_path(fake_fileexists):
     eq_(s.get_dupe_groups([f1, f2]), [])
 
 
+def test_keep_files_with_same_path_in_different_case(monkeypatch):
+    # On case-sensitive filesystems, paths differing only by case are different files.
+    monkeypatch.setattr("dupeguru.core.scanner.op.samefile", lambda a, b: a == b)
+    f1 = no("20250426-100857-000.jpg")
+    f2 = no("20250426-100857-000.JPG")
+    eq_(remove_dupe_paths([f1, f2]), [f1, f2])
+
+    # Exact duplicate paths are still removed.
+    eq_(remove_dupe_paths([f1, no("20250426-100857-000.jpg")]), [f1])
+
+
 def test_dont_count_ref_files_as_discarded(fake_fileexists):
     # To speed up the scan, we don't bother comparing contents of files that are both ref files.
     # However, this causes problems in "discarded" counting and we make sure here that we don't
@@ -639,7 +874,12 @@ def test_dont_count_ref_files_as_discarded(fake_fileexists):
     o3.digest = o3.digest_partial = o3.digest_samples = "foobar"
     o1.is_ref = True
     o2.is_ref = True
-    eq_(len(s.get_dupe_groups([o1, o2, o3])), 1)
+    groups = s.get_dupe_groups([o1, o2, o3])
+    eq_(len(groups), 1)
+    eq_(len(groups[0]), 2)
+    assert o1 in groups[0]
+    assert o2 not in groups[0]
+    assert o3 in groups[0]
     eq_(s.discarded_file_count, 0)
 
 

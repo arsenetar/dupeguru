@@ -16,14 +16,13 @@ maintainers = [
 ]
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "dupeguru/hscommon/LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: End Users/Desktop",
     "Operating System :: MacOS :: MacOS X",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -33,13 +32,13 @@ classifiers = [
     "Topic :: Desktop Environment :: File Managers",
 ]
 dependencies = [
-    "Send2Trash>=1.8.2,<2.0.0",
+    "Send2Trash>=2.2.0,<2.3.0",
     "mutagen>=1.46.0,<2.0.0",
     "distro>=1.8.0,<2.0.0",
     "PyQt5 >=5.15.0,<6.0; sys_platform != 'linux'",
     "pywin32>=304; sys_platform == 'win32'",
     "semantic-version>=2.0.0,<3.0.0",
-    "xxhash>=3.0.0,<4.0.0",
+    "xxhash>=4.1.0,<4.2.0",
 ]
 
 [project.urls]
@@ -56,7 +55,7 @@ build = [
     "sphinx>=9.2.0,<9.3.0",
     "setuptools>=77",
 ]
-test = ["pytest>=7,<8"]
+test = ["pytest>=9,<10"]
 lint = ["ruff", "mypy"]
 package = [
     "pyinstaller>=6.10,<7.0; sys_platform != 'linux'",
@@ -84,14 +83,14 @@ namespaces = false
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 extend-exclude = [".tox", "env*", "build", "help", "dupeguru/qt/dg_rc.py", "pkg"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "I"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 files = ["dupeguru"]
 warn_unused_ignores = true
 

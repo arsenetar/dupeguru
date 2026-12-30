@@ -43,6 +43,12 @@ Preferences
     When this option is enabled, folders are deleted after a file is deleted or moved and the folder
     is empty.
 
+**Partially hash files bigger than:**
+    Only used by the **Contents** and **Folders** scan types. Files bigger than this size are first
+    compared by samples taken from a few places in them, so files that differ there are never read
+    in full. This saves time on big files of the same size. Files whose samples match are still
+    compared in full.
+
 **Copy and Move:**
     Determines how the Copy and Move operations (in the Action menu) will behave.
 
@@ -63,20 +69,45 @@ Preferences
 In all cases, dupeGuru nicely handles naming conflicts by prepending a number to the destination
 filename if the filename already exists in the destination.
 
+.. _custom-command:
+
 **Custom Command:**
     This preference determines the command that will be invoked by the "Invoke Custom Command"
     action. You can invoke any external application through this action. This can be useful if,
     for example, you have a nice diffing application installed.
 
-The format of the command is the same as what you would write in the command line, except that there
-are 2 placeholders: **%d** and **%r**. These placeholders will be replaced by the path of the
-selected dupe (%d) and the path of the selected dupe's reference file (%r).
+The command is saved in Preferences and runs once for each selected row. Use ``%d`` for the
+selected file and ``%r`` for its reference. If the selected row is the reference, both paths are
+the same. dupeGuru passes the paths as literal arguments; quotes around a standalone placeholder
+are optional for the examples below. Quote the executable path if it contains spaces.
 
-If the path to your executable contains space characters, you should enclose it in "" quotes. You
-should also enclose placeholders in quotes because it's very possible that paths to dupes and refs
-will contain spaces. Here's an example custom command::
+On Linux and macOS, the command runs in ``/bin/sh``. You can use environment variables, pipes,
+redirection, and command chaining, for example::
+
+    diff -u %d %r | less
+
+On Windows, native executables receive separate arguments without going through ``cmd.exe``. For
+example::
 
     "C:\Program Files\SuperDiffProg\SuperDiffProg.exe" "%d" "%r"
+
+Placeholders also work with simple Windows shell commands such as ``type "%d"``. Windows shell
+templates containing batch invocations, pipes, redirection, command chaining, or other variable
+expansions cannot use ``%d`` and ``%r`` directly. Use a native executable instead if your path
+contains ``%`` or ``!``, or use a wrapper script.
+
+For advanced commands, dupeGuru also sets the environment variables ``DUPEGURU_DUPE`` and
+``DUPEGURU_REF``. Invoke a trusted wrapper without placeholders, then read the two variables as
+data inside the wrapper. This is also useful for POSIX templates with nested shell constructs
+that do not accept inline placeholders. For example, a Windows command can invoke::
+
+    powershell.exe -NoProfile -File "C:\Tools\compare.ps1"
+
+In that script, pass the variables as separate arguments, not as command text. For example::
+
+    & "C:\Program Files\SuperDiffProg\SuperDiffProg.exe" $env:DUPEGURU_DUPE $env:DUPEGURU_REF
+
+Do not pass a selected path to a command that evaluates it as shell code.
 
 .. _inode: http://en.wikipedia.org/wiki/Inode
 .. _regular-expressions.info: http://www.regular-expressions.info

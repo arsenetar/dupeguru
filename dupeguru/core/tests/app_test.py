@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
 import os
@@ -15,11 +13,13 @@ import pytest
 import dupeguru.hscommon.conflict
 import dupeguru.hscommon.util
 from dupeguru.core import app, engine, fs
+from dupeguru.core.directories import DirectoryState
+from dupeguru.core.gui.directory_tree import STATE_ORDER
 from dupeguru.core.scanner import ScanType
 from dupeguru.core.tests.base import TestApp
 from dupeguru.core.tests.results_test import GetTestGroups
 from dupeguru.hscommon.jobprogress.job import Job
-from dupeguru.hscommon.testutil import eq_, log_calls
+from dupeguru.hscommon.testutil import CallLogger, eq_, log_calls
 
 
 def add_fake_files_to_directories(directories, files):
@@ -28,6 +28,48 @@ def add_fake_files_to_directories(directories, files):
 
 
 class TestCaseDupeGuru:
+    @pytest.mark.parametrize("template", [None, "", " \t"])
+    def test_custom_command_without_preference(self, monkeypatch, template):
+        dgapp = TestApp().app
+        monkeypatch.setattr(dgapp.view, "get_default", lambda key: template)
+        run = log_calls(lambda *_: b"")
+        monkeypatch.setattr(app, "run_custom_command", run)
+
+        dgapp.invoke_custom_command()
+
+        assert not run.calls
+        assert dgapp.view.messages == ["You have no custom command set up. Set it up in your preferences."]
+
+    def test_custom_command_without_selection(self, monkeypatch):
+        dgapp = TestApp().app
+        monkeypatch.setattr(dgapp.view, "get_default", lambda key: "tool %d")
+        run = log_calls(lambda *_: b"")
+        monkeypatch.setattr(app, "run_custom_command", run)
+
+        dgapp.invoke_custom_command()
+
+        assert not run.calls
+        assert not dgapp.view.messages
+
+    def test_load_applies_saved_exclude_rule_before_building_directory_tree(self, tmp_path):
+        root = tmp_path / "incoming"
+        root.mkdir()
+        saved = TestApp().app
+        saved.directories.add_path(root)
+        saved.directories.save_to_file(tmp_path / "last_directories.xml")
+        saved.ignore_list.save_to_xml(tmp_path / "ignore_list.xml")
+        rule = r"^incoming$"
+        saved.exclude_list.add(rule)
+        saved.exclude_list.mark(rule)
+        saved.exclude_list.save_to_xml(tmp_path / "exclude_list.xml")
+
+        fresh = TestApp().app
+        fresh.appdata = str(tmp_path)
+        fresh.exclude_list_dialog.exclude_list_table.view = CallLogger()
+        fresh.load()
+
+        assert fresh.directory_tree[0].state == STATE_ORDER.index(DirectoryState.EXCLUDED)
+
     def test_apply_filter_calls_results_apply_filter(self, monkeypatch):
         dgapp = TestApp().app
         monkeypatch.setattr(dgapp.results, "apply_filter", log_calls(dgapp.results.apply_filter))
@@ -76,6 +118,21 @@ class TestCaseDupeGuru:
             eq_(call["dest_path"], Path(tmp_dir, "foo"))
             eq_(call["source_path"], f.path)
 
+    def test_copy_or_move_relative_outside_directories(self, tmpdir, monkeypatch):
+        # A dupe loaded from a results file can live outside every folder in the Directories panel.
+        # Recreating its relative path is then impossible: report a problem for that dupe instead of
+        # crashing the whole job (#1334, #1352).
+        p = Path(str(tmpdir))
+        p.joinpath("foo").touch()
+        monkeypatch.setattr(app, "smart_copy", log_calls(lambda source_path, dest_path: None))
+        dgapp = TestApp().app
+        f = fs.File(p.joinpath("foo"))
+        dest = p.joinpath("dest")
+        with pytest.raises(OSError):
+            dgapp.copy_or_move(f, True, str(dest), app.DestType.RELATIVE)
+        eq_(0, len(app.smart_copy.calls))
+        assert not dest.exists()
+
     def test_copy_or_move_clean_empty_dirs(self, tmpdir, monkeypatch):
         tmppath = Path(str(tmpdir))
         sourcepath = tmppath.joinpath("source")
@@ -103,6 +160,23 @@ class TestCaseDupeGuru:
         add_fake_files_to_directories(app.directories, [f1, f2])
         app.start_scanning()  # no exception
 
+    def test_contents_scan_returns_single_multi_file_group(self, tmpdir, monkeypatch):
+        tmppath = Path(str(tmpdir))
+        for index in range(4):
+            tmppath.joinpath(f"dupe{index}").write_text("foo")
+        tmppath.joinpath("different").write_text("bar")
+        dgapp = TestApp().app
+        monkeypatch.setattr(dgapp.progress_window, "run_threaded", lambda target, args: target(*args))
+        dgapp.directories.add_path(tmppath)
+        dgapp.options["scan_type"] = ScanType.CONTENTS
+        dgapp.start_scanning()
+        eq_(1, len(dgapp.results.groups))
+        group = dgapp.results.groups[0]
+        eq_(4, len(group))
+        eq_(3, len(group.matches))
+        dgapp.results.mark_all()
+        eq_(3, dgapp.results.mark_count)
+
     @pytest.mark.skipif("not hasattr(os, 'link')")
     def test_ignore_hardlink_matches(self, tmpdir):
         # If the ignore_hardlink_matches option is set, don't match files hardlinking to the same
@@ -116,6 +190,40 @@ class TestCaseDupeGuru:
         app.options["ignore_hardlink_matches"] = True
         app.start_scanning()
         eq_(len(app.results.groups), 0)
+
+    def test_remove_hardlink_dupes_with_same_inode_on_different_devices(self, tmpdir, monkeypatch):
+        # Files on different filesystems can share an inode number without being hardlinks.
+        tmppath = Path(str(tmpdir))
+        path_a = tmppath.joinpath("a")
+        path_b = tmppath.joinpath("b")
+        path_a.touch()
+        path_b.touch()
+        files = [fs.File(path_a), fs.File(path_b)]
+        real_stat = Path.stat
+        devices = {path_a: 1, path_b: 2}
+
+        def fake_stat(self, *args, **kwargs):
+            result = real_stat(self, *args, **kwargs)
+            if self in devices:
+                return os.stat_result(
+                    (
+                        result.st_mode,
+                        1,
+                        devices[self],
+                        result.st_nlink,
+                        result.st_uid,
+                        result.st_gid,
+                        result.st_size,
+                        result.st_atime,
+                        result.st_mtime,
+                        result.st_ctime,
+                    )
+                )
+            return result
+
+        monkeypatch.setattr(Path, "stat", fake_stat)
+        app = TestApp().app
+        eq_(app._remove_hardlink_dupes(files), files)
 
     def test_rename_when_nothing_is_selected(self):
         # Issue #140
@@ -170,6 +278,34 @@ class TestCaseDupeGuruCleanEmptyDirs:
 
 
 class TestCaseDupeGuruWithResults:
+    def test_custom_command_uses_selected_duplicates_and_references(self, do_setup, monkeypatch):
+        monkeypatch.setattr(self.app.view, "get_default", lambda key: "tool %d %r")
+        calls = []
+        monkeypatch.setattr(app, "run_custom_command", lambda *args: calls.append(args) or b"")
+        self.app.selected_dupes = [self.objects[1], self.groups[1].ref]
+
+        self.app.invoke_custom_command()
+
+        assert calls == [
+            ("tool %d %r", str(self.objects[1].path), str(self.groups[0].ref.path)),
+            ("tool %d %r", str(self.groups[1].ref.path), str(self.groups[1].ref.path)),
+        ]
+        assert not self.app.view.messages
+
+    @pytest.mark.parametrize("error", [ValueError("invalid template"), FileNotFoundError("missing executable")])
+    def test_custom_command_reports_failure(self, do_setup, monkeypatch, error):
+        monkeypatch.setattr(self.app.view, "get_default", lambda key: "tool %d")
+        self.app.selected_dupes = [self.objects[1]]
+
+        def fail(*args):
+            raise error
+
+        monkeypatch.setattr(app, "run_custom_command", fail)
+
+        self.app.invoke_custom_command()
+
+        assert self.app.view.messages == [f"Could not run custom command: {error}"]
+
     @pytest.fixture
     def do_setup(self, request):
         app = TestApp()
@@ -296,6 +432,20 @@ class TestCaseDupeGuruWithResults:
         eq_(app.results.mark_count, 2)
         app.toggle_selected_mark_state()
         eq_(app.results.mark_count, 0)
+
+    def test_toggle_selected_mark_state_with_a_file_the_filter_leaves_unmarkable(self, do_setup):
+        # The filter shows the whole group, but only its matching duplicates can be marked: an
+        # unmarkable one in the selection must not keep the others from being unmarked.
+        app = self.app
+        app.apply_filter("foo")
+        self.rtable.refresh()
+        eq_([row._dupe for row in self.rtable], self.objects[:3])
+        assert not app.results.is_markable(self.objects[1])
+        self.rtable.select([0, 1, 2])
+        app.toggle_selected_mark_state()
+        assert app.results.is_marked(self.objects[2])
+        app.toggle_selected_mark_state()
+        assert not app.results.is_marked(self.objects[2])
 
     def test_refresh_details_with_selected(self, do_setup):
         self.rtable.select([1, 4])
@@ -507,3 +657,54 @@ class TestAppWithDirectoriesInTree:
         subnode = node[0]
         eq_(subnode.state, 1)
         self.dtree.view.check_gui_calls(["refresh_states"])
+
+    @pytest.mark.parametrize("action", ["unmark", "remove", "delete", "rename", "restore"])
+    def test_editing_a_rule_recomputes_visible_folder_states(self, do_setup, action):
+        dialog = self.app.exclude_list_dialog
+        table = dialog.exclude_list_table
+        table.view = CallLogger()
+        root = self.dtree[0]
+        assert len(root) == 3
+        first, second, third = root
+        first.state = STATE_ORDER.index(DirectoryState.REFERENCE)
+        normal = STATE_ORDER.index(DirectoryState.NORMAL)
+        excluded = STATE_ORDER.index(DirectoryState.EXCLUDED)
+        rule = r"^sub2$"
+        assert second.state == normal
+
+        dialog.add(rule)
+        assert second.state == excluded
+
+        table.select([0])
+        if action == "unmark":
+            table[0].marked = False
+        elif action == "remove":
+            dialog.remove_selected()
+        elif action == "delete":
+            table.delete()
+        elif action == "rename":
+            assert table.rename_selected(r"^sub3$")
+        elif action == "restore":
+            dialog.restore_defaults()
+
+        assert second.state == normal
+        assert third.state == (excluded if action == "rename" else normal)
+        assert first.state == STATE_ORDER.index(DirectoryState.REFERENCE)
+        if action == "unmark":
+            table[0].marked = True
+            assert second.state == excluded
+
+    def test_imported_directories_keep_the_active_exclude_list(self, do_setup, tmp_path):
+        source = tmp_path / "directories.xml"
+        self.app.directories.save_to_file(source)
+        dialog = self.app.exclude_list_dialog
+        dialog.exclude_list_table.view = CallLogger()
+        dialog.add(r"^sub2$")
+
+        self.app.load_directories(source)
+
+        root = self.dtree[0]
+        assert len(root) == 3
+        assert root[1].state == STATE_ORDER.index(DirectoryState.EXCLUDED)
+        dialog.exclude_list_table[0].marked = False
+        assert root[1].state == STATE_ORDER.index(DirectoryState.NORMAL)

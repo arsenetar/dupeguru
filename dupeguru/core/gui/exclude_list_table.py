@@ -1,6 +1,5 @@
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2021-2026 Andrew Senetar and dupeGuru contributors
 
 from dupeguru.core.gui.base import DupeGuruGUIObject
 from dupeguru.hscommon.gui.column import Column, Columns
@@ -34,7 +33,11 @@ class ExcludeListTable(GUITable, DupeGuruGUIObject):
         return ExcludeListRow(self, self.dialog.exclude_list.is_marked(regex), regex), 0
 
     def _do_delete(self):
-        self.dialog.exclude_list.remove(self.selected_row.regex)
+        row = self.selected_row
+        if row is not None:
+            self.dialog.exclude_list.remove(row.regex)
+            self.dialog.refresh()
+            self.dialog.exclude_list_changed()
 
     # --- Override
     def add(self, regex):
@@ -85,6 +88,7 @@ class ExcludeListRow(Row):
             self._app.exclude_list.mark(self.regex)
         else:
             self._app.exclude_list.unmark(self.regex)
+        self.table.dialog.exclude_list_changed()
 
     @property
     def error(self):

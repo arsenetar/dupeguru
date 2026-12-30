@@ -31,7 +31,7 @@ For windows instructions see the [Windows Instructions](Windows.md).
 For macos instructions (qt version) see the [macOS Instructions](macos.md).
 
 ### Prerequisites
-* [Python 3.10+][python]
+* [Python 3.11+][python]
 * [uv 0.14.0][uv] (for installing development dependencies and refreshing the lockfile)
 * PyQt5
 
@@ -44,10 +44,6 @@ When running in a linux based environment the following system packages or equiv
 * build-essential
 
 Note: On some linux systems pyrcc5 is not put on the path when installing python3-pyqt5, this will cause some issues with the resource files (and icons). These systems should have a respective pyqt5-dev-tools package, which should also be installed. The presence of pyrcc5 can be checked with `which pyrcc5`.  Debian based systems need the extra package, and Arch does not.
-
-To create packages the following are also needed:
-* python3-setuptools
-* debhelper
 
 ### Building with Make
 dupeGuru comes with a makefile that can be used to build and run:
@@ -63,19 +59,42 @@ dupeGuru comes with a makefile that can be used to build and run:
     $ python build.py
     $ python run.py
 
-### Generating Debian/Ubuntu package
-The lockfile includes the Python dependencies for packaging:
+### Generating a Debian package
+Use a distribution with the build dependencies listed in `pkg/debian/control`,
+such as Debian 13 (Trixie). Install those packages and `build-essential` with
+your package manager. From the repository root, run:
 
-    $ cd <dupeGuru directory>
-    $ python3 -m venv --system-site-packages ./env
-    $ source ./env/bin/activate
-    $ uv pip install -r pylock.toml
-    $ python build.py --clean
-    $ python package.py
+    $ /usr/bin/python3 package.py
 
-This can be made a one-liner (once in the directory) as:
+This builds the Qt resources, help, translations, and native extensions from source
+and writes the `.deb` to `build/`. No virtual environment, uv install, or separate
+application build is needed for this package. The Debian changelog is generated from
+`help/changelog`, so that remains the only manually maintained changelog.
 
-    $ bash -c "python3 -m venv --system-site-packages env && source env/bin/activate && uv pip install -r pylock.toml && python build.py --clean && python package.py"
+## CI packaging and releases
+
+`.github/workflows/package.yml` builds packages on pushes to `master`, version tags, and manual dispatch. Master and manual runs leave the packages as workflow artifacts, retained for 14 days; they do not create releases. Tag builds create or update the matching release and upload the artifacts there as well.
+
+The workflow produces:
+* a Debian package containing extension modules for every supported Python version
+* an RPM rebuilt directly from the Debian payload by `pkg/rpm/build_rpm.py`
+* Windows x86 and x64 installers and portable zip files
+* macOS application zips for x86_64 and arm64
+* the source archive
+
+The RPM build does not use `alien`. It extracts the Debian payload and writes a minimal RPM spec which only owns dupeGuru's files, avoiding shared system directories and `.build-id` links that converted packages should not manage. Runtime dependency names follow Fedora-oriented RPM packages (`python3-qt5` and `python3-semantic_version`, for example), which may differ on other RPM distributions.
+
+Tag artifacts use the application version in their filenames. Non-tag artifacts use fixed `nightly` filenames inside the workflow artifacts, while the Debian and RPM metadata uses an increasing `<next-patch>~git<timestamp>.<commit>` version. The tilde keeps nightly packages below the next stable package version while still ordering nightlies relative to each other.
+
+Optional signing configuration:
+* `MACOS_CERTIFICATE`: base64-encoded `.p12` signing certificate
+* `MACOS_CERTIFICATE_PASSWORD`: password for the `.p12`
+* `MACOS_SIGNING_IDENTITY`: optional identity override, auto-detected when unset
+* `APPLE_ID`, `APPLE_TEAM_ID`, and `APPLE_APP_SPECIFIC_PASSWORD`: notarization credentials
+* `GPG_PRIVATE_KEY`: ASCII-armored export of the release signing key
+* `GPG_PASSPHRASE`: optional passphrase for that key
+
+Without these secrets, packages are still built and published unsigned. macOS notarization only runs when both signing and Apple notarization credentials are present. GPG signatures are detached binary `.sig` files like previous releases; each platform signs its packages before uploading workflow artifacts, and tag publishing verifies those signatures before uploading the release assets.
 
 ## Running tests
 
@@ -96,7 +115,7 @@ To run the tests without tox, activate your virtual environment and run:
 Runtime dependencies and development dependency groups are declared in `pyproject.toml`.
 After editing them, regenerate and commit the cross-platform PEP 751 lockfile:
 
-    $ uv pip compile --universal --group dev pyproject.toml -o pylock.toml
+    $ uv pip compile --universal --python-version 3.11 --group dev pyproject.toml -o pylock.toml
 
 Add `--upgrade` to refresh all pinned versions within the declared bounds. The lockfile
 covers both runtime dependencies and the `dev` group; Linux still uses system PyQt5.

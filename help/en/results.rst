@@ -162,8 +162,9 @@ Action Menu
 **Reveal Selected in Finder:**
     Open the folder containing selected file.
 **Invoke Custom Command:**
-    Invokes the external application you've set up in your preferences using the current selection
-    as arguments in the invocation.
+    Runs your :ref:`custom-command` once per selected row. Use ``%d`` for the selected path and
+    ``%r`` for its reference path. The paths are also available to wrapper scripts in
+    ``DUPEGURU_DUPE`` and ``DUPEGURU_REF``.
 **Rename Selected:**
     Prompts you for a new name, and then rename the selected file.
 

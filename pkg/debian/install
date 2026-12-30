@@ -1,0 +1,4 @@
+build/help/en usr/lib/dupeguru/help
+locale usr/lib/dupeguru
+images/dgse_logo_128.png usr/share/dupeguru
+pkg/dupeguru.desktop usr/share/applications

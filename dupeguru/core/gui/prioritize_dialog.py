@@ -1,10 +1,8 @@
 # Created By: Virgil Dupras
 # Created On: 2011-09-06
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 from dupeguru.hscommon.gui.base import GUIObject
 from dupeguru.hscommon.gui.selectable_list import GUISelectableList
@@ -83,4 +81,8 @@ class PrioritizeDialog(GUIObject):
         self.prioritization_list.select([])
 
     def perform_reprioritization(self):
-        self.app.reprioritize_groups(self._sort_key)
+        try:
+            self.app.reprioritize_groups(self._sort_key)
+        finally:
+            for category in self.categories:
+                category.clear_cache()

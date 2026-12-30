@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import io
 import os.path as op
@@ -484,6 +482,55 @@ class TestCaseResultsXML:
         eq_("ibabtu", d1.get("words"))
         eq_("ibabtu", d2.get("words"))
 
+    def test_save_and_load_exact_group(self):
+        objects = [NamedObject(f"dupe{i}") for i in range(3)]
+        object_by_path = {str(o.path): o for o in objects}
+        group = engine.Group.from_exact_duplicates(objects)
+        self.results.groups = [group]
+        f = io.BytesIO()
+        self.results.save_to_xml(f)
+        f.seek(0)
+        root = ET.parse(f).getroot()
+        group_elem = first(root.iter("group"))
+        eq_("y", group_elem.get("exact"))
+        eq_(3, len([c for c in group_elem if c.tag == "file"]))
+        eq_(0, len([c for c in group_elem if c.tag == "match"]))
+
+        f.seek(0)
+        results = Results(DupeGuru())
+        results.load_from_xml(f, lambda path: object_by_path[path])
+        eq_(1, len(results.groups))
+        loaded_group = results.groups[0]
+        eq_(3, len(loaded_group))
+        eq_(2, len(loaded_group.matches))
+        assert loaded_group.is_exact
+        eq_(100, loaded_group.percentage)
+        loaded_group.switch_ref(loaded_group.dupes[0])
+        for dupe in loaded_group.dupes:
+            eq_(100, loaded_group.get_match_of(dupe).percentage)
+
+    def test_exact_group_xml_is_backward_compatible(self):
+        objects = [NamedObject(f"dupe{i}") for i in range(3)]
+        object_by_path = {str(o.path): o for o in objects}
+        self.results.groups = [engine.Group.from_exact_duplicates(objects)]
+        f = io.BytesIO()
+        self.results.save_to_xml(f)
+
+        # Older versions don't know the exact marker and reconstruct groups from file elements when
+        # no match elements are present.
+        root = ET.fromstring(f.getvalue())
+        group_elem = first(root.iter("group"))
+        del group_elem.attrib["exact"]
+        f = io.BytesIO()
+        ET.ElementTree(root).write(f)
+        f.seek(0)
+        results = Results(DupeGuru())
+        results.load_from_xml(f, lambda path: object_by_path[path])
+        eq_(1, len(results.groups))
+        eq_(3, len(results.groups[0]))
+        eq_(3, len(results.groups[0].matches))
+        eq_(100, results.groups[0].percentage)
+
     def test_load_xml(self):
         def get_file(path):
             return [f for f in self.objects if str(f.path) == path][0]
@@ -760,6 +807,49 @@ class TestCaseResultsFilter:
         self.results.groups = self.groups
         eq_(1, len(self.results.groups))
         assert self.results.groups[0] is self.groups[0]
+
+    def test_mark_count_leaves_out_marks_the_filter_hides(self):
+        # The actions on marked files act only on what the filter shows: their confirmation,
+        # which gives mark_count, must say as many.
+        self.results.apply_filter(None)
+        self.results.mark(self.objects[1])
+        self.results.mark(self.objects[2])
+        self.results.apply_filter(r"foo")
+        acted_on = []
+        self.results.perform_on_marked(acted_on.append, False)
+        eq_(acted_on, [self.objects[2]])
+        eq_(self.results.mark_count, 1)
+        self.results.apply_filter(None)
+        eq_(self.results.mark_count, 2)
+
+    def test_mark_count_after_mark_all_then_filter(self):
+        self.results.apply_filter(None)
+        self.results.mark_all()
+        self.results.unmark(self.objects[4])
+        self.results.apply_filter(r"foo")
+        eq_(self.results.mark_count, 1)
+        eq_("1 / 1 (1.00 B / 1.00 B) duplicates marked. filter: foo", self.results.stat_line)
+
+    def test_new_groups_start_unmarked(self):
+        # Mark All without a filter inverts the marking. With a filter on, setting new groups
+        # (as a new scan does) must not carry that inversion over to them.
+        self.results.apply_filter(None)
+        self.results.mark_all()
+        self.results.apply_filter(r"foo")
+        objects, matches, groups = GetTestGroups()
+        self.results.groups = groups
+        self.results.apply_filter(None)
+        eq_([], [dupe for dupe in self.results.dupes if self.results.is_marked(dupe)])
+        eq_(self.results.mark_count, 0)
+
+    def test_new_groups_drop_marks_hidden_by_the_filter(self):
+        self.results.apply_filter(None)
+        self.results.mark(self.objects[1])
+        self.results.apply_filter(r"foo")
+        objects, matches, groups = GetTestGroups()
+        self.results.groups = groups
+        self.results.apply_filter(None)
+        eq_(self.results.mark_count, 0)
 
     def test_load_cancels_filter(self, tmpdir):
         def get_file(path):

@@ -53,13 +53,15 @@ Core principles
 ---------------
 
 The core of the duplicate matching takes place (for SE and ME, not PE) in :mod:`dupeguru.core.engine`.
-There's :func:`dupeguru.core.engine.getmatches` which take a list of :class:`dupeguru.core.fs.File` instances and
-return a list of ``(firstfile, secondfile, match_percentage)`` matches. Then, there's
-:func:`dupeguru.core.engine.get_groups` which takes a list of matches and returns a list of
-:class:`.Group` instances (a :class:`.Group` is basically a list of :class:`.File` matching
-together).
+For filename and tag scans, :func:`dupeguru.core.engine.getmatches` takes a list of
+:class:`dupeguru.core.fs.File` instances and returns a list of ``(firstfile, secondfile,
+match_percentage)`` matches. Then, :func:`dupeguru.core.engine.get_groups` takes a list of matches
+and returns a list of :class:`.Group` instances (a :class:`.Group` is basically a list of
+:class:`.File` matching together). Exact contents scans instead use
+:func:`dupeguru.core.engine.getgroups_by_contents` to build complete groups directly, avoiding the
+quadratic number of match pairs otherwise needed for a large duplicate group.
 
-When a scan is over, the final result (the list of groups from :func:`.get_groups`) is placed into
+When a scan is over, the final result (the list of groups) is placed into
 :attr:`dupeguru.core.app.DupeGuru.results`, which is a :class:`dupeguru.core.results.Results` instance. The
 :class:`~.Results` instance is where all the dupe marking, sorting, removing, power marking, etc.
 takes place.

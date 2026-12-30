@@ -1,22 +1,38 @@
-Source: {pkgname}
-Section: devel
-Priority: extra
-Maintainer: Virgil Dupras <hsoft@hardcoded.net>, Eugene San (eugenesan) <eugenesan@gmail.com>
-Build-Depends: debhelper (>= 7), python3-dev (>= 3.10), python3-setuptools
-Standards-Version: 3.9.2
+Source: dupeguru
+Section: utils
+Priority: optional
+Maintainer: Eugene San (eugenesan) <eugenesan@gmail.com>
+Uploaders: Virgil Dupras <hsoft@hardcoded.net>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               dh-sequence-python3,
+               gettext,
+               pybuild-plugin-pyproject,
+               pyqt5-dev-tools,
+               python3-all-dev (>= 3.11~),
+               python3-distro,
+               python3-mutagen,
+               python3-polib,
+               python3-pyqt5,
+               python3-pytest <!nocheck>,
+               python3-semantic-version,
+               python3-send2trash,
+               python3-setuptools (>= 77~),
+               python3-sphinx,
+               python3-xxhash
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
 Homepage: https://dupeguru.voltaicideas.net
 Vcs-Browser: https://github.com/arsenetar/dupeguru
 Vcs-Git: https://github.com/arsenetar/dupeguru.git
 
-Package: {pkgname}
-Architecture: {arch}
-Depends: ${shlibs:Depends}, python3 (>=3.10), python3 (<<3.12), python3-pyqt5, python3-mutagen, python3-semantic-version
+Package: dupeguru
+Architecture: any
+Depends: ${python3:Depends}, ${shlibs:Depends}, ${misc:Depends}, python3-pyqt5
+Recommends: python3-xxhash
 Provides: dupeguru-se, dupeguru-me, dupeguru-pe
 Replaces: dupeguru-se, dupeguru-me, dupeguru-pe
 Conflicts: dupeguru-se, dupeguru-me, dupeguru-pe
-Description: {longname}
- dupeGuru is a cross-platform (Linux and OS X) GUI tool to find duplicate files in a system.
- It's written mostly in Python 3 and has the peculiarity of using multiple GUI toolkits,
- all using the same core Python code.
- On OS X, the UI layer is written in Objective-C and uses Cocoa.
- On Linux, it's written in Python and uses Qt5.
+Description: GUI tool to find duplicate files
+ dupeGuru finds duplicate files by comparing filenames or contents.
+ It provides specialized modes for comparing music files and pictures.

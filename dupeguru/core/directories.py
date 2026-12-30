@@ -1,8 +1,6 @@
-# Copyright 2017 Virgil Dupras
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2017 Virgil Dupras
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
 import os
@@ -19,7 +17,13 @@ __all__ = [
     "DirectoryState",
     "AlreadyThereError",
     "InvalidPathError",
+    "UnreachablePathError",
 ]
+
+
+def _real_path(path) -> str:
+    """``path`` with its links resolved, in the case reported by the operating system."""
+    return os.path.realpath(path)
 
 
 class DirectoryState:
@@ -43,6 +47,14 @@ class InvalidPathError(Exception):
     """The path being added is invalid"""
 
 
+class UnreachablePathError(InvalidPathError):
+    """The path being added can't be probed at all
+
+    We don't know whether it exists: it might be a disconnected network share, or a folder
+    we don't have the permission to access.
+    """
+
+
 class Directories:
     """Holds user folder selection.
 
@@ -58,6 +70,7 @@ class Directories:
         self._dirs = []
         # {path: state}
         self.states = {}
+        self._default_states = set()
         self._exclude_list = exclude_list
 
     def __contains__(self, path):
@@ -89,37 +102,79 @@ class Directories:
             return DirectoryState.EXCLUDED
         return DirectoryState.NORMAL
 
-    def _get_files(self, from_path, fileclasses, j):
+    @staticmethod
+    def _state_scan_priority(state):
+        if state == DirectoryState.REFERENCE:
+            return 0
+        if state == DirectoryState.NORMAL:
+            return 1
+        return 2
+
+    def _path_scan_priority(self, path):
+        return self._state_scan_priority(self.get_state(Path(path)))
+
+    def _pop_highest_priority_link(self, linked):
+        index = min(range(len(linked)), key=lambda i: self._path_scan_priority(linked[i]))
+        return linked.pop(index)
+
+    def _should_skip_dirs(self, state, root_path):
+        # If we have no un-excluded dirs under this directory, skip going deeper.
+        return state == DirectoryState.EXCLUDED and not any(
+            p.parts[: len(root_path.parts)] == root_path.parts for p in self.states
+        )
+
+    def _get_subdirectory_files(self, item, fileclasses, j, real_path, walked, linked, skip_dirs):
+        if skip_dirs:
+            return
+        if fs.is_link(item):
+            linked.append(item.path)
+            return
+        item_real_path = os.path.join(real_path, item.name)
+        yield from self._get_files(item.path, fileclasses, j, item_real_path, walked, linked)
+
+    def _get_file(self, item, from_path, state, fileclasses):
+        if state == DirectoryState.EXCLUDED:
+            return None
+        if (
+            self._exclude_list is not None
+            and self._exclude_list.mark_count
+            and self._exclude_list.is_excluded(str(from_path), item.name)
+        ):
+            return None
+        file = fs.get_file(item, fileclasses=fileclasses)
+        if file:
+            file.is_ref = state == DirectoryState.REFERENCE
+        return file
+
+    def _get_files(self, from_path, fileclasses, j, real_path, walked, linked):
+        # A folder reached through a symlink or a junction is the same folder as its target:
+        # walking both would list each of its files twice, and the scan would then offer to
+        # delete a file as a duplicate of itself. ``walked`` holds the real path of each folder
+        # walked, split by whether its state excludes it so that an excluded walk doesn't block
+        # an included alias. The folders behind links wait in ``linked`` until everything else is
+        # walked, so that a file keeps its own path when it can be reached without a link.
+        root_path = Path(from_path)
+        state = self.get_state(root_path)
+        walk_key = (real_path, state != DirectoryState.EXCLUDED)
+        if walk_key in walked:
+            return
+        walked.add(walk_key)
         try:
             with os.scandir(from_path) as iter:
-                root_path = Path(from_path)
-                state = self.get_state(root_path)
-                # if we have no un-excluded dirs under this directory skip going deeper
-                skip_dirs = state == DirectoryState.EXCLUDED and not any(
-                    p.parts[: len(root_path.parts)] == root_path.parts for p in self.states
-                )
+                skip_dirs = self._should_skip_dirs(state, root_path)
                 count = 0
                 for item in iter:
                     j.check_if_cancelled()
                     try:
                         if item.is_dir():
-                            if skip_dirs:
-                                continue
-                            yield from self._get_files(item.path, fileclasses, j)
+                            yield from self._get_subdirectory_files(
+                                item, fileclasses, j, real_path, walked, linked, skip_dirs
+                            )
                             continue
-                        elif state == DirectoryState.EXCLUDED:
-                            continue
-                        # File excluding or not
-                        if (
-                            self._exclude_list is None
-                            or not self._exclude_list.mark_count
-                            or not self._exclude_list.is_excluded(str(from_path), item.name)
-                        ):
-                            file = fs.get_file(item, fileclasses=fileclasses)
-                            if file:
-                                file.is_ref = state == DirectoryState.REFERENCE
-                                count += 1
-                                yield file
+                        file = self._get_file(item, from_path, state, fileclasses)
+                        if file:
+                            count += 1
+                            yield file
                     except (OSError, fs.InvalidPath):
                         pass
                 logging.debug(
@@ -150,14 +205,21 @@ class Directories:
         Raises :exc:`AlreadyThereError` if ``path`` is already in self. If path is a directory
         containing some of the directories already present in self, ``path`` will be added, but all
         directories under it will be removed. Can also raise :exc:`InvalidPathError` if ``path``
-        does not exist.
+        does not exist, or its :exc:`UnreachablePathError` subclass if we can't even tell whether
+        it exists.
 
         :param Path path: path to add
         """
         if path in self:
             raise AlreadyThereError()
-        if not path.exists():
-            raise InvalidPathError()
+        try:
+            if not path.exists():
+                raise InvalidPathError(f"'{path}' does not exist")
+        except OSError as e:
+            # Path.exists() only swallows a handful of "not found" errors. Anything else
+            # (unreachable network share, unauthenticated SMB guest access, permission
+            # denied, ...) propagates and would otherwise crash our callers.
+            raise UnreachablePathError(f"'{path}' could not be probed: {e}") from e
         self._dirs = [p for p in self._dirs if path not in p.parents]
         self._dirs.append(path)
 
@@ -183,8 +245,19 @@ class Directories:
         if fileclasses is None:
             fileclasses = [fs.File]
         file_count = 0
-        for path in self._dirs:
-            for file in self._get_files(path, fileclasses=fileclasses, j=j):
+        walked = set()
+        linked = []
+        # The added folders reached without a link first, as with the folders found in them.
+        paths = sorted(
+            self._dirs,
+            key=lambda path: (
+                os.path.normcase(_real_path(path)) != os.path.normcase(os.path.abspath(path)),
+                self._path_scan_priority(path),
+            ),
+        )
+        while paths or linked:
+            path = paths.pop(0) if paths else self._pop_highest_priority_link(linked)
+            for file in self._get_files(path, fileclasses, j, _real_path(path), walked, linked):
                 file_count += 1
                 if not isinstance(j, job.NullJob):
                     j.set_progress(-1, tr("Collected {} files to scan").format(file_count))
@@ -218,6 +291,7 @@ class Directories:
         # Save non-default states in cache, necessary for _get_files()
         if state != DirectoryState.NORMAL:
             self.states[path] = state
+            self._default_states.add(path)
             return state
         # find the longest parent path that is in states and return that state if found
         # NOTE: path.parents is ordered longest to shortest
@@ -255,15 +329,23 @@ class Directories:
             path = attrib["path"]
             try:
                 self.add_path(Path(path))
-            except (AlreadyThereError, InvalidPathError):
-                pass
+            except AlreadyThereError:
+                # Not a failure: the file we're loading has both a folder and one of its
+                # subfolders in it, and add_path() legitimately keeps only the parent.
+                logging.debug("Directory %s is already covered by another one", path)
+            except (InvalidPathError, OSError, ValueError) as e:
+                # Don't let a folder that became unavailable since the last session
+                # (unplugged drive, disconnected network share, malformed path, ...)
+                # prevent the rest of the selection from loading.
+                logging.warning("Could not load directory %s from the last session: %s", path, e)
         for sn in root.iter("state"):
             attrib = sn.attrib
             if not ("path" in attrib and "value" in attrib):
                 continue
-            path = attrib["path"]
+            path = Path(attrib["path"])
             state = attrib["value"]
-            self.states[Path(path)] = int(state)
+            self.states[path] = int(state)
+            self._default_states.discard(path)
 
     def save_to_file(self, outfile):
         """Save folder selection as XML to ``outfile``.
@@ -276,6 +358,8 @@ class Directories:
                 root_path_node = ET.SubElement(root, "root_directory")
                 root_path_node.set("path", str(root_path))
             for path, state in self.states.items():
+                if path in self._default_states:
+                    continue
                 state_node = ET.SubElement(root, "state")
                 state_node.set("path", str(path))
                 state_node.set("value", str(state))
@@ -294,4 +378,12 @@ class Directories:
         for iter_path in list(self.states.keys()):
             if path in iter_path.parents:
                 del self.states[iter_path]
+                self._default_states.discard(iter_path)
         self.states[path] = state
+        self._default_states.discard(path)
+
+    def forget_default_states(self):
+        """Discard cached defaults so changed exclude rules take effect."""
+        for path in self._default_states:
+            self.states.pop(path, None)
+        self._default_states.clear()

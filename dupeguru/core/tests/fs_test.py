@@ -1,17 +1,19 @@
-# Created By: Virgil Dupras
-# Created On: 2009-10-23
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2009 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
+import os
 import typing
 from os import urandom
 from pathlib import Path
 
+import pytest
+
 from dupeguru.core import fs
-from dupeguru.core.tests.directories_test import create_fake_fs
+from dupeguru.core.engine import getmatches_by_contents
+from dupeguru.core.scanner import Scanner, ScanType
+from dupeguru.core.tests.directories_test import create_fake_fs, make_folder_link
 from dupeguru.hscommon.testutil import eq_
 
 hasher: typing.Callable
@@ -110,3 +112,156 @@ def test_has_file_attrs(tmpdir):
     b = fs.Folder(Path(str(tmpdir)))
     assert b.mtime > 0
     eq_(b.extension, "")
+
+
+def test_folder_digests_include_links_without_following_them(tmpdir):
+    root = Path(str(tmpdir))
+    target = root.joinpath("target")
+    target.mkdir()
+    target.joinpath("target.txt").write_bytes(b"target")
+    first = root.joinpath("first")
+    second = root.joinpath("second")
+    for path in (first, second):
+        path.mkdir()
+        path.joinpath("same.txt").write_bytes(b"same")
+    make_folder_link(first.joinpath("link"), target)
+
+    eq_(fs.Folder(first).size, fs.Folder(second).size)
+    assert fs.Folder(first).digest != fs.Folder(second).digest
+    assert fs.Folder(first).digest_partial != fs.Folder(second).digest_partial
+    assert fs.Folder(first).digest_samples != fs.Folder(second).digest_samples
+
+    digest = fs.Folder(first).digest
+    target.joinpath("target.txt").write_bytes(b"changed target")
+    eq_(fs.Folder(first).digest, digest)
+
+
+@pytest.fixture
+def digest_cache(monkeypatch):
+    db = fs.FilesDB()
+    db.connect(":memory:")
+    monkeypatch.setattr(fs, "filesdb", db)
+    yield db
+    db.close()
+
+
+def test_digest_lookup_stat_failure_does_not_match(tmp_path, monkeypatch, digest_cache):
+    for name in ("a", "b"):
+        (tmp_path / name).write_bytes(name.encode() * (4 * fs.CHUNK_SIZE))
+    files = fs.get_files(tmp_path)
+    for file in files:
+        file.is_ref = False
+    paths = {file.path for file in files}
+    stat = Path.stat
+
+    def failing_stat(path, *args, **kwargs):
+        if path in paths:
+            raise OSError("could not stat file")
+        return stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", failing_stat)
+
+    assert not getmatches_by_contents(files, bigsize=fs.MIN_FILE_SIZE)
+    for file in files:
+        assert file.digest is None
+        assert file.digest_partial is None
+        assert file.digest_samples is None
+
+
+def test_folders_with_unreadable_children_do_not_match(tmp_path, monkeypatch, digest_cache):
+    child_paths = set()
+    folders = []
+    for name in ("a", "b"):
+        path = tmp_path / name
+        path.mkdir()
+        child = path / "child"
+        child.write_bytes(name.encode())
+        child_paths.add(child)
+        folders.append(fs.Folder(path))
+    open_file = Path.open
+
+    def failing_open(path, *args, **kwargs):
+        if path in child_paths:
+            raise PermissionError("cannot read child")
+        return open_file(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", failing_open)
+    scanner = Scanner()
+    scanner.scan_type = ScanType.FOLDERS
+
+    assert not scanner.get_dupe_groups(folders)
+    for folder in folders:
+        for field in ("digest", "digest_partial", "digest_samples"):
+            assert getattr(folder, field) is None
+            assert object.__getattribute__(folder, field) is None
+
+
+def test_zero_byte_files_match_without_hashing(tmp_path, digest_cache):
+    for name in ("a", "b"):
+        (tmp_path / name).touch()
+    files = fs.get_files(tmp_path)
+    for file in files:
+        file.is_ref = False
+
+    assert len(getmatches_by_contents(files)) == 1
+    for file in files:
+        assert digest_cache.get(file.path, "digest") is None
+        assert digest_cache.get(file.path, "digest_partial") is None
+
+
+def test_updated_file_does_not_reuse_stale_digests(tmpdir):
+    db = fs.FilesDB()
+    db.connect(str(tmpdir.join("digests.db")))
+    try:
+        path = Path(str(tmpdir.join("file.test")))
+        path.write_bytes(b"old")
+        db.put(path, "digest", b"old digest")
+
+        old_stat = path.stat()
+        path.write_bytes(b"new")
+        os.utime(path, ns=(old_stat.st_atime_ns + 1_000_000_000, old_stat.st_mtime_ns + 1_000_000_000))
+        db.put(path, "digest_partial", b"new partial digest")
+
+        eq_(db.get(path, "digest"), None)
+        eq_(db.get(path, "digest_partial"), b"new partial digest")
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("ignore_mtime", [False, True])
+def test_filesdb_digest_keys(tmp_path, ignore_mtime):
+    db = fs.FilesDB()
+    db.connect(tmp_path / "digests.db")
+    db.ignore_mtime = ignore_mtime
+    try:
+        path = tmp_path / "file.test"
+        path.write_bytes(b"data")
+        digests = {"digest": b"full", "digest_partial": b"partial", "digest_samples": b"samples"}
+        for key, digest in digests.items():
+            assert db.get(path, key) is None
+            db.put(path, key, digest)
+        for key, digest in digests.items():
+            assert db.get(path, key) == digest
+
+        before = path.stat()
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 10_000_000_000))
+        for key, digest in digests.items():
+            assert db.get(path, key) == (digest if ignore_mtime else None)
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("ignore_mtime", [False, True])
+def test_filesdb_rejects_unknown_key(tmp_path, ignore_mtime):
+    db = fs.FilesDB()
+    db.connect(tmp_path / "digests.db")
+    db.ignore_mtime = ignore_mtime
+    try:
+        path = tmp_path / "file.test"
+        path.touch()
+        with pytest.raises(ValueError, match="Invalid cache key"):
+            db.get(path, "unknown")
+        with pytest.raises(ValueError, match="Invalid cache key"):
+            db.put(path, "unknown", b"digest")
+    finally:
+        db.close()

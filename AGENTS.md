@@ -28,7 +28,7 @@ Rules for updating headers:
 
 ## Build and checks
 
-Use Python 3.10 or newer. Run these commands from the repository root in an active virtual environment:
+Use Python 3.11 or newer. Run these commands from the repository root in an active virtual environment:
 
 ```sh
 uv --preview-features pylock pip install -r pylock.toml
@@ -45,5 +45,14 @@ Install pre-commit separately if needed. For a full Linux application build, use
 Declare dependencies in `pyproject.toml`. After changing runtime dependencies or development groups, regenerate and commit the cross-platform lockfile:
 
 ```sh
-uv pip compile --universal --group dev pyproject.toml -o pylock.toml
+uv pip compile --universal --python-version 3.11 --group dev pyproject.toml -o pylock.toml
 ```
+
+## Packaging dependency metadata
+
+Runtime dependency changes in `pyproject.toml` must also be reflected in the distro packaging metadata:
+
+- `pkg/debian/control` for Debian package dependencies and recommendations, plus `pkg/debian/py3dist-overrides` when a generated Python dependency should be weakened or omitted.
+- `pkg/rpm/build_rpm.py` for the Fedora-oriented RPM dependency names in the generated spec.
+
+Keep these values aligned when adding, removing, or renaming runtime dependencies. Debian and RPM package names are distribution-specific and cannot always be derived mechanically from the Python project name.

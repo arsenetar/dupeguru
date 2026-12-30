@@ -1,22 +1,20 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import cProfile
 import datetime
 import logging
 import os
 import os.path as op
-import re
 import shutil
-import subprocess
+import sys
 from pathlib import Path
 
 from send2trash import send2trash
 
 from dupeguru.core import directories, export, fs, me, pe, prioritize, results, se
+from dupeguru.core.custom_command import run_custom_command
 from dupeguru.core.exclude import ExcludeDict as ExcludeList
 from dupeguru.core.gui.deletion_options import DeletionOptions
 from dupeguru.core.gui.details_panel import DetailsPanel
@@ -37,11 +35,16 @@ from dupeguru.hscommon.notify import Broadcaster
 from dupeguru.hscommon.trans import tr
 from dupeguru.hscommon.util import allsame, delete_if_empty, escape, first, nonone
 
+# How many files go to the trash in one call on Windows: enough that the per-call shell
+# operation cost is spread thin, few enough that the progress bar and Cancel stay responsive.
+TRASH_BATCH_SIZE = 200
+
 HAD_FIRST_LAUNCH_PREFERENCE = "HadFirstLaunch"
 DEBUG_MODE_PREFERENCE = "DebugMode"
 
 MSG_NO_MARKED_DUPES = tr("There are no marked duplicates. Nothing has been done.")
 MSG_NO_SELECTED_DUPES = tr("There are no selected duplicates. Nothing has been done.")
+MSG_NOT_IN_DIRECTORIES = tr("The file is not under any folder in the Directories panel. Can't recreate relative path.")
 MSG_MANY_FILES_TO_OPEN = tr(
     "You're about to open many files at once. Depending on what those "
     "files are opened with, doing so can create quite a mess. Continue?"
@@ -162,7 +165,7 @@ class DupeGuru(Broadcaster):
         self.stats_label = StatsLabel(self)
         self.result_table = None
         self.deletion_options = DeletionOptions()
-        self.progress_window = ProgressWindow(self._job_completed, self._job_error)
+        self.progress_window = ProgressWindow(self._job_completed, self._job_error, self._job_cancelled)
         children = [self.directory_tree, self.stats_label, self.details_panel]
         for child in children:
             child.connect()
@@ -223,12 +226,132 @@ class DupeGuru(Broadcaster):
         return cmp_value(group.ref, key)
 
     def _do_delete(self, j, link_deleted, use_hardlinks, direct_deletion):
+        j.start_job(self.results.mark_count)
+        if sys.platform == "win32" and not direct_deletion:
+            self._do_delete_batched(j, link_deleted, use_hardlinks)
+            return
+
         def op(dupe):
             j.add_progress()
             return self._do_delete_dupe(dupe, link_deleted, use_hardlinks, direct_deletion)
 
-        j.start_job(self.results.mark_count)
         self.results.perform_on_marked(op, True)
+
+    @staticmethod
+    def _probe_batch_paths(batch) -> tuple[list, dict[int, str]]:
+        existing = []
+        probe_errors: dict[int, str] = {}
+        for dupe in batch:
+            try:
+                if dupe.path.exists():
+                    existing.append(dupe)
+            except (OSError, UnicodeEncodeError) as e:
+                probe_errors[id(dupe)] = str(e)
+        return existing, probe_errors
+
+    @staticmethod
+    def _partition_remaining(pending, outcomes: dict[int, str | None]) -> list:
+        left = []
+        for dupe in pending:
+            try:
+                if dupe.path.exists():
+                    left.append(dupe)
+                else:
+                    outcomes[id(dupe)] = None
+            except (OSError, UnicodeEncodeError) as probe_err:
+                outcomes[id(dupe)] = str(probe_err)
+        return left
+
+    @staticmethod
+    def _trash_single(dupe) -> str | None:
+        try:
+            logging.debug("Sending '%s' to trash", dupe.path)
+            send2trash(str(dupe.path))
+            return None
+        except (OSError, UnicodeEncodeError) as single_err:
+            return str(single_err)
+
+    def _reconcile_batched_dupe(
+        self, dupe, existing_ids, probe_errors, outcomes, trashed_paths, link_deleted, use_hardlinks
+    ) -> bool:
+        if id(dupe) in probe_errors:
+            self.results.problems.append((dupe, probe_errors[id(dupe)]))
+            return False
+        if id(dupe) not in existing_ids:
+            return True
+        error = outcomes.get(id(dupe))
+        if error is not None:
+            self.results.problems.append((dupe, error))
+            return False
+        try:
+            if not any(parent in trashed_paths for parent in dupe.path.parents):
+                self._finish_deleted_dupe(dupe, link_deleted, use_hardlinks)
+            return True
+        except (OSError, UnicodeEncodeError) as e:
+            self.results.problems.append((dupe, str(e)))
+            return False
+
+    def _do_delete_batched(self, j, link_deleted, use_hardlinks):
+        """Send marked files to the trash in batches on Windows, reconciling each batch before
+        advancing job progress so cancellation cannot leave trashed files unreconciled.
+        """
+        marked = [dupe for dupe in self.results.dupes if self.results.is_marked(dupe)]
+        self.results.problems = []
+        for start in range(0, len(marked), TRASH_BATCH_SIZE):
+            batch = marked[start : start + TRASH_BATCH_SIZE]
+            existing, probe_errors = self._probe_batch_paths(batch)
+            outcomes = self._trash_batch(existing) if existing else {}
+            existing_ids = {id(dupe) for dupe in existing}
+            trashed_paths = {dupe.path for dupe in existing if outcomes.get(id(dupe)) is None}
+            to_remove = [
+                dupe
+                for dupe in batch
+                if self._reconcile_batched_dupe(
+                    dupe, existing_ids, probe_errors, outcomes, trashed_paths, link_deleted, use_hardlinks
+                )
+            ]
+            if to_remove:
+                self.results.remove_duplicates(to_remove)
+            j.add_progress(len(batch))
+        self.results.mark_none()
+        for dupe, _ in self.results.problems:
+            self.results.mark(dupe)
+
+    def _trash_batch(self, batch) -> dict[int, str | None]:
+        """Send a single batch of existing files to the trash.
+
+        On Windows each ``send2trash`` call runs a shell file operation (``IFileOperation``),
+        which stops at the first file it can't trash and may attribute the error to the last
+        path in the batch. When a batch raises, any files already removed are recorded as
+        succeeded, the first remaining file gets a single-file call for its real error, and
+        the remaining files continue as a batch.
+        """
+        outcomes: dict[int, str | None] = {}
+        pending = list(batch)
+        while pending:
+            try:
+                logging.debug("Sending %d file(s) to trash", len(pending))
+                send2trash([str(dupe.path) for dupe in pending])
+                outcomes.update((id(dupe), None) for dupe in pending)
+                break
+            except (OSError, UnicodeEncodeError) as e:
+                left = self._partition_remaining(pending, outcomes)
+                if not left:
+                    break
+                if len(pending) == 1:
+                    outcomes[id(left[0])] = str(e)
+                    break
+                first_dupe, pending = left[0], left[1:]
+                outcomes[id(first_dupe)] = self._trash_single(first_dupe)
+        return outcomes
+
+    def _finish_deleted_dupe(self, dupe, link_deleted, use_hardlinks):
+        if link_deleted:
+            group = self.results.get_group_of_duplicate(dupe)
+            ref = group.ref
+            linkfunc = os.link if use_hardlinks else os.symlink
+            linkfunc(str(ref.path), str(dupe.path))
+        self.clean_empty_dirs(dupe.path.parent)
 
     def _do_delete_dupe(self, dupe, link_deleted, use_hardlinks, direct_deletion):
         if not dupe.path.exists():
@@ -242,12 +365,7 @@ class DupeGuru(Broadcaster):
                 os.remove(str_path)
         else:
             send2trash(str_path)  # Raises OSError when there's a problem
-        if link_deleted:
-            group = self.results.get_group_of_duplicate(dupe)
-            ref = group.ref
-            linkfunc = os.link if use_hardlinks else os.symlink
-            linkfunc(str(ref.path), str_path)
-        self.clean_empty_dirs(dupe.path.parent)
+        self._finish_deleted_dupe(dupe, link_deleted, use_hardlinks)
 
     def _create_file(self, path):
         # We add fs.Folder to fileclasses in case the file we're loading contains folder paths.
@@ -320,6 +438,13 @@ class DupeGuru(Broadcaster):
                     msg = tr("All marked files were successfully sent to Trash.")
                 self.view.show_message(msg)
 
+    def _job_cancelled(self, jobid):
+        if jobid == JobType.DELETE:
+            self._results_changed()
+            if self.results.problems:
+                self.problem_dialog.refresh()
+                self.view.show_problem_dialog()
+
     def _job_error(self, jobid, err):
         if jobid == JobType.LOAD:
             msg = tr("Could not load file: {}").format(err)
@@ -334,12 +459,13 @@ class DupeGuru(Broadcaster):
         result = []
         for file in files:
             try:
-                inode = file.path.stat().st_ino
+                stat = file.path.stat()
             except OSError:
                 # The file was probably deleted or something
                 continue
-            if inode not in seen_inodes:
-                seen_inodes.add(inode)
+            file_id = (stat.st_dev, stat.st_ino)
+            if file_id not in seen_inodes:
+                seen_inodes.add(file_id)
                 result.append(file)
         return result
 
@@ -379,6 +505,13 @@ class DupeGuru(Broadcaster):
             self.notify("directories_changed")
         except directories.AlreadyThereError:
             self.view.show_message(tr("'{}' already is in the list.").format(d))
+        except directories.UnreachablePathError:
+            self.view.show_message(
+                tr(
+                    "'{}' could not be read. It might be on a disconnected network share, "
+                    "or you might not have the permission to access it."
+                ).format(d)
+            )
         except directories.InvalidPathError:
             self.view.show_message(tr("'{}' does not exist.").format(d))
 
@@ -433,6 +566,10 @@ class DupeGuru(Broadcaster):
             # no filename, no windows drive letter
             source_base = source_path.relative_to(source_path.anchor).parent
             if dest_type == DestType.RELATIVE:
+                if location_path is None:
+                    # The dupe isn't under any folder in the Directories panel (e.g. results were loaded from a
+                    # file after the folder list changed), so there's no root to make the path relative to.
+                    raise OSError(MSG_NOT_IN_DIRECTORIES)
                 source_base = source_base.relative_to(location_path.relative_to(location_path.anchor))
             dest_path = dest_path.joinpath(source_base)
         if not dest_path.exists():
@@ -534,7 +671,7 @@ class DupeGuru(Broadcaster):
         If the dupe is a ref, ``%d`` and ``%r`` will be the same.
         """
         cmd = self.view.get_default("CustomCommand")
-        if not cmd:
+        if not cmd or not cmd.strip():
             msg = tr("You have no custom command set up. Set it up in your preferences.")
             self.view.show_message(msg)
             return
@@ -543,44 +680,31 @@ class DupeGuru(Broadcaster):
         dupes = self.selected_dupes
         refs = [self.results.get_group_of_duplicate(dupe).ref for dupe in dupes]
         for dupe, ref in zip(dupes, refs, strict=False):
-            dupe_cmd = cmd.replace("%d", str(dupe.path))
-            dupe_cmd = dupe_cmd.replace("%r", str(ref.path))
-            match = re.match(r'"([^"]+)"(.*)', dupe_cmd)
-            if match is not None:
-                # This code here is because subprocess. Popen doesn't seem to accept, under Windows,
-                # executable paths with spaces in it, *even* when they're enclosed in "". So this is
-                # a workaround to make the damn thing work.
-                exepath, args = match.groups()
-                path, exename = op.split(exepath)
-                p = subprocess.Popen(
-                    exename + args, shell=True, cwd=path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
-                )
-                output = p.stdout.read()
-                logging.info("Custom command %s %s: %s", exename, args, output)
-            else:
-                p = subprocess.Popen(dupe_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                output = p.stdout.read()
-                logging.info("Custom command %s: %s", dupe_cmd, output)
+            try:
+                output = run_custom_command(cmd, str(dupe.path), str(ref.path))
+            except (OSError, ValueError) as exc:
+                logging.warning("Custom command failed: %s", exc)
+                self.view.show_message(tr("Could not run custom command: {}").format(exc))
+                return
+            logging.info("Custom command %s: %s", cmd, output)
 
     def load(self):
-        """Load directory selection and ignore list from files in appdata.
+        """Load the directory selection, exclude list and ignore list from appdata.
 
-        This method is called during startup so that directory selection and ignore list, which
-        is persistent data, is the same as when the last session was closed (when :meth:`save` was
-        called).
+        This restores the persistent data saved at the end of the last session by :meth:`save`.
         """
+        p = op.join(self.appdata, "exclude_list.xml")
+        self.exclude_list.load_from_xml(p)
+        self.exclude_list_dialog.refresh()
         self.directories.load_from_file(op.join(self.appdata, "last_directories.xml"))
         self.notify("directories_changed")
         p = op.join(self.appdata, "ignore_list.xml")
         self.ignore_list.load_from_xml(p)
         self.ignore_list_dialog.refresh()
-        p = op.join(self.appdata, "exclude_list.xml")
-        self.exclude_list.load_from_xml(p)
-        self.exclude_list_dialog.refresh()
 
     def load_directories(self, filepath):
         # Clear out previous entries
-        self.directories.__init__()
+        self.directories.__init__(self.exclude_list)
         self.directories.load_from_file(filepath)
         self.notify("directories_changed")
 
@@ -826,7 +950,10 @@ class DupeGuru(Broadcaster):
         self._start_job(JobType.SCAN, do)
 
     def toggle_selected_mark_state(self):
-        selected = self.without_ref(self.selected_dupes)
+        # Only the markable files decide: an unmarkable one, such as a duplicate the filter shows
+        # with its group but doesn't match, is never marked, and would make every selection that
+        # holds it look mixed, so that it could only be marked, never unmarked.
+        selected = [dupe for dupe in self.without_ref(self.selected_dupes) if self.results.is_markable(dupe)]
         if not selected:
             return
         if allsame(self.results.is_marked(d) for d in selected):
