@@ -9,8 +9,8 @@ the installable formula so no Ruby editing is needed at release time:
 
 - __TARBALL_URL__ / __TARBALL_SHA256__: the release source tarball. By default
   the GitHub archive for the current dupeguru.core version, downloaded and
-  hashed on the fly. CI passes a local file:// tarball to test the formula
-  from a checkout instead.
+  hashed on the fly. CI passes a local checkout tarball (--local-tarball) to
+  test the formula before the release tag exists.
 - __RESOURCES__: Python resource blocks rebuilt from pylock.toml, so they
   always match the locked dependency versions exactly. The package list is
   derived from pyproject.toml (excluding Homebrew-provided or non-macOS
@@ -22,8 +22,7 @@ Usage:
     python pkg/update_homebrew.py --output dupeguru.rb
 
     # Render against a local tarball for testing:
-    python pkg/update_homebrew.py --output dupeguru.rb \
-        --tarball-url file:///tmp/dupeguru.tar.gz --tarball-sha256 <sha256>
+    python pkg/update_homebrew.py --output dupeguru.rb --local-tarball /tmp/dupeguru.tar.gz
 """
 
 import argparse
@@ -103,10 +102,23 @@ def sha256_of_url(url: str) -> str:
     return digest.hexdigest()
 
 
-def render(version: str, tarball_url: str | None, tarball_sha256: str | None) -> str:
-    if tarball_url is None:
+def sha256_of_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def render(version: str, local_tarball: str | None) -> str:
+    if local_tarball is not None:
+        path = Path(local_tarball)
+        if not path.is_file():
+            raise SystemExit(f"Local tarball not found: {local_tarball}")
+        tarball_url = path.resolve().as_uri()
+        tarball_sha256 = sha256_of_file(path)
+    else:
+        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z.+-]*", version):
+            raise SystemExit(f"Invalid version for release tarball URL: {version!r}")
         tarball_url = f"https://github.com/arsenetar/dupeguru/archive/refs/tags/{version}.tar.gz"
-    if tarball_sha256 is None:
         tarball_sha256 = sha256_of_url(tarball_url)
     text = TEMPLATE_PATH.read_text()
     for token, value in (
@@ -128,13 +140,16 @@ def render(version: str, tarball_url: str | None, tarball_sha256: str | None) ->
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", default=None, help="Release version (default: dupeguru.core.__version__)")
-    parser.add_argument("--tarball-url", default=None, help="Override the source tarball URL (e.g. file:// for CI)")
-    parser.add_argument("--tarball-sha256", default=None, help="Override the source tarball sha256")
+    parser.add_argument(
+        "--local-tarball",
+        default=None,
+        help="Render against a local checkout tarball (file://) for testing instead of the release tarball",
+    )
     parser.add_argument("--output", required=True, help="Path to write the rendered formula")
     args = parser.parse_args()
 
     version = args.version or project_version()
-    rendered = render(version, args.tarball_url, args.tarball_sha256)
+    rendered = render(version, args.local_tarball)
     Path(args.output).write_text(rendered)
     print(f"Rendered {args.output} for dupeguru {version}")
 

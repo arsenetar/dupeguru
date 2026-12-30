@@ -66,6 +66,5 @@ To test the formula from a local checkout, render it into a throwaway local tap:
     $ brew tap-new local-test/dupeguru
     $ python3 pkg/update_homebrew.py \
         --output "$(brew --repository local-test/dupeguru)/Formula/dupeguru.rb" \
-        --tarball-url "file:///tmp/dupeguru-$version.tar.gz" \
-        --tarball-sha256 "$(shasum -a 256 /tmp/dupeguru-$version.tar.gz | awk '{print $1}')"
+        --local-tarball /tmp/dupeguru-$version.tar.gz
     $ brew install --build-from-source local-test/dupeguru/dupeguru
