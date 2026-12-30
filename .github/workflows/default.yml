@@ -70,12 +70,11 @@ jobs:
         run: |
           set -euo pipefail
           version=$(python3 -c 'import re; print(re.search(r"__version__\s*=\s*\"([^\"]+)\"", open("dupeguru/core/__init__.py").read()).group(1))')
-          tarball="$RUNNER_TEMP/dupeguru-$version.tar.gz"
+          tarball="dupeguru-$version.tar.gz"
           git archive --format=tar.gz --prefix="dupeguru-$version/" -o "$tarball" HEAD
           # Homebrew no longer supports installing formulae from file paths,
           # so test through a throwaway local tap.
           brew tap-new ci-test/dupeguru >/dev/null
-          tap_formula="$(brew --repository ci-test/dupeguru)/Formula/dupeguru.rb"
-          python3 pkg/update_homebrew.py --output "$tap_formula" --local-tarball "$tarball"
+          python3 pkg/update_homebrew.py --local-tarball "$tarball" > "$(brew --repository ci-test/dupeguru)/Formula/dupeguru.rb"
           brew install --build-from-source ci-test/dupeguru/dupeguru
           brew test ci-test/dupeguru/dupeguru
