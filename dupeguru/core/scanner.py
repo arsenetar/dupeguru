@@ -6,6 +6,7 @@ import logging
 import os.path as op
 import re
 from collections import defaultdict, namedtuple
+from functools import cmp_to_key
 
 from dupeguru.core import engine
 from dupeguru.hscommon.jobprogress import job
@@ -167,16 +168,14 @@ class Scanner:
         partitions.append([f])
 
     def _order_refs_by_preference(self, refs):
-        remaining = sorted(refs, key=lambda f: str(f.path))
-        result = []
-        while remaining:
-            selected_ref = remaining[0]
-            for candidate in remaining[1:]:
-                if self._tie_breaker(selected_ref, candidate):
-                    selected_ref = candidate
-            remaining.remove(selected_ref)
-            result.append(selected_ref)
-        return result
+        def compare(first, second):
+            if self._tie_breaker(first, second):
+                return 1
+            if self._tie_breaker(second, first):
+                return -1
+            return 0
+
+        return sorted(sorted(refs, key=lambda f: str(f.path)), key=cmp_to_key(compare))
 
     @staticmethod
     def _apply_reference_assignment_path(start, partition_index, ref, parent_ref, parent_partition, assignments):
