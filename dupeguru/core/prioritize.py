@@ -30,6 +30,7 @@ class CriterionCategory:
         raise NotImplementedError()
 
     def clear_cache(self):
+        # Categories without cached sort keys have nothing to clear.
         pass
 
 
