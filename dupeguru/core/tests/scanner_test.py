@@ -245,6 +245,19 @@ def test_content_scan_ignore_list_preserves_reference_preference(fake_fileexists
     assert copy_ref not in first_group
 
 
+def test_limit_ref_files_is_stable_for_equally_preferred_references():
+    copy_ref = no("file copy", path="p0")
+    first_ref = no("file", path="p1")
+    second_ref = no("file", path="p2")
+    normal = no("normal", path="n")
+    normal.is_ref = False
+    refs = [copy_ref, first_ref, second_ref]
+    for f in refs:
+        f.is_ref = True
+    limited = Scanner()._limit_ref_files([copy_ref, second_ref, first_ref, normal])
+    eq_(first_ref, limited[0])
+
+
 def test_content_scan_mix_file_kind(fake_fileexists):
     s = Scanner()
     s.scan_type = ScanType.CONTENTS

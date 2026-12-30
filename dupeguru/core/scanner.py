@@ -249,8 +249,9 @@ class Scanner:
         if len(refs) > 1 and nonrefs:
             # Ref-ref matches are intentionally absent in the legacy pair representation, so only
             # one reference file can join a mixed exact group. Pick it deterministically.
-            selected_ref = min(refs, key=lambda f: str(f.path))
-            for candidate in refs:
+            ordered_refs = sorted(refs, key=lambda f: str(f.path))
+            selected_ref = ordered_refs[0]
+            for candidate in ordered_refs[1:]:
                 if self._tie_breaker(selected_ref, candidate):
                     selected_ref = candidate
             return [selected_ref] + nonrefs
