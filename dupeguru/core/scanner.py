@@ -205,7 +205,11 @@ class Scanner:
         if len(refs) > 1 and nonrefs:
             # Ref-ref matches are intentionally absent in the legacy pair representation, so only
             # one reference file can join a mixed exact group. Pick it deterministically.
-            return [self._order_refs_by_preference(refs)[0]] + nonrefs
+            selected_ref = sorted(refs, key=lambda f: str(f.path))[0]
+            for candidate in refs:
+                if self._tie_breaker(selected_ref, candidate):
+                    selected_ref = candidate
+            return [selected_ref] + nonrefs
         return files
 
     def _exact_file_partitions(self, group):
