@@ -9,6 +9,8 @@ import sqlite3 as sqlite
 
 from dupeguru.core.pe.cache import bytes_to_colors, colors_to_bytes
 
+_SQLITE_MAX_VARS = 500
+
 
 class SqliteCache:
     """A class to cache picture blocks in a sqlite backend."""
@@ -166,28 +168,16 @@ class SqliteCache:
             raise ValueError(path)
 
     def get_multiple(self, rowids):
-        ids = ",".join(map(str, rowids))
-        sql = (
-            "select rowid, blocks, blocks2, blocks3, blocks4, blocks5, blocks6, blocks7, blocks8 "
-            f"from pictures where rowid in ({ids})"
-        )
-        cur = self.con.execute(sql)
-        return (
-            (
-                rowid,
-                [
-                    bytes_to_colors(blocks),
-                    bytes_to_colors(blocks2),
-                    bytes_to_colors(blocks3),
-                    bytes_to_colors(blocks4),
-                    bytes_to_colors(blocks5),
-                    bytes_to_colors(blocks6),
-                    bytes_to_colors(blocks7),
-                    bytes_to_colors(blocks8),
-                ],
+        ids = sorted(set(rowids))
+        for start in range(0, len(ids), _SQLITE_MAX_VARS):
+            chunk = ids[start : start + _SQLITE_MAX_VARS]
+            placeholders = ",".join("?" * len(chunk))
+            sql = (
+                "select rowid, blocks, blocks2, blocks3, blocks4, blocks5, blocks6, blocks7, blocks8 "
+                f"from pictures where rowid in ({placeholders}) order by rowid"
             )
-            for rowid, blocks, blocks2, blocks3, blocks4, blocks5, blocks6, blocks7, blocks8 in cur
-        )
+            for rowid, *blocks in self.con.execute(sql, chunk):
+                yield rowid, [bytes_to_colors(block) for block in blocks]
 
     def purge_outdated(self):
         """Go through the cache and purge outdated records.
@@ -206,5 +196,6 @@ class SqliteCache:
                     continue
             todelete.append(rowid)
         if todelete:
-            sql = "delete from pictures where rowid in (%s)" % ",".join(map(str, todelete))
-            self.con.execute(sql)
+            with self.con:
+                self.con.execute("BEGIN")
+                self.con.executemany("DELETE FROM pictures WHERE rowid = ?", [(rowid,) for rowid in todelete])
