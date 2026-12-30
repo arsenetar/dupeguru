@@ -64,7 +64,7 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
         self,
         finish_func: Callable[[Union[str, None]], None],
         error_func: Union[Callable[[Union[str, None], Exception], bool], None] = None,
-        cancel_func: Union[Callable[[Union[str, None]], None], None] = None,
+        cancel_func: Callable[[str | None], None] | None = None,
     ) -> None:
         # finish_func(jobid) is the function that is called when a job is completed.
         GUIObject.__init__(self)

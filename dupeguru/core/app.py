@@ -238,6 +238,60 @@ class DupeGuru(Broadcaster):
 
         self.results.perform_on_marked(op, True)
 
+    @staticmethod
+    def _probe_batch_paths(batch) -> tuple[list, dict[int, str]]:
+        existing = []
+        probe_errors: dict[int, str] = {}
+        for dupe in batch:
+            try:
+                if dupe.path.exists():
+                    existing.append(dupe)
+            except (OSError, UnicodeEncodeError) as e:
+                probe_errors[id(dupe)] = str(e)
+        return existing, probe_errors
+
+    @staticmethod
+    def _partition_remaining(pending, outcomes: dict[int, str | None]) -> list:
+        left = []
+        for dupe in pending:
+            try:
+                if dupe.path.exists():
+                    left.append(dupe)
+                else:
+                    outcomes[id(dupe)] = None
+            except (OSError, UnicodeEncodeError) as probe_err:
+                outcomes[id(dupe)] = str(probe_err)
+        return left
+
+    @staticmethod
+    def _trash_single(dupe) -> str | None:
+        try:
+            logging.debug("Sending '%s' to trash", dupe.path)
+            send2trash(str(dupe.path))
+            return None
+        except (OSError, UnicodeEncodeError) as single_err:
+            return str(single_err)
+
+    def _reconcile_batched_dupe(
+        self, dupe, existing_ids, probe_errors, outcomes, trashed_paths, link_deleted, use_hardlinks
+    ) -> bool:
+        if id(dupe) in probe_errors:
+            self.results.problems.append((dupe, probe_errors[id(dupe)]))
+            return False
+        if id(dupe) not in existing_ids:
+            return True
+        error = outcomes.get(id(dupe))
+        if error is not None:
+            self.results.problems.append((dupe, error))
+            return False
+        try:
+            if not any(parent in trashed_paths for parent in dupe.path.parents):
+                self._finish_deleted_dupe(dupe, link_deleted, use_hardlinks)
+            return True
+        except (OSError, UnicodeEncodeError) as e:
+            self.results.problems.append((dupe, str(e)))
+            return False
+
     def _do_delete_batched(self, j, link_deleted, use_hardlinks):
         """Send marked files to the trash in batches on Windows, reconciling each batch before
         advancing job progress so cancellation cannot leave trashed files unreconciled.
@@ -246,35 +300,17 @@ class DupeGuru(Broadcaster):
         self.results.problems = []
         for start in range(0, len(marked), TRASH_BATCH_SIZE):
             batch = marked[start : start + TRASH_BATCH_SIZE]
-            existing = []
-            probe_errors = {}
-            for dupe in batch:
-                try:
-                    if dupe.path.exists():
-                        existing.append(dupe)
-                except (OSError, UnicodeEncodeError) as e:
-                    probe_errors[id(dupe)] = str(e)
+            existing, probe_errors = self._probe_batch_paths(batch)
             outcomes = self._trash_batch(existing) if existing else {}
             existing_ids = {id(dupe) for dupe in existing}
             trashed_paths = {dupe.path for dupe in existing if outcomes.get(id(dupe)) is None}
-            to_remove = []
-            for dupe in batch:
-                if id(dupe) in probe_errors:
-                    self.results.problems.append((dupe, probe_errors[id(dupe)]))
-                    continue
-                if id(dupe) not in existing_ids:
-                    to_remove.append(dupe)
-                    continue
-                error = outcomes.get(id(dupe))
-                if error is not None:
-                    self.results.problems.append((dupe, error))
-                    continue
-                try:
-                    if not any(parent in trashed_paths for parent in dupe.path.parents):
-                        self._finish_deleted_dupe(dupe, link_deleted, use_hardlinks)
-                    to_remove.append(dupe)
-                except (OSError, UnicodeEncodeError) as e:
-                    self.results.problems.append((dupe, str(e)))
+            to_remove = [
+                dupe
+                for dupe in batch
+                if self._reconcile_batched_dupe(
+                    dupe, existing_ids, probe_errors, outcomes, trashed_paths, link_deleted, use_hardlinks
+                )
+            ]
             if to_remove:
                 self.results.remove_duplicates(to_remove)
             j.add_progress(len(batch))
@@ -300,27 +336,14 @@ class DupeGuru(Broadcaster):
                 outcomes.update((id(dupe), None) for dupe in pending)
                 break
             except (OSError, UnicodeEncodeError) as e:
-                left = []
-                for dupe in pending:
-                    try:
-                        if dupe.path.exists():
-                            left.append(dupe)
-                        else:
-                            outcomes[id(dupe)] = None
-                    except (OSError, UnicodeEncodeError) as probe_err:
-                        outcomes[id(dupe)] = str(probe_err)
+                left = self._partition_remaining(pending, outcomes)
                 if not left:
                     break
                 if len(pending) == 1:
                     outcomes[id(left[0])] = str(e)
                     break
                 first_dupe, pending = left[0], left[1:]
-                try:
-                    logging.debug("Sending '%s' to trash", first_dupe.path)
-                    send2trash(str(first_dupe.path))
-                    outcomes[id(first_dupe)] = None
-                except (OSError, UnicodeEncodeError) as single_err:
-                    outcomes[id(first_dupe)] = str(single_err)
+                outcomes[id(first_dupe)] = self._trash_single(first_dupe)
         return outcomes
 
     def _finish_deleted_dupe(self, dupe, link_deleted, use_hardlinks):
