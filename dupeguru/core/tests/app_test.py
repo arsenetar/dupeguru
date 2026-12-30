@@ -589,3 +589,54 @@ class TestAppWithDirectoriesInTree:
         subnode = node[0]
         eq_(subnode.state, 1)
         self.dtree.view.check_gui_calls(["refresh_states"])
+
+    @pytest.mark.parametrize("action", ["unmark", "remove", "delete", "rename", "restore"])
+    def test_editing_a_rule_recomputes_visible_folder_states(self, do_setup, action):
+        dialog = self.app.exclude_list_dialog
+        table = dialog.exclude_list_table
+        table.view = CallLogger()
+        root = self.dtree[0]
+        assert len(root) == 3
+        first, second, third = root
+        first.state = STATE_ORDER.index(DirectoryState.REFERENCE)
+        normal = STATE_ORDER.index(DirectoryState.NORMAL)
+        excluded = STATE_ORDER.index(DirectoryState.EXCLUDED)
+        rule = r"^sub2$"
+        assert second.state == normal
+
+        dialog.add(rule)
+        assert second.state == excluded
+
+        table.select([0])
+        if action == "unmark":
+            table[0].marked = False
+        elif action == "remove":
+            dialog.remove_selected()
+        elif action == "delete":
+            table.delete()
+        elif action == "rename":
+            assert table.rename_selected(r"^sub3$")
+        elif action == "restore":
+            dialog.restore_defaults()
+
+        assert second.state == normal
+        assert third.state == (excluded if action == "rename" else normal)
+        assert first.state == STATE_ORDER.index(DirectoryState.REFERENCE)
+        if action == "unmark":
+            table[0].marked = True
+            assert second.state == excluded
+
+    def test_imported_directories_keep_the_active_exclude_list(self, do_setup, tmp_path):
+        source = tmp_path / "directories.xml"
+        self.app.directories.save_to_file(source)
+        dialog = self.app.exclude_list_dialog
+        dialog.exclude_list_table.view = CallLogger()
+        dialog.add(r"^sub2$")
+
+        self.app.load_directories(source)
+
+        root = self.dtree[0]
+        assert len(root) == 3
+        assert root[1].state == STATE_ORDER.index(DirectoryState.EXCLUDED)
+        dialog.exclude_list_table[0].marked = False
+        assert root[1].state == STATE_ORDER.index(DirectoryState.NORMAL)

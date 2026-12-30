@@ -589,7 +589,7 @@ class DupeGuru(Broadcaster):
 
     def load_directories(self, filepath):
         # Clear out previous entries
-        self.directories.__init__()
+        self.directories.__init__(self.exclude_list)
         self.directories.load_from_file(filepath)
         self.notify("directories_changed")
 
