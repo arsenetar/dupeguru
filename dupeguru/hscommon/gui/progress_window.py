@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 from typing import Callable, Tuple, Union
 
@@ -66,12 +64,14 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
         self,
         finish_func: Callable[[Union[str, None]], None],
         error_func: Union[Callable[[Union[str, None], Exception], bool], None] = None,
+        cancel_func: Callable[[str | None], None] | None = None,
     ) -> None:
         # finish_func(jobid) is the function that is called when a job is completed.
         GUIObject.__init__(self)
         ThreadedJobPerformer.__init__(self)
         self._finish_func = finish_func
         self._error_func = error_func
+        self._cancel_func = cancel_func
         #: :class:`.TextField`. It contains that title you gave the job on :meth:`run`.
         self.jobdesc_textfield = TextField()
         #: :class:`.TextField`. It contains the job textual update that the function might yield
@@ -110,6 +110,8 @@ class ProgressWindow(GUIObject, ThreadedJobPerformer):
                     raise err
             if not self.job_cancelled and should_continue:
                 self._finish_func(self.jobid)
+            elif self.job_cancelled and self._cancel_func is not None:
+                self._cancel_func(self.jobid)
             return
         if self.job_cancelled:
             return
