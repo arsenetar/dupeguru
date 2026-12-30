@@ -276,6 +276,53 @@ def getmatches(
     return result
 
 
+def _bucket_by_digest(files, attrname):
+    buckets = defaultdict(list)
+    for f in files:
+        digest = getattr(f, attrname)
+        if digest is not None:
+            buckets[digest].append(f)
+    # Buckets containing only reference files can never produce actionable matches. Prune them
+    # before the next hashing stage so their files aren't read further.
+    return [bucket for bucket in buckets.values() if len(bucket) > 1 and any(not f.is_ref for f in bucket)]
+
+
+def _filesets_with_same_contents(same_size_files, bigsize):
+    size = next(iter(same_size_files)).size
+    if size == 0:
+        # Zero length files are always the same, don't hash them.
+        return [list(same_size_files)]
+    filesets = []
+    for partial_matches in _bucket_by_digest(same_size_files, "digest_partial"):
+        if bigsize > 0 and size > bigsize:
+            # Samples can only tell that big files differ: files that differ outside the
+            # sampled parts have the same samples, so a match still needs the full digest.
+            sample_matches = _bucket_by_digest(partial_matches, "digest_samples")
+        else:
+            sample_matches = [partial_matches]
+        for files_with_matching_samples in sample_matches:
+            filesets.extend(_bucket_by_digest(files_with_matching_samples, "digest"))
+    return filesets
+
+
+def _process_content_filesets(files, bigsize, process_fileset, j):
+    size2files = defaultdict(set)
+    for f in files:
+        size2files[f.size].add(f)
+    del files
+    possible_matches = [files for files in size2files.values() if len(files) > 1]
+    del size2files
+    j.start_job(len(possible_matches), PROGRESS_MESSAGE % (0, 0))
+    match_count = 0
+    group_count = 0
+    for same_size_files in possible_matches:
+        if not all(f.is_ref for f in same_size_files):
+            for fileset in _filesets_with_same_contents(same_size_files, bigsize):
+                match_count += process_fileset(fileset)
+        group_count += 1
+        j.add_progress(desc=PROGRESS_MESSAGE % (match_count, group_count))
+
+
 def getmatches_by_contents(files, bigsize=0, j=job.nulljob):
     """Returns a list of :class:`Match` within ``files`` if their contents is the same.
 
@@ -285,34 +332,35 @@ def getmatches_by_contents(files, bigsize=0, j=job.nulljob):
                     files are fully hashed as soon as their partial digests match.
     :param j: A :ref:`job progress instance <jobs>`.
     """
-    size2files = defaultdict(set)
-    for f in files:
-        size2files[f.size].add(f)
-    del files
-    possible_matches = [files for files in size2files.values() if len(files) > 1]
-    del size2files
     result = []
-    j.start_job(len(possible_matches), PROGRESS_MESSAGE % (0, 0))
-    group_count = 0
-    for group in possible_matches:
-        for first, second in itertools.combinations(group, 2):
+
+    def process_fileset(fileset):
+        added_count = 0
+        for first, second in itertools.combinations(fileset, 2):
             if first.is_ref and second.is_ref:
                 continue  # Don't spend time comparing two ref pics together.
-            if first.size == 0 and second.size == 0:
-                # skip hashing for zero length files
-                result.append(Match(first, second, 100))
-                continue
-            # if digests are the same (and not None) then files match
-            if first.digest_partial is not None and first.digest_partial == second.digest_partial:
-                if bigsize > 0 and first.size > bigsize:
-                    # Samples can only tell that big files differ: files that differ outside the
-                    # sampled parts have the same samples, so a match still needs the full digest.
-                    if first.digest_samples is None or first.digest_samples != second.digest_samples:
-                        continue
-                if first.digest is not None and first.digest == second.digest:
-                    result.append(Match(first, second, 100))
-        group_count += 1
-        j.add_progress(desc=PROGRESS_MESSAGE % (len(result), group_count))
+            result.append(Match(first, second, 100))
+            added_count += 1
+        return added_count
+
+    _process_content_filesets(files, bigsize, process_fileset, j)
+    return result
+
+
+def getgroups_by_contents(files, bigsize=0, j=job.nulljob):
+    """Returns exact duplicate content groups within ``files``.
+
+    Unlike :func:`getmatches_by_contents`, this does not materialize every pair of duplicates. Each
+    returned :class:`Group` directly contains all files with equal contents, using linear match
+    metadata for compatibility with result display and reference switching.
+    """
+    result = []
+
+    def process_fileset(fileset):
+        result.append(Group.from_exact_duplicates(fileset))
+        return len(fileset) - 1
+
+    _process_content_filesets(files, bigsize, process_fileset, j)
     return result
 
 
@@ -364,10 +412,21 @@ class Group:
     def _clear(self):
         self._percentage = None
         self._matches_for_ref = None
+        self._exact_match_percentage = None
         self.matches = set()
         self.candidates = defaultdict(set)
         self.ordered = []
         self.unordered = set()
+
+    def _refresh_exact_matches(self):
+        if self._exact_match_percentage is None:
+            return
+        if len(self) > 1:
+            self.matches = {Match(self.ref, dupe, self._exact_match_percentage) for dupe in self.dupes}
+        else:
+            self.matches = set()
+        self._percentage = None
+        self._matches_for_ref = None
 
     def _get_matches_for_ref(self):
         if self._matches_for_ref is None:
@@ -376,6 +435,33 @@ class Group:
         return self._matches_for_ref
 
     # ---Public
+    @classmethod
+    def from_exact_duplicates(cls, files, percentage=100):
+        """Create a group whose members are all known to be exact duplicates.
+
+        Exact duplicate relationships are transitive, so keeping one linear match per non-reference
+        file is enough for display while avoiding quadratic pair storage.
+        """
+        files = list(files)
+        if len(files) < 2:
+            raise ValueError("An exact duplicate group needs at least two files")
+        group = cls()
+        for file in files:
+            group.add_member(file)
+        group._exact_match_percentage = percentage
+        group._refresh_exact_matches()
+        return group
+
+    def add_member(self, item):
+        """Add ``item`` to the group when membership is already known."""
+        if item in self.unordered:
+            return
+        self.ordered.append(item)
+        self.unordered.add(item)
+        self._percentage = None
+        self._matches_for_ref = None
+        self._refresh_exact_matches()
+
     def add_match(self, match):
         """Adds ``match`` to internal match list and possibly add duplicates to the group.
 
@@ -410,6 +496,9 @@ class Group:
 
         You can call this after the duplicate scanning process to free a bit of memory.
         """
+        if self.is_exact:
+            self._refresh_exact_matches()
+            return set()
         discarded = {m for m in self.matches if not all(obj in self.unordered for obj in [m.first, m.second])}
         self.matches -= discarded
         self.candidates = defaultdict(set)
@@ -417,8 +506,10 @@ class Group:
 
     def get_match_of(self, item):
         """Returns the match pair between ``item`` and :attr:`ref`."""
-        if item is self.ref:
+        if item is self.ref or item not in self.unordered:
             return
+        if self._exact_match_percentage is not None:
+            return Match(self.ref, item, self._exact_match_percentage)
         for m in self._get_matches_for_ref():
             if item in m:
                 return m
@@ -435,6 +526,7 @@ class Group:
         new_order = sorted(self.ordered, key=lambda x: (-x.is_ref, key_func(x)))
         changed = new_order != self.ordered
         self.ordered = new_order
+        self._refresh_exact_matches()
         if tie_breaker is None:
             return changed
         ref = self.ref
@@ -456,7 +548,9 @@ class Group:
             self._percentage = None
             self._matches_for_ref = None
             if (len(self) > 1) and any(not getattr(item, "is_ref", False) for item in self):
-                if discard_matches:
+                if self.is_exact:
+                    self._refresh_exact_matches()
+                elif discard_matches:
                     self.matches = {m for m in self.matches if item not in m}
             else:
                 self._clear()
@@ -472,6 +566,7 @@ class Group:
             self.ordered.insert(0, with_dupe)
             self._percentage = None
             self._matches_for_ref = None
+            self._refresh_exact_matches()
             return True
         except ValueError:
             return False
@@ -481,12 +576,22 @@ class Group:
     @property
     def percentage(self):
         if self._percentage is None:
-            if self.dupes:
+            if self._exact_match_percentage is not None:
+                self._percentage = self._exact_match_percentage if self.dupes else 0
+            elif self.dupes:
                 matches = self._get_matches_for_ref()
                 self._percentage = sum(match.percentage for match in matches) // len(matches)
             else:
                 self._percentage = 0
         return self._percentage
+
+    @property
+    def exact_match_percentage(self):
+        return self._exact_match_percentage
+
+    @property
+    def is_exact(self):
+        return self._exact_match_percentage is not None
 
     @property
     def ref(self):
