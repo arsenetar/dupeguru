@@ -10,8 +10,8 @@ import os.path as op
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
-from typing import Dict, Optional
 
 from send2trash import send2trash
 
@@ -36,11 +36,9 @@ from dupeguru.hscommon.notify import Broadcaster
 from dupeguru.hscommon.trans import tr
 from dupeguru.hscommon.util import allsame, delete_if_empty, escape, first, nonone
 
-# How many files go to the trash in one call: enough that the per-call cost is spread thin,
-# few enough that the progress bar still moves.
+# How many files go to the trash in one call on Windows: enough that the per-call shell
+# operation cost is spread thin, few enough that the progress bar and Cancel stay responsive.
 TRASH_BATCH_SIZE = 200
-# A file _send_marked_to_trash() didn't send, which _do_delete_dupe() deletes itself
-_NOT_SENT = object()
 
 HAD_FIRST_LAUNCH_PREFERENCE = "HadFirstLaunch"
 DEBUG_MODE_PREFERENCE = "DebugMode"
@@ -230,74 +228,104 @@ class DupeGuru(Broadcaster):
 
     def _do_delete(self, j, link_deleted, use_hardlinks, direct_deletion):
         j.start_job(self.results.mark_count)
-        trashed = {} if direct_deletion else self._send_marked_to_trash(j)
+        if sys.platform == "win32" and not direct_deletion:
+            self._do_delete_batched(j, link_deleted, use_hardlinks)
+            return
 
         def op(dupe):
-            if id(dupe) not in trashed:
-                j.add_progress()
-            return self._do_delete_dupe(dupe, link_deleted, use_hardlinks, direct_deletion, trashed)
+            j.add_progress()
+            return self._do_delete_dupe(dupe, link_deleted, use_hardlinks, direct_deletion)
 
         self.results.perform_on_marked(op, True)
 
-    def _send_marked_to_trash(self, j) -> Dict[int, Optional[str]]:
-        """Send the marked files to the trash in batches, before :meth:`_do_delete_dupe` finishes
-        each one.
-
-        Each send2trash call costs a shell file operation, a large part of a second on Windows,
-        whether it holds one file or many. Returns the outcome by ``id()`` of each file sent: None
-        once in the trash, or the error that kept it out.
+    def _do_delete_batched(self, j, link_deleted, use_hardlinks):
+        """Send marked files to the trash in batches on Windows, reconciling each batch before
+        advancing job progress so cancellation cannot leave trashed files unreconciled.
         """
-        marked = [dupe for dupe in self.results.dupes if self.results.is_marked(dupe) and dupe.path.exists()]
-        outcomes: Dict[int, Optional[str]] = {}
+        marked = [dupe for dupe in self.results.dupes if self.results.is_marked(dupe)]
+        self.results.problems = []
         for start in range(0, len(marked), TRASH_BATCH_SIZE):
             batch = marked[start : start + TRASH_BATCH_SIZE]
-            pending = batch
-            while pending:
+            existing = [dupe for dupe in batch if dupe.path.exists()]
+            outcomes = self._trash_batch(existing) if existing else {}
+            existing_ids = {id(dupe) for dupe in existing}
+            to_remove = []
+            for dupe in batch:
+                if id(dupe) not in existing_ids:
+                    to_remove.append(dupe)
+                    continue
+                error = outcomes.get(id(dupe))
+                if error is not None:
+                    self.results.problems.append((dupe, error))
+                    continue
                 try:
-                    send2trash([str(dupe.path) for dupe in pending])
-                    outcomes.update((id(dupe), None) for dupe in pending)
-                    break
-                except OSError:
-                    # The operation stops at the first file it can't trash, having trashed the
-                    # ones before it: the first file left is the one that failed. It gets a call
-                    # of its own, for its error, and the files after it go on as one call again,
-                    # so each failure costs one extra call. Each round settles at least one file.
-                    left = [dupe for dupe in pending if dupe.path.exists()]
-                    left_ids = {id(dupe) for dupe in left}
-                    outcomes.update((id(dupe), None) for dupe in pending if id(dupe) not in left_ids)
-                    if not left:
-                        break
-                    first_dupe, pending = left[0], left[1:]
-                    try:
-                        send2trash(str(first_dupe.path))
-                        outcomes[id(first_dupe)] = None
-                    except OSError as e:
-                        outcomes[id(first_dupe)] = str(e)
+                    self._finish_deleted_dupe(dupe, link_deleted, use_hardlinks)
+                    to_remove.append(dupe)
+                except (OSError, UnicodeEncodeError) as e:
+                    self.results.problems.append((dupe, str(e)))
+            if to_remove:
+                self.results.remove_duplicates(to_remove)
             j.add_progress(len(batch))
+        self.results.mark_none()
+        for dupe, _ in self.results.problems:
+            self.results.mark(dupe)
+
+    def _trash_batch(self, batch) -> dict[int, str | None]:
+        """Send a single batch of existing files to the trash.
+
+        On Windows each ``send2trash`` call runs a shell file operation (``IFileOperation``),
+        which stops at the first file it can't trash and may attribute the error to the last
+        path in the batch. When a batch raises, any files already removed are recorded as
+        succeeded, the first remaining file gets a single-file call for its real error, and
+        the remaining files continue as a batch.
+        """
+        outcomes: dict[int, str | None] = {}
+        pending = list(batch)
+        while pending:
+            try:
+                logging.debug("Sending %d file(s) to trash", len(pending))
+                send2trash([str(dupe.path) for dupe in pending])
+                outcomes.update((id(dupe), None) for dupe in pending)
+                break
+            except (OSError, UnicodeEncodeError) as e:
+                left = [dupe for dupe in pending if dupe.path.exists()]
+                left_ids = {id(dupe) for dupe in left}
+                outcomes.update((id(dupe), None) for dupe in pending if id(dupe) not in left_ids)
+                if not left:
+                    break
+                if len(pending) == 1:
+                    outcomes[id(left[0])] = str(e)
+                    break
+                first_dupe, pending = left[0], left[1:]
+                try:
+                    logging.debug("Sending '%s' to trash", first_dupe.path)
+                    send2trash(str(first_dupe.path))
+                    outcomes[id(first_dupe)] = None
+                except (OSError, UnicodeEncodeError) as single_err:
+                    outcomes[id(first_dupe)] = str(single_err)
         return outcomes
 
-    def _do_delete_dupe(self, dupe, link_deleted, use_hardlinks, direct_deletion, trashed=None):
-        outcome = _NOT_SENT if trashed is None else trashed.get(id(dupe), _NOT_SENT)
-        str_path = str(dupe.path)
-        if outcome is _NOT_SENT:
-            if not dupe.path.exists():
-                return
-            logging.debug("Sending '%s' to trash", dupe.path)
-            if direct_deletion:
-                if op.isdir(str_path):
-                    shutil.rmtree(str_path)
-                else:
-                    os.remove(str_path)
-            else:
-                send2trash(str_path)  # Raises OSError when there's a problem
-        elif outcome is not None:
-            raise OSError(outcome)  # perform_on_marked() lists it as a problem
+    def _finish_deleted_dupe(self, dupe, link_deleted, use_hardlinks):
         if link_deleted:
             group = self.results.get_group_of_duplicate(dupe)
             ref = group.ref
             linkfunc = os.link if use_hardlinks else os.symlink
-            linkfunc(str(ref.path), str_path)
+            linkfunc(str(ref.path), str(dupe.path))
         self.clean_empty_dirs(dupe.path.parent)
+
+    def _do_delete_dupe(self, dupe, link_deleted, use_hardlinks, direct_deletion):
+        if not dupe.path.exists():
+            return
+        logging.debug("Sending '%s' to trash", dupe.path)
+        str_path = str(dupe.path)
+        if direct_deletion:
+            if op.isdir(str_path):
+                shutil.rmtree(str_path)
+            else:
+                os.remove(str_path)
+        else:
+            send2trash(str_path)  # Raises OSError when there's a problem
+        self._finish_deleted_dupe(dupe, link_deleted, use_hardlinks)
 
     def _create_file(self, path):
         # We add fs.Folder to fileclasses in case the file we're loading contains folder paths.
