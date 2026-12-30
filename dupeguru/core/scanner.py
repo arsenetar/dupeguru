@@ -139,8 +139,7 @@ class Scanner:
         """
         raise NotImplementedError()
 
-    @staticmethod
-    def _partition_exact_files(files, ignore_list):
+    def _partition_exact_files(self, files, ignore_list):
         if not ignore_list:
             return [files]
         paths = {str(f.path) for f in files}
@@ -156,7 +155,7 @@ class Scanner:
         refs = sorted((f for f in files if f.is_ref), key=lambda f: str(f.path))
         for f in nonrefs:
             Scanner._add_nonref_to_exact_partition(f, ignored.get(str(f.path), set()), partitions)
-        Scanner._assign_refs_to_exact_partitions(refs, ignored, partitions)
+        self._assign_refs_to_exact_partitions(refs, ignored, partitions)
         return partitions
 
     @staticmethod
@@ -167,8 +166,19 @@ class Scanner:
                 return
         partitions.append([f])
 
-    @staticmethod
-    def _assign_refs_to_exact_partitions(refs, ignored, partitions):
+    def _order_refs_by_preference(self, refs):
+        remaining = sorted(refs, key=lambda f: str(f.path))
+        result = []
+        while remaining:
+            selected_ref = remaining[0]
+            for candidate in remaining[1:]:
+                if self._tie_breaker(selected_ref, candidate):
+                    selected_ref = candidate
+            remaining.remove(selected_ref)
+            result.append(selected_ref)
+        return result
+
+    def _assign_refs_to_exact_partitions(self, refs, ignored, partitions):
         compatible = {}
         for ref in refs:
             conflicts = ignored.get(str(ref.path), set())
@@ -177,26 +187,17 @@ class Scanner:
                 for index, partition in enumerate(partitions)
                 if not any(str(other.path) in conflicts for other in partition)
             ]
-        assignments = {}
-
-        def assign(ref, seen):
-            for index in compatible[ref]:
-                if index in seen:
-                    continue
-                seen.add(index)
-                current = assignments.get(index)
-                if current is None or assign(current, seen):
-                    assignments[index] = ref
-                    return True
-            return False
-
+        preference_order = {ref: index for index, ref in enumerate(self._order_refs_by_preference(refs))}
+        ordered_refs = sorted(refs, key=lambda ref: (len(compatible[ref]), preference_order[ref]))
+        used_partitions = set()
         # Reference-only groups are unactionable, and one reference per partition is enough.
-        # Matching assigns spare references to later partitions instead of dropping them with the
-        # duplicate references of the first partition they fit.
-        for ref in refs:
-            assign(ref, set())
-        for index, ref in assignments.items():
-            partitions[index].append(ref)
+        # Constrained references are placed first so spare references can cover later partitions.
+        for ref in ordered_refs:
+            for index in compatible[ref]:
+                if index not in used_partitions:
+                    partitions[index].append(ref)
+                    used_partitions.add(index)
+                    break
 
     def _limit_ref_files(self, files):
         refs = [f for f in files if f.is_ref]
@@ -204,12 +205,7 @@ class Scanner:
         if len(refs) > 1 and nonrefs:
             # Ref-ref matches are intentionally absent in the legacy pair representation, so only
             # one reference file can join a mixed exact group. Pick it deterministically.
-            ordered_refs = sorted(refs, key=lambda f: str(f.path))
-            selected_ref = ordered_refs[0]
-            for candidate in ordered_refs[1:]:
-                if self._tie_breaker(selected_ref, candidate):
-                    selected_ref = candidate
-            return [selected_ref] + nonrefs
+            return [self._order_refs_by_preference(refs)[0]] + nonrefs
         return files
 
     def _exact_file_partitions(self, group):

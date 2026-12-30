@@ -205,6 +205,25 @@ def test_content_scan_ignore_list_distributes_references_across_partitions(fake_
     assert all(any(ref in group for group in groups) for ref in refs)
 
 
+def test_content_scan_ignore_list_preserves_reference_preference(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    first_dupe = no("dupe0", path="n0")
+    second_dupe = no("dupe1", path="n1")
+    copy_ref = no("file copy", path="p0")
+    original_ref = no("file", path="p1")
+    files = [first_dupe, second_dupe, copy_ref, original_ref]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    copy_ref.is_ref = original_ref.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(first_dupe.path), str(second_dupe.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    first_group = next(group for group in groups if first_dupe in group)
+    assert original_ref in first_group
+    assert copy_ref not in first_group
+
+
 def test_content_scan_mix_file_kind(fake_fileexists):
     s = Scanner()
     s.scan_type = ScanType.CONTENTS
