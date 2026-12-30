@@ -105,15 +105,17 @@ class Directories:
         # A folder reached through a symlink or a junction is the same folder as its target:
         # walking both would list each of its files twice, and the scan would then offer to
         # delete a file as a duplicate of itself. ``walked`` holds the real path of each folder
-        # walked, and the folders behind links wait in ``linked`` until everything else is
+        # walked, split by whether its state excludes it so that an excluded walk doesn't block
+        # an included alias. The folders behind links wait in ``linked`` until everything else is
         # walked, so that a file keeps its own path when it can be reached without a link.
-        if real_path in walked:
+        root_path = Path(from_path)
+        state = self.get_state(root_path)
+        walk_key = (real_path, state != DirectoryState.EXCLUDED)
+        if walk_key in walked:
             return
-        walked.add(real_path)
+        walked.add(walk_key)
         try:
             with os.scandir(from_path) as iter:
-                root_path = Path(from_path)
-                state = self.get_state(root_path)
                 # if we have no un-excluded dirs under this directory skip going deeper
                 skip_dirs = state == DirectoryState.EXCLUDED and not any(
                     p.parts[: len(root_path.parts)] == root_path.parts for p in self.states

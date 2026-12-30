@@ -283,6 +283,19 @@ def test_get_folders_does_not_follow_links(tmp_path):
     eq_(folders, sorted([".", "real", os.path.join("real", "sub")]))
 
 
+def test_get_files_scans_a_normal_alias_to_an_excluded_folder(tmp_path):
+    scanned = tmp_path.joinpath("scanned")
+    real = scanned.joinpath("real")
+    real.mkdir(parents=True)
+    real.joinpath("file.txt").write_bytes(b"file")
+    make_folder_link(scanned.joinpath("alias"), real)
+    d = Directories()
+    d.add_path(scanned)
+    d.set_state(real, DirectoryState.EXCLUDED)
+
+    eq_(walked_files(d, scanned), [os.path.join("alias", "file.txt")])
+
+
 class EntryWithoutIsJunction:
     # os.DirEntry as Python before 3.12 has it.
     def __init__(self, entry):
