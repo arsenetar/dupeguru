@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import cProfile
 import datetime
@@ -42,6 +40,7 @@ DEBUG_MODE_PREFERENCE = "DebugMode"
 
 MSG_NO_MARKED_DUPES = tr("There are no marked duplicates. Nothing has been done.")
 MSG_NO_SELECTED_DUPES = tr("There are no selected duplicates. Nothing has been done.")
+MSG_NOT_IN_DIRECTORIES = tr("The file is not under any folder in the Directories panel. Can't recreate relative path.")
 MSG_MANY_FILES_TO_OPEN = tr(
     "You're about to open many files at once. Depending on what those "
     "files are opened with, doing so can create quite a mess. Continue?"
@@ -334,12 +333,13 @@ class DupeGuru(Broadcaster):
         result = []
         for file in files:
             try:
-                inode = file.path.stat().st_ino
+                stat = file.path.stat()
             except OSError:
                 # The file was probably deleted or something
                 continue
-            if inode not in seen_inodes:
-                seen_inodes.add(inode)
+            file_id = (stat.st_dev, stat.st_ino)
+            if file_id not in seen_inodes:
+                seen_inodes.add(file_id)
                 result.append(file)
         return result
 
@@ -379,6 +379,13 @@ class DupeGuru(Broadcaster):
             self.notify("directories_changed")
         except directories.AlreadyThereError:
             self.view.show_message(tr("'{}' already is in the list.").format(d))
+        except directories.UnreachablePathError:
+            self.view.show_message(
+                tr(
+                    "'{}' could not be read. It might be on a disconnected network share, "
+                    "or you might not have the permission to access it."
+                ).format(d)
+            )
         except directories.InvalidPathError:
             self.view.show_message(tr("'{}' does not exist.").format(d))
 
@@ -433,6 +440,10 @@ class DupeGuru(Broadcaster):
             # no filename, no windows drive letter
             source_base = source_path.relative_to(source_path.anchor).parent
             if dest_type == DestType.RELATIVE:
+                if location_path is None:
+                    # The dupe isn't under any folder in the Directories panel (e.g. results were loaded from a
+                    # file after the folder list changed), so there's no root to make the path relative to.
+                    raise OSError(MSG_NOT_IN_DIRECTORIES)
                 source_base = source_base.relative_to(location_path.relative_to(location_path.anchor))
             dest_path = dest_path.joinpath(source_base)
         if not dest_path.exists():
@@ -826,7 +837,10 @@ class DupeGuru(Broadcaster):
         self._start_job(JobType.SCAN, do)
 
     def toggle_selected_mark_state(self):
-        selected = self.without_ref(self.selected_dupes)
+        # Only the markable files decide: an unmarkable one, such as a duplicate the filter shows
+        # with its group but doesn't match, is never marked, and would make every selection that
+        # holds it look mixed, so that it could only be marked, never unmarked.
+        selected = [dupe for dupe in self.without_ref(self.selected_dupes) if self.results.is_markable(dupe)]
         if not selected:
             return
         if allsame(self.results.is_marked(d) for d in selected):

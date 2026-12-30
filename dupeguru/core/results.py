@@ -1,10 +1,7 @@
-# Created By: Virgil Dupras
-# Created On: 2006/02/23
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2006 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
 import os
@@ -93,6 +90,17 @@ class Results(Markable):
         else:
             Markable.mark_none(self)
 
+    @property
+    def mark_count(self):
+        """How many duplicates are marked; with a filter on, only those the filter shows.
+
+        The actions on marked files act only on those, so this is the count their confirmations
+        give. The marks the filter hides are kept for when it is cleared.
+        """
+        if self.__filtered_dupes is None:
+            return Markable.mark_count.fget(self)
+        return sum(1 for dupe in self.__filtered_dupes if self.is_marked(dupe))
+
     # ---Private
     def __get_dupe_list(self):
         if self.__dupes is None or self.refresh_required:
@@ -122,15 +130,16 @@ class Results(Markable):
         if self.__filtered_dupes is None:
             mark_count = self.mark_count
             marked_size = self.__marked_size
+            if self.mark_inverted:
+                # __marked_size is then the size of the unmarked files
+                marked_size = self.__total_size - marked_size
             total_count = self.__total_count
             total_size = self.__total_size
         else:
-            mark_count = len([dupe for dupe in self.__filtered_dupes if self.is_marked(dupe)])
+            mark_count = self.mark_count
             marked_size = sum(dupe.size for dupe in self.__filtered_dupes if self.is_marked(dupe))
             total_count = len([dupe for dupe in self.__filtered_dupes if self.is_markable(dupe)])
             total_size = sum(dupe.size for dupe in self.__filtered_dupes if self.is_markable(dupe))
-        if self.mark_inverted:
-            marked_size = self.__total_size - marked_size
         result = tr("%d / %d (%s / %s) duplicates marked.") % (
             mark_count,
             total_count,
@@ -150,7 +159,9 @@ class Results(Markable):
             self.__total_size += sum(dupe.size for dupe in markable)
 
     def __set_groups(self, new_groups):
-        self.mark_none()
+        # Markable's, not ours: with a filter on, ours unmarks only the files the filter shows,
+        # and the marks of the old results, an inverted marking included, would carry over.
+        Markable.mark_none(self)
         self.__groups = new_groups
         self.__group_of_duplicate = {}
         for g in self.__groups:

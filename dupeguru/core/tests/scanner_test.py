@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 from pathlib import Path
 
@@ -12,7 +10,7 @@ from dupeguru.core import fs
 from dupeguru.core.engine import Match, getwords
 from dupeguru.core.ignore import IgnoreList
 from dupeguru.core.me.scanner import ScannerME
-from dupeguru.core.scanner import Scanner, ScanType
+from dupeguru.core.scanner import Scanner, ScanType, remove_dupe_paths
 from dupeguru.hscommon.jobprogress import job
 from dupeguru.hscommon.testutil import eq_
 
@@ -550,6 +548,20 @@ def test_tie_breaker_same_name_plus_digit(fake_fileexists):
     assert group.ref is o5
 
 
+@pytest.mark.parametrize("scan_type", [ScanType.FILENAME, ScanType.CONTENTS])
+def test_tie_breaker_path_order(fake_fileexists, scan_type):
+    # Files that tie on every rule get the same reference whatever order they come in: the first
+    # by path. Their order in the group follows their paths too.
+    s = Scanner()
+    s.scan_type = scan_type
+    files = [no("foo", size=10, path=p) for p in ("c", "a", "b")]
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = b"same"
+    for order in ([0, 1, 2], [2, 1, 0], [1, 2, 0]):
+        [group] = s.get_dupe_groups([files[i] for i in order])
+        eq_([str(f.path.parent) for f in group], ["a", "b", "c"])
+
+
 def test_partial_group_match(fake_fileexists):
     # Count the number of discarded matches (when a file doesn't match all other dupes of the
     # group) in Scanner.discarded_file_count
@@ -623,6 +635,17 @@ def test_ignore_files_with_same_path(fake_fileexists):
     f1 = no("foobar", path="path1/foobar")
     f2 = no("foobar", path="path1/foobar")
     eq_(s.get_dupe_groups([f1, f2]), [])
+
+
+def test_keep_files_with_same_path_in_different_case(monkeypatch):
+    # On case-sensitive filesystems, paths differing only by case are different files.
+    monkeypatch.setattr("dupeguru.core.scanner.op.samefile", lambda a, b: a == b)
+    f1 = no("20250426-100857-000.jpg")
+    f2 = no("20250426-100857-000.JPG")
+    eq_(remove_dupe_paths([f1, f2]), [f1, f2])
+
+    # Exact duplicate paths are still removed.
+    eq_(remove_dupe_paths([f1, no("20250426-100857-000.jpg")]), [f1])
 
 
 def test_dont_count_ref_files_as_discarded(fake_fileexists):

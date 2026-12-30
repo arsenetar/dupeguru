@@ -1,10 +1,7 @@
-# Created By: Virgil Dupras
-# Created On: 2009-10-22
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2009 Virgil Dupras
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 # This is a fork from hsfs. The reason for this fork is that hsfs has been designed for musicGuru
 # and was re-used for dupeGuru. The problem is that hsfs is way over-engineered for dupeGuru,
@@ -14,6 +11,7 @@
 import logging
 import os
 import sqlite3
+import stat
 from math import floor
 from pathlib import Path
 from sys import platform
@@ -181,6 +179,14 @@ class FilesDB:
         mtime_ns = stat.st_mtime_ns
         try:
             with self.lock, self.conn as conn:
+                row = conn.execute("SELECT size, mtime_ns FROM files WHERE path=:path", {"path": str(path)}).fetchone()
+                if row and (row[0] != size or (row[1] != mtime_ns and not self.ignore_mtime)):
+                    # All digest types share one row. Updating that row for one type must not make
+                    # the other types look current for a changed file.
+                    conn.execute(
+                        "UPDATE files SET digest=NULL, digest_partial=NULL, digest_samples=NULL WHERE path=:path",
+                        {"path": str(path)},
+                    )
                 conn.execute(
                     self.insert_query.format(key=key),
                     {"path": str(path), "size": size, "mtime_ns": mtime_ns, "value": value},
@@ -382,6 +388,24 @@ class Folder(File):
         files = get_files(self.path)
         return folders + files
 
+    def _link_digest_parts(self):
+        # Links are not followed, but they are still part of the folder's contents. Include
+        # their names and targets in digests so two folders differing only by a link don't match.
+        parts = []
+        try:
+            with os.scandir(self.path) as entries:
+                for entry in entries:
+                    if not is_link(entry):
+                        continue
+                    try:
+                        target = os.readlink(entry.path)
+                    except OSError:
+                        target = ""
+                    parts.append(b"link\0" + os.fsencode(entry.name) + b"\0" + os.fsencode(target) + b"\0")
+        except OSError:
+            pass
+        return sorted(parts)
+
     def _read_info(self, field):
         # print(f"_read_info({field}) for Folder {self}")
         if field in {"size", "mtime"}:
@@ -398,6 +422,7 @@ class Folder(File):
                 items = self._all_items()
                 items.sort(key=lambda f: f.path)
                 digests = [getattr(f, field) for f in items]
+                digests.extend(self._link_digest_parts())
                 return b"".join(digests)
 
             digest = hasher(get_dir_digest_concat()).digest()
@@ -407,13 +432,25 @@ class Folder(File):
     def subfolders(self):
         if self._subfolders is None:
             with os.scandir(self.path) as iter:
-                subfolders = [p for p in iter if not p.is_symlink() and p.is_dir()]
+                subfolders = [p for p in iter if not is_link(p) and p.is_dir()]
             self._subfolders = [self.__class__(p) for p in subfolders]
         return self._subfolders
 
     @classmethod
     def can_handle(cls, path):
         return not path.is_symlink() and path.is_dir()
+
+
+def is_link(entry: os.DirEntry) -> bool:
+    """Returns whether ``entry`` is a symlink or a Windows junction, which lead to another path."""
+    if entry.is_symlink():
+        return True
+    is_junction = getattr(entry, "is_junction", None)
+    if is_junction is not None:
+        return is_junction()
+    # Before Python 3.12, a junction only shows in its reparse tag.
+    reparse_tag = getattr(entry.stat(follow_symlinks=False), "st_reparse_tag", 0)
+    return reparse_tag == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
 
 
 def get_file(path, fileclasses=None):

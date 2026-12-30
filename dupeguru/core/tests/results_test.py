@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import io
 import os.path as op
@@ -760,6 +758,49 @@ class TestCaseResultsFilter:
         self.results.groups = self.groups
         eq_(1, len(self.results.groups))
         assert self.results.groups[0] is self.groups[0]
+
+    def test_mark_count_leaves_out_marks_the_filter_hides(self):
+        # The actions on marked files act only on what the filter shows: their confirmation,
+        # which gives mark_count, must say as many.
+        self.results.apply_filter(None)
+        self.results.mark(self.objects[1])
+        self.results.mark(self.objects[2])
+        self.results.apply_filter(r"foo")
+        acted_on = []
+        self.results.perform_on_marked(acted_on.append, False)
+        eq_(acted_on, [self.objects[2]])
+        eq_(self.results.mark_count, 1)
+        self.results.apply_filter(None)
+        eq_(self.results.mark_count, 2)
+
+    def test_mark_count_after_mark_all_then_filter(self):
+        self.results.apply_filter(None)
+        self.results.mark_all()
+        self.results.unmark(self.objects[4])
+        self.results.apply_filter(r"foo")
+        eq_(self.results.mark_count, 1)
+        eq_("1 / 1 (1.00 B / 1.00 B) duplicates marked. filter: foo", self.results.stat_line)
+
+    def test_new_groups_start_unmarked(self):
+        # Mark All without a filter inverts the marking. With a filter on, setting new groups
+        # (as a new scan does) must not carry that inversion over to them.
+        self.results.apply_filter(None)
+        self.results.mark_all()
+        self.results.apply_filter(r"foo")
+        objects, matches, groups = GetTestGroups()
+        self.results.groups = groups
+        self.results.apply_filter(None)
+        eq_([], [dupe for dupe in self.results.dupes if self.results.is_marked(dupe)])
+        eq_(self.results.mark_count, 0)
+
+    def test_new_groups_drop_marks_hidden_by_the_filter(self):
+        self.results.apply_filter(None)
+        self.results.mark(self.objects[1])
+        self.results.apply_filter(r"foo")
+        objects, matches, groups = GetTestGroups()
+        self.results.groups = groups
+        self.results.apply_filter(None)
+        eq_(self.results.mark_count, 0)
 
     def test_load_cancels_filter(self, tmpdir):
         def get_file(path):

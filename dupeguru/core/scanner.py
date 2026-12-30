@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
 import os.path as op
@@ -59,7 +57,7 @@ def remove_dupe_paths(files):
         normalized = str(f.path).lower()
         if normalized in path2file:
             try:
-                if op.samefile(normalized, str(path2file[normalized].path)):
+                if op.samefile(str(f.path), str(path2file[normalized].path)):
                     continue  # same file, it's a dupe
                 else:
                     pass  # We don't treat them as dupes
@@ -200,6 +198,11 @@ class Scanner:
         groups = [g for g in groups if any(not f.is_ref for f in g)]
         logging.info("Created %d groups" % len(groups))
         for g in groups:
+            # Matches come in an order that can change from run to run (contents scans collect
+            # files in sets), and files that tie on every rule below keep that order. Putting each
+            # group in path order first makes the reference of such files the same in every scan:
+            # the first of them by path.
+            g.prioritize(lambda f: str(f.path))
             g.prioritize(self._key_func, self._tie_breaker)
         return groups
 

@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
 import os
@@ -76,6 +74,21 @@ class TestCaseDupeGuru:
             eq_(call["dest_path"], Path(tmp_dir, "foo"))
             eq_(call["source_path"], f.path)
 
+    def test_copy_or_move_relative_outside_directories(self, tmpdir, monkeypatch):
+        # A dupe loaded from a results file can live outside every folder in the Directories panel.
+        # Recreating its relative path is then impossible: report a problem for that dupe instead of
+        # crashing the whole job (#1334, #1352).
+        p = Path(str(tmpdir))
+        p.joinpath("foo").touch()
+        monkeypatch.setattr(app, "smart_copy", log_calls(lambda source_path, dest_path: None))
+        dgapp = TestApp().app
+        f = fs.File(p.joinpath("foo"))
+        dest = p.joinpath("dest")
+        with pytest.raises(OSError):
+            dgapp.copy_or_move(f, True, str(dest), app.DestType.RELATIVE)
+        eq_(0, len(app.smart_copy.calls))
+        assert not dest.exists()
+
     def test_copy_or_move_clean_empty_dirs(self, tmpdir, monkeypatch):
         tmppath = Path(str(tmpdir))
         sourcepath = tmppath.joinpath("source")
@@ -116,6 +129,40 @@ class TestCaseDupeGuru:
         app.options["ignore_hardlink_matches"] = True
         app.start_scanning()
         eq_(len(app.results.groups), 0)
+
+    def test_remove_hardlink_dupes_with_same_inode_on_different_devices(self, tmpdir, monkeypatch):
+        # Files on different filesystems can share an inode number without being hardlinks.
+        tmppath = Path(str(tmpdir))
+        path_a = tmppath.joinpath("a")
+        path_b = tmppath.joinpath("b")
+        path_a.touch()
+        path_b.touch()
+        files = [fs.File(path_a), fs.File(path_b)]
+        real_stat = Path.stat
+        devices = {path_a: 1, path_b: 2}
+
+        def fake_stat(self, *args, **kwargs):
+            result = real_stat(self, *args, **kwargs)
+            if self in devices:
+                return os.stat_result(
+                    (
+                        result.st_mode,
+                        1,
+                        devices[self],
+                        result.st_nlink,
+                        result.st_uid,
+                        result.st_gid,
+                        result.st_size,
+                        result.st_atime,
+                        result.st_mtime,
+                        result.st_ctime,
+                    )
+                )
+            return result
+
+        monkeypatch.setattr(Path, "stat", fake_stat)
+        app = TestApp().app
+        eq_(app._remove_hardlink_dupes(files), files)
 
     def test_rename_when_nothing_is_selected(self):
         # Issue #140
@@ -296,6 +343,20 @@ class TestCaseDupeGuruWithResults:
         eq_(app.results.mark_count, 2)
         app.toggle_selected_mark_state()
         eq_(app.results.mark_count, 0)
+
+    def test_toggle_selected_mark_state_with_a_file_the_filter_leaves_unmarkable(self, do_setup):
+        # The filter shows the whole group, but only its matching duplicates can be marked: an
+        # unmarkable one in the selection must not keep the others from being unmarked.
+        app = self.app
+        app.apply_filter("foo")
+        self.rtable.refresh()
+        eq_([row._dupe for row in self.rtable], self.objects[:3])
+        assert not app.results.is_markable(self.objects[1])
+        self.rtable.select([0, 1, 2])
+        app.toggle_selected_mark_state()
+        assert app.results.is_marked(self.objects[2])
+        app.toggle_selected_mark_state()
+        assert not app.results.is_marked(self.objects[2])
 
     def test_refresh_details_with_selected(self, do_setup):
         self.rtable.select([1, 4])
