@@ -13,11 +13,13 @@ import pytest
 import dupeguru.hscommon.conflict
 import dupeguru.hscommon.util
 from dupeguru.core import app, engine, fs
+from dupeguru.core.directories import DirectoryState
+from dupeguru.core.gui.directory_tree import STATE_ORDER
 from dupeguru.core.scanner import ScanType
 from dupeguru.core.tests.base import TestApp
 from dupeguru.core.tests.results_test import GetTestGroups
 from dupeguru.hscommon.jobprogress.job import Job
-from dupeguru.hscommon.testutil import eq_, log_calls
+from dupeguru.hscommon.testutil import CallLogger, eq_, log_calls
 
 
 def add_fake_files_to_directories(directories, files):
@@ -26,6 +28,25 @@ def add_fake_files_to_directories(directories, files):
 
 
 class TestCaseDupeGuru:
+    def test_load_applies_saved_exclude_rule_before_building_directory_tree(self, tmp_path):
+        root = tmp_path / "incoming"
+        root.mkdir()
+        saved = TestApp().app
+        saved.directories.add_path(root)
+        saved.directories.save_to_file(tmp_path / "last_directories.xml")
+        saved.ignore_list.save_to_xml(tmp_path / "ignore_list.xml")
+        rule = r"^incoming$"
+        saved.exclude_list.add(rule)
+        saved.exclude_list.mark(rule)
+        saved.exclude_list.save_to_xml(tmp_path / "exclude_list.xml")
+
+        fresh = TestApp().app
+        fresh.appdata = str(tmp_path)
+        fresh.exclude_list_dialog.exclude_list_table.view = CallLogger()
+        fresh.load()
+
+        assert fresh.directory_tree[0].state == STATE_ORDER.index(DirectoryState.EXCLUDED)
+
     def test_apply_filter_calls_results_apply_filter(self, monkeypatch):
         dgapp = TestApp().app
         monkeypatch.setattr(dgapp.results, "apply_filter", log_calls(dgapp.results.apply_filter))
