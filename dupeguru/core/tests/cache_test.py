@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
+import os
 import sqlite3
 
 import pytest
@@ -10,6 +11,7 @@ import pytest
 from dupeguru.hscommon.testutil import eq_
 
 try:
+    from dupeguru.core.pe import cache_sqlite
     from dupeguru.core.pe.cache import bytes_to_colors, colors_to_bytes
     from dupeguru.core.pe.cache_sqlite import SqliteCache
 except ImportError:
@@ -116,6 +118,74 @@ class TestCaseSqliteCache(BaseTestCaseCache):
             return SqliteCache(dbname)
         else:
             return SqliteCache()
+
+    def test_get_multiple_no_ids(self):
+        c = self.get_cache()
+        try:
+            assert list(c.get_multiple(iter(()))) == []
+        finally:
+            c.close()
+
+    def test_get_multiple_single_id(self):
+        c = self.get_cache()
+        try:
+            blocks = [[(1, 2, 3)]] * 8
+            c["one.png"] = blocks
+            rowid = c.get_id("one.png")
+            assert list(c.get_multiple(iter((rowid,)))) == [(rowid, blocks)]
+        finally:
+            c.close()
+
+    def test_get_multiple_batches_skip_duplicates_and_missing_ids(self, monkeypatch):
+        monkeypatch.setattr(cache_sqlite, "_SQLITE_MAX_VARS", 2)
+        c = self.get_cache()
+        try:
+            expected = []
+            for index in range(5):
+                path = f"{index}.png"
+                blocks = [[(index, 2, 3)]] * 8
+                c[path] = blocks
+                expected.append((c.get_id(path), blocks))
+
+            c.con.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 2)
+            ids = [rowid for rowid, _ in reversed(expected)] + [expected[0][0], 100]
+            assert list(c.get_multiple(iter(ids))) == expected
+        finally:
+            c.close()
+
+    def test_purge_outdated_preserves_current_pictures(self, tmp_path):
+        c = self.get_cache()
+        try:
+            current, stale, missing = (tmp_path / name for name in ("current.png", "stale.png", "missing.png"))
+            for path in (current, stale, missing):
+                path.touch()
+                os.utime(path, (1_000_000_000, 1_000_000_000))
+                c[str(path)] = [[]] * 8
+            os.utime(stale, (1_000_000_010, 1_000_000_010))
+            missing.unlink()
+
+            c.purge_outdated()
+
+            assert list(c) == [str(current)]
+        finally:
+            c.close()
+
+    def test_purge_outdated_rolls_back_on_delete_error(self):
+        c = self.get_cache()
+        try:
+            c["missing-first.png"] = [[]] * 8
+            c["missing-second.png"] = [[]] * 8
+            c.con.execute(
+                "CREATE TRIGGER reject_second_delete BEFORE DELETE ON pictures "
+                "WHEN old.path = 'missing-second.png' BEGIN SELECT RAISE(ABORT, 'delete refused'); END"
+            )
+
+            with pytest.raises(sqlite3.IntegrityError, match="delete refused"):
+                c.purge_outdated()
+
+            assert set(c) == {"missing-first.png", "missing-second.png"}
+        finally:
+            c.close()
 
     @pytest.mark.parametrize("version", [None, 1, SqliteCache.schema_version])
     def test_legacy_schema(self, tmpdir, version):
