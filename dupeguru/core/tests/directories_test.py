@@ -305,6 +305,25 @@ def test_get_files_scans_a_normal_alias_to_an_excluded_folder(tmp_path):
     eq_(walked_files(d, scanned), [os.path.join("alias", "file.txt")])
 
 
+def test_get_files_prefers_a_reference_alias_to_a_normal_one(tmp_path):
+    scanned = tmp_path.joinpath("scanned")
+    real = scanned.joinpath("real")
+    real.mkdir(parents=True)
+    real.joinpath("file.txt").write_bytes(b"file")
+    normal_alias = scanned.joinpath("a normal alias")
+    reference_alias = scanned.joinpath("z reference alias")
+    make_folder_link(normal_alias, real)
+    make_folder_link(reference_alias, real)
+    d = Directories()
+    d.add_path(scanned)
+    d.set_state(real, DirectoryState.EXCLUDED)
+    d.set_state(reference_alias, DirectoryState.REFERENCE)
+
+    files = list(d.get_files())
+    eq_([str(f.path.relative_to(scanned)) for f in files], [os.path.join("z reference alias", "file.txt")])
+    assert files[0].is_ref
+
+
 class EntryWithoutIsJunction:
     # os.DirEntry as Python before 3.12 has it.
     def __init__(self, entry):

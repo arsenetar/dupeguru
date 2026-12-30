@@ -101,6 +101,21 @@ class Directories:
             return DirectoryState.EXCLUDED
         return DirectoryState.NORMAL
 
+    @staticmethod
+    def _state_scan_priority(state):
+        if state == DirectoryState.REFERENCE:
+            return 0
+        if state == DirectoryState.NORMAL:
+            return 1
+        return 2
+
+    def _path_scan_priority(self, path):
+        return self._state_scan_priority(self.get_state(Path(path)))
+
+    def _pop_highest_priority_link(self, linked):
+        index = min(range(len(linked)), key=lambda i: self._path_scan_priority(linked[i]))
+        return linked.pop(index)
+
     def _should_skip_dirs(self, state, root_path):
         # If we have no un-excluded dirs under this directory, skip going deeper.
         return state == DirectoryState.EXCLUDED and not any(
@@ -234,10 +249,13 @@ class Directories:
         # The added folders reached without a link first, as with the folders found in them.
         paths = sorted(
             self._dirs,
-            key=lambda path: os.path.normcase(_real_path(path)) != os.path.normcase(os.path.abspath(path)),
+            key=lambda path: (
+                os.path.normcase(_real_path(path)) != os.path.normcase(os.path.abspath(path)),
+                self._path_scan_priority(path),
+            ),
         )
         while paths or linked:
-            path = paths.pop(0) if paths else linked.pop(0)
+            path = paths.pop(0) if paths else self._pop_highest_priority_link(linked)
             for file in self._get_files(path, fileclasses, j, _real_path(path), walked, linked):
                 file_count += 1
                 if not isinstance(j, job.NullJob):
