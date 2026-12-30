@@ -152,20 +152,51 @@ class Scanner:
         if not ignored:
             return [files]
         partitions = []
-        # Reference-only groups are unactionable. Place normal files first so a reference that
-        # conflicts with one of them never hides a valid duplicate behind another reference.
-        for f in sorted(files, key=lambda f: (f.is_ref, str(f.path))):
-            Scanner._add_to_exact_partition(f, ignored.get(str(f.path), set()), partitions)
+        nonrefs = sorted((f for f in files if not f.is_ref), key=lambda f: str(f.path))
+        refs = sorted((f for f in files if f.is_ref), key=lambda f: str(f.path))
+        for f in nonrefs:
+            Scanner._add_nonref_to_exact_partition(f, ignored.get(str(f.path), set()), partitions)
+        Scanner._assign_refs_to_exact_partitions(refs, ignored, partitions)
         return partitions
 
     @staticmethod
-    def _add_to_exact_partition(f, conflicts, partitions):
+    def _add_nonref_to_exact_partition(f, conflicts, partitions):
         for partition in partitions:
             if not any(str(other.path) in conflicts for other in partition):
                 partition.append(f)
                 return
-        if not f.is_ref:
-            partitions.append([f])
+        partitions.append([f])
+
+    @staticmethod
+    def _assign_refs_to_exact_partitions(refs, ignored, partitions):
+        compatible = {}
+        for ref in refs:
+            conflicts = ignored.get(str(ref.path), set())
+            compatible[ref] = [
+                index
+                for index, partition in enumerate(partitions)
+                if not any(str(other.path) in conflicts for other in partition)
+            ]
+        assignments = {}
+
+        def assign(ref, seen):
+            for index in compatible[ref]:
+                if index in seen:
+                    continue
+                seen.add(index)
+                current = assignments.get(index)
+                if current is None or assign(current, seen):
+                    assignments[index] = ref
+                    return True
+            return False
+
+        # Reference-only groups are unactionable, and one reference per partition is enough.
+        # Matching assigns spare references to later partitions instead of dropping them with the
+        # duplicate references of the first partition they fit.
+        for ref in refs:
+            assign(ref, set())
+        for index, ref in assignments.items():
+            partitions[index].append(ref)
 
     def _limit_ref_files(self, files):
         refs = [f for f in files if f.is_ref]

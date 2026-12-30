@@ -186,6 +186,25 @@ def test_content_scan_ignore_list_keeps_nonconflicting_reference(fake_fileexists
     assert dupe in group
 
 
+def test_content_scan_ignore_list_distributes_references_across_partitions(fake_fileexists):
+    s = Scanner()
+    s.scan_type = ScanType.CONTENTS
+    first_dupe = no("dupe0", path="n0")
+    second_dupe = no("dupe1", path="n1")
+    refs = [no("ref0", path="p0"), no("ref1", path="p1")]
+    files = [first_dupe, second_dupe] + refs
+    for f in files:
+        f.digest = f.digest_partial = f.digest_samples = "same"
+    for f in refs:
+        f.is_ref = True
+    ignore_list = IgnoreList()
+    ignore_list.ignore(str(first_dupe.path), str(second_dupe.path))
+    groups = s.get_dupe_groups(files, ignore_list=ignore_list)
+    eq_(2, len(groups))
+    assert all(any(dupe in group for group in groups) for dupe in (first_dupe, second_dupe))
+    assert all(any(ref in group for group in groups) for ref in refs)
+
+
 def test_content_scan_mix_file_kind(fake_fileexists):
     s = Scanner()
     s.scan_type = ScanType.CONTENTS
