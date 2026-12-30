@@ -52,7 +52,7 @@ dupeguru = "run:main"
 [dependency-groups]
 build = [
     "polib>=1.1.0,<2.0.0",
-    "sphinx>=5.3.0,<8.0.0",
+    "sphinx>=9.0,<9.1",
     "setuptools>=77",
 ]
 test = ["pytest>=9,<10"]
