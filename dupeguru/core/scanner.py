@@ -235,11 +235,27 @@ class Scanner:
                 if not any(str(other.path) in conflicts for other in partition)
             ]
         eligible_refs = [ref for ref in refs if compatible[ref]]
+        preference_ordered_refs = self._order_refs_by_preference(eligible_refs)
         assignments = {}
-        # Reference-only groups are unactionable, and one reference per partition is enough. The
-        # augmenting search is iterative so large ignore-partitioned scans can't hit recursion limits.
-        for ref in self._order_refs_by_preference(eligible_refs):
-            self._augment_reference_assignment(ref, compatible, assignments)
+        singleton_indexes = {index for index, partition in enumerate(partitions) if len(partition) == 1}
+        singleton_compatible = {
+            ref: [index for index in compatible[ref] if index in singleton_indexes] for ref in eligible_refs
+        }
+        # Reference-only groups are unactionable, and one reference per partition is enough. Singleton
+        # partitions need a reference to remain visible, so cover them before adding references to
+        # partitions that already contain duplicate normal files. The augmenting search is iterative
+        # so large ignore-partitioned scans can't hit recursion limits.
+        for ref in preference_ordered_refs:
+            if singleton_compatible[ref]:
+                self._augment_reference_assignment(ref, singleton_compatible, assignments)
+        assigned_refs = set(assignments.values())
+        for ref in preference_ordered_refs:
+            if ref in assigned_refs:
+                continue
+            for index in compatible[ref]:
+                if index not in assignments:
+                    assignments[index] = ref
+                    break
         for index, ref in assignments.items():
             partitions[index].append(ref)
 
