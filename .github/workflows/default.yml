@@ -73,7 +73,7 @@ jobs:
           tarball="$RUNNER_TEMP/dupeguru-$version.tar.gz"
           git archive --format=tar.gz --prefix="dupeguru-$version/" -o "$tarball" HEAD
           sha=$(shasum -a 256 "$tarball" | awk '{print $1}')
-          formula="/tmp/dupeguru.rb"
+          formula="dupeguru.rb"
           python3 pkg/update_homebrew.py --output "$formula" --tarball-url "file://$tarball" --tarball-sha256 "$sha"
-          brew install --build-from-source "$formula"
+          brew install --build-from-source "./$formula"
           brew test dupeguru
