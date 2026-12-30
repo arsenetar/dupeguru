@@ -62,10 +62,16 @@ jobs:
         id: homebrew-changes
         run: |
           git fetch --depth=50 origin master >/dev/null 2>&1 || true
-          # When the merge-base is unavailable, run the test to be safe.
-          if ! git merge-base origin/master HEAD >/dev/null 2>&1; then
+          # Compare pull requests against master and master pushes against
+          # the previous commit; when in doubt, run the test to be safe.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="origin/master...HEAD"
+          else
+            range="${{ github.event.before }}..HEAD"
+          fi
+          if ! git rev-parse "$range" >/dev/null 2>&1 || { [ "${{ github.event_name }}" = "pull_request" ] && ! git merge-base origin/master HEAD >/dev/null 2>&1; }; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only origin/master...HEAD | grep -qE '^(pkg/homebrew/|pkg/update_homebrew\.py|pylock\.toml|pyproject\.toml|\.github/workflows/default\.yml)'; then
+          elif git diff --name-only "$range" | grep -qE '^(pkg/homebrew/|pkg/update_homebrew\.py|pylock\.toml|pyproject\.toml|\.github/workflows/default\.yml)'; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
