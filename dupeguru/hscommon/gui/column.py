@@ -1,10 +1,8 @@
 # Created By: Virgil Dupras
 # Created On: 2010-07-25
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import copy
 from typing import Any, List, Tuple, Union
@@ -117,6 +115,7 @@ class Columns(GUIObject):
             column.logical_index = i
             column.ordered_index = i
         self.coldata = {col.name: col for col in self.column_list}
+        self._saved_attributes_read = False
 
     # --- Private
     def _get_colname_attr(self, colname: str, attrname: str, default: Any) -> Any:
@@ -226,11 +225,15 @@ class Columns(GUIObject):
                 col.width = coldata["width"]
             if col.optional and "visible" in coldata:
                 col.visible = coldata["visible"]
+        self._saved_attributes_read = True
         self.view.restore_columns()
 
     def save_columns(self) -> None:
-        """Save column attributes in persistent storage for restoration in :meth:`restore_columns`."""
-        if not (self.prefaccess and self.savename and self.coldata):
+        """Save column attributes in persistent storage for restoration in :meth:`restore_columns`.
+
+        Does nothing until :meth:`restore_columns` has read them.
+        """
+        if not (self.prefaccess and self.savename and self.coldata and self._saved_attributes_read):
             return
         for col in self.column_list:
             pref_name = f"{self.savename}.Columns.{col.name}"

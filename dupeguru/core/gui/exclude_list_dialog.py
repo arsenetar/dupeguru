@@ -1,9 +1,7 @@
 # Created On: 2012/03/13
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2021-2026 Andrew Senetar and dupeGuru contributors
 
 import logging
 from os import sep
@@ -18,9 +16,14 @@ class ExcludeListDialogCore:
         self.exclude_list = self.app.exclude_list  # Markable from exclude.py
         self.exclude_list_table = ExcludeListTable(self, app)  # GUITable, this is the "model"
 
+    def exclude_list_changed(self):
+        self.app.directories.forget_default_states()
+        self.app.directory_tree.update_all_states()
+
     def restore_defaults(self):
         self.exclude_list.restore_defaults()
         self.refresh()
+        self.exclude_list_changed()
 
     def refresh(self):
         self.exclude_list_table.refresh()
@@ -30,6 +33,7 @@ class ExcludeListDialogCore:
             self.exclude_list_table.remove(row)
             self.exclude_list.remove(row.regex)
         self.refresh()
+        self.exclude_list_changed()
 
     def rename_selected(self, newregex):
         """Rename the selected regex to ``newregex``.
@@ -41,15 +45,17 @@ class ExcludeListDialogCore:
             r = self.exclude_list_table.selected_rows[0]
             self.exclude_list.rename(r.regex, newregex)
             self.refresh()
-            return True
         except Exception as e:
             logging.warning(f"Error while renaming regex to {newregex}: {e}")
-        return False
+            return False
+        self.exclude_list_changed()
+        return True
 
     def add(self, regex):
         self.exclude_list.add(regex)
         self.exclude_list.mark(regex)
         self.exclude_list_table.add(regex)
+        self.exclude_list_changed()
 
     def test_string(self, test_string):
         """Set the highlight property on each row when its regex matches the

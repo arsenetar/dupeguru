@@ -8,6 +8,7 @@ import tempfile
 import time
 from itertools import islice
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -365,6 +366,48 @@ def test_save_and_load(tmpdir):
     eq_(2, len(d2))
     eq_(DirectoryState.REFERENCE, d2.get_state(p1))
     eq_(DirectoryState.EXCLUDED, d2.get_state(p1.joinpath("dir1")))
+
+
+def test_save_and_load_preserves_explicit_overrides_but_not_cached_defaults(tmp_path):
+    rules = ExcludeList()
+    rule = r"^filtered_"
+    rules.add(rule)
+    rules.mark(rule)
+    directories = Directories(rules)
+    directories.add_path(tmp_path)
+    derived = tmp_path / "filtered_default"
+    explicit = tmp_path / "filtered_override"
+    assert directories.get_state(derived) == DirectoryState.EXCLUDED
+    assert directories.get_state(explicit) == DirectoryState.EXCLUDED
+    directories.set_state(explicit, DirectoryState.REFERENCE)
+    filename = tmp_path / "directories.xml"
+    directories.save_to_file(filename)
+
+    reloaded = Directories(rules)
+    reloaded.load_from_file(filename)
+    assert reloaded.get_state(derived) == DirectoryState.EXCLUDED
+    assert reloaded.get_state(explicit) == DirectoryState.REFERENCE
+
+    rules.unmark(rule)
+    reloaded.forget_default_states()
+
+    assert reloaded.get_state(derived) == DirectoryState.NORMAL
+    assert reloaded.get_state(explicit) == DirectoryState.REFERENCE
+
+
+def test_loaded_legacy_state_replaces_cached_default(tmp_path):
+    path = tmp_path / ".hidden"
+    directories = Directories()
+    assert directories.get_state(path) == DirectoryState.EXCLUDED
+    filename = tmp_path / "directories.xml"
+    root = ET.Element("directories")
+    ET.SubElement(root, "state", path=str(path), value=str(DirectoryState.EXCLUDED))
+    ET.ElementTree(root).write(filename, encoding="utf-8")
+
+    directories.load_from_file(filename)
+    directories.forget_default_states()
+
+    assert directories.states[path] == DirectoryState.EXCLUDED
 
 
 def test_invalid_path():
