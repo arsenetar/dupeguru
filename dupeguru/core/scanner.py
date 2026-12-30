@@ -162,6 +162,20 @@ class Scanner:
                 partitions.append([f])
         return partitions
 
+    def _limit_ref_files(self, files):
+        refs = [f for f in files if f.is_ref]
+        nonrefs = [f for f in files if not f.is_ref]
+        if len(refs) > 1 and nonrefs:
+            # Ref-ref matches are intentionally absent in the legacy pair representation, so only
+            # one reference file can join a mixed exact group. Pick it deterministically.
+            ordered_refs = sorted(refs, key=lambda f: str(f.path))
+            selected_ref = ordered_refs[0]
+            for candidate in ordered_refs[1:]:
+                if self._tie_breaker(selected_ref, candidate):
+                    selected_ref = candidate
+            return [selected_ref] + nonrefs
+        return files
+
     def _exact_file_partitions(self, group):
         group_files = list(group)
         if self.include_exists_check:
@@ -178,6 +192,7 @@ class Scanner:
         result = []
         for group in groups:
             for file_partition in self._exact_file_partitions(group):
+                file_partition = self._limit_ref_files(file_partition)
                 for files in self._partition_exact_files(file_partition, ignore_list):
                     if len(files) > 1:
                         result.append(engine.Group.from_exact_duplicates(files, group.exact_match_percentage))

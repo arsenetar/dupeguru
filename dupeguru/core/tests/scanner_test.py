@@ -709,9 +709,9 @@ def test_dont_count_ref_files_as_discarded(fake_fileexists):
     o2.is_ref = True
     groups = s.get_dupe_groups([o1, o2, o3])
     eq_(len(groups), 1)
-    eq_(len(groups[0]), 3)
+    eq_(len(groups[0]), 2)
     assert o1 in groups[0]
-    assert o2 in groups[0]
+    assert o2 not in groups[0]
     assert o3 in groups[0]
     eq_(s.discarded_file_count, 0)
 
