@@ -9,7 +9,7 @@ import time
 from itertools import islice
 from pathlib import Path
 
-from pytest import mark, raises
+import pytest
 
 from dupeguru.core.directories import (
     AlreadyThereError,
@@ -90,9 +90,9 @@ def test_add_path_when_path_is_already_there():
     d = Directories()
     p = testpath.joinpath("onefile")
     d.add_path(p)
-    with raises(AlreadyThereError):
+    with pytest.raises(AlreadyThereError):
         d.add_path(p)
-    with raises(AlreadyThereError):
+    with pytest.raises(AlreadyThereError):
         d.add_path(p.joinpath("foobar"))
     eq_(1, len(d))
 
@@ -117,7 +117,7 @@ def test_add_path_non_latin(tmpdir):
 def test_del():
     d = Directories()
     d.add_path(testpath.joinpath("onefile"))
-    with raises(IndexError):
+    with pytest.raises(IndexError):
         del d[1]
     d.add_path(testpath.joinpath("fs"))
     del d[1]
@@ -311,7 +311,7 @@ class EntryWithoutIsJunction:
         self.stat = entry.stat
 
 
-@mark.skipif(not ISWINDOWS, reason="Junctions are Windows only")
+@pytest.mark.skipif(not ISWINDOWS, reason="Junctions are Windows only")
 def test_is_link_finds_junctions_without_is_junction(tmp_path):
     tmp_path.joinpath("target").mkdir()
     make_folder_link(tmp_path.joinpath("junction"), tmp_path.joinpath("target"))
@@ -350,7 +350,7 @@ def test_save_and_load(tmpdir):
 def test_invalid_path():
     d = Directories()
     p = Path("does_not_exist")
-    with raises(InvalidPathError):
+    with pytest.raises(InvalidPathError):
         d.add_path(p)
     eq_(0, len(d))
 
@@ -364,7 +364,7 @@ def test_add_path_when_path_cannot_be_probed(monkeypatch):
 
     monkeypatch.setattr(Path, "exists", exists)
     d = Directories()
-    with raises(UnreachablePathError):
+    with pytest.raises(UnreachablePathError):
         d.add_path(Path("foo_bar"))
     eq_(0, len(d))
 

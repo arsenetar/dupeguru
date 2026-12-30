@@ -101,6 +101,35 @@ class Directories:
             return DirectoryState.EXCLUDED
         return DirectoryState.NORMAL
 
+    def _should_skip_dirs(self, state, root_path):
+        # If we have no un-excluded dirs under this directory, skip going deeper.
+        return state == DirectoryState.EXCLUDED and not any(
+            p.parts[: len(root_path.parts)] == root_path.parts for p in self.states
+        )
+
+    def _get_subdirectory_files(self, item, fileclasses, j, real_path, walked, linked, skip_dirs):
+        if skip_dirs:
+            return
+        if fs.is_link(item):
+            linked.append(item.path)
+            return
+        item_real_path = os.path.join(real_path, item.name)
+        yield from self._get_files(item.path, fileclasses, j, item_real_path, walked, linked)
+
+    def _get_file(self, item, from_path, state, fileclasses):
+        if state == DirectoryState.EXCLUDED:
+            return None
+        if (
+            self._exclude_list is not None
+            and self._exclude_list.mark_count
+            and self._exclude_list.is_excluded(str(from_path), item.name)
+        ):
+            return None
+        file = fs.get_file(item, fileclasses=fileclasses)
+        if file:
+            file.is_ref = state == DirectoryState.REFERENCE
+        return file
+
     def _get_files(self, from_path, fileclasses, j, real_path, walked, linked):
         # A folder reached through a symlink or a junction is the same folder as its target:
         # walking both would list each of its files twice, and the scan would then offer to
@@ -116,36 +145,20 @@ class Directories:
         walked.add(walk_key)
         try:
             with os.scandir(from_path) as iter:
-                # if we have no un-excluded dirs under this directory skip going deeper
-                skip_dirs = state == DirectoryState.EXCLUDED and not any(
-                    p.parts[: len(root_path.parts)] == root_path.parts for p in self.states
-                )
+                skip_dirs = self._should_skip_dirs(state, root_path)
                 count = 0
                 for item in iter:
                     j.check_if_cancelled()
                     try:
                         if item.is_dir():
-                            if skip_dirs:
-                                continue
-                            if fs.is_link(item):
-                                linked.append(item.path)
-                            else:
-                                item_real_path = os.path.join(real_path, item.name)
-                                yield from self._get_files(item.path, fileclasses, j, item_real_path, walked, linked)
+                            yield from self._get_subdirectory_files(
+                                item, fileclasses, j, real_path, walked, linked, skip_dirs
+                            )
                             continue
-                        elif state == DirectoryState.EXCLUDED:
-                            continue
-                        # File excluding or not
-                        if (
-                            self._exclude_list is None
-                            or not self._exclude_list.mark_count
-                            or not self._exclude_list.is_excluded(str(from_path), item.name)
-                        ):
-                            file = fs.get_file(item, fileclasses=fileclasses)
-                            if file:
-                                file.is_ref = state == DirectoryState.REFERENCE
-                                count += 1
-                                yield file
+                        file = self._get_file(item, from_path, state, fileclasses)
+                        if file:
+                            count += 1
+                            yield file
                     except (OSError, fs.InvalidPath):
                         pass
                 logging.debug(

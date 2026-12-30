@@ -5,7 +5,7 @@
 import logging
 import sqlite3
 
-from pytest import mark, raises, skip
+import pytest
 
 from dupeguru.hscommon.testutil import eq_
 
@@ -13,7 +13,7 @@ try:
     from dupeguru.core.pe.cache import bytes_to_colors, colors_to_bytes
     from dupeguru.core.pe.cache_sqlite import SqliteCache
 except ImportError:
-    skip("Can't import the cache module, probably hasn't been compiled.")
+    pytest.skip("Can't import the cache module, probably hasn't been compiled.")
 
 
 class TestCaseColorsToString:
@@ -54,7 +54,7 @@ class BaseTestCaseCache:
     def test_empty(self):
         c = self.get_cache()
         eq_(0, len(c))
-        with raises(KeyError):
+        with pytest.raises(KeyError):
             c["foo"]
 
     def test_set_then_retrieve_blocks(self):
@@ -68,7 +68,7 @@ class BaseTestCaseCache:
         c["foo"] = [[]] * 8
         del c["foo"]
         assert "foo" not in c
-        with raises(KeyError):
+        with pytest.raises(KeyError):
             del c["foo"]
 
     def test_persistance(self, tmpdir):
@@ -117,7 +117,7 @@ class TestCaseSqliteCache(BaseTestCaseCache):
         else:
             return SqliteCache()
 
-    @mark.parametrize("version", [None, 1, SqliteCache.schema_version])
+    @pytest.mark.parametrize("version", [None, 1, SqliteCache.schema_version])
     def test_legacy_schema(self, tmpdir, version):
         dbname = str(tmpdir.join("legacy.db"))
         with sqlite3.connect(dbname) as conn:
@@ -190,7 +190,7 @@ class TestCaseCacheSQLEscape:
 
     def test_getitem(self):
         c = self.get_cache()
-        with raises(KeyError):
+        with pytest.raises(KeyError):
             c["foo'bar"]
 
     def test_setitem(self):
