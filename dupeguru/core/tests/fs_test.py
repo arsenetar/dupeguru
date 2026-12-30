@@ -9,7 +9,7 @@ from os import urandom
 from pathlib import Path
 
 from dupeguru.core import fs
-from dupeguru.core.tests.directories_test import create_fake_fs
+from dupeguru.core.tests.directories_test import create_fake_fs, make_folder_link
 from dupeguru.hscommon.testutil import eq_
 
 hasher: typing.Callable
@@ -108,6 +108,28 @@ def test_has_file_attrs(tmpdir):
     b = fs.Folder(Path(str(tmpdir)))
     assert b.mtime > 0
     eq_(b.extension, "")
+
+
+def test_folder_digests_include_links_without_following_them(tmpdir):
+    root = Path(str(tmpdir))
+    target = root.joinpath("target")
+    target.mkdir()
+    target.joinpath("target.txt").write_bytes(b"target")
+    first = root.joinpath("first")
+    second = root.joinpath("second")
+    for path in (first, second):
+        path.mkdir()
+        path.joinpath("same.txt").write_bytes(b"same")
+    make_folder_link(first.joinpath("link"), target)
+
+    eq_(fs.Folder(first).size, fs.Folder(second).size)
+    assert fs.Folder(first).digest != fs.Folder(second).digest
+    assert fs.Folder(first).digest_partial != fs.Folder(second).digest_partial
+    assert fs.Folder(first).digest_samples != fs.Folder(second).digest_samples
+
+    digest = fs.Folder(first).digest
+    target.joinpath("target.txt").write_bytes(b"changed target")
+    eq_(fs.Folder(first).digest, digest)
 
 
 def test_updated_file_does_not_reuse_stale_digests(tmpdir):

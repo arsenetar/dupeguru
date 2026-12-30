@@ -388,6 +388,24 @@ class Folder(File):
         files = get_files(self.path)
         return folders + files
 
+    def _link_digest_parts(self):
+        # Links are not followed, but they are still part of the folder's contents. Include
+        # their names and targets in digests so two folders differing only by a link don't match.
+        parts = []
+        try:
+            with os.scandir(self.path) as entries:
+                for entry in entries:
+                    if not is_link(entry):
+                        continue
+                    try:
+                        target = os.readlink(entry.path)
+                    except OSError:
+                        target = ""
+                    parts.append(b"link\0" + os.fsencode(entry.name) + b"\0" + os.fsencode(target) + b"\0")
+        except OSError:
+            pass
+        return sorted(parts)
+
     def _read_info(self, field):
         # print(f"_read_info({field}) for Folder {self}")
         if field in {"size", "mtime"}:
@@ -404,6 +422,7 @@ class Folder(File):
                 items = self._all_items()
                 items.sort(key=lambda f: f.path)
                 digests = [getattr(f, field) for f in items]
+                digests.extend(self._link_digest_parts())
                 return b"".join(digests)
 
             digest = hasher(get_dir_digest_concat()).digest()
