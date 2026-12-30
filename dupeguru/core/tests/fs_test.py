@@ -142,7 +142,7 @@ def test_updated_file_does_not_reuse_stale_digests(tmpdir):
 
         old_stat = path.stat()
         path.write_bytes(b"new")
-        os.utime(path, ns=(old_stat.st_atime_ns + 1, old_stat.st_mtime_ns + 1))
+        os.utime(path, ns=(old_stat.st_atime_ns + 1_000_000_000, old_stat.st_mtime_ns + 1_000_000_000))
         db.put(path, "digest_partial", b"new partial digest")
 
         eq_(db.get(path, "digest"), None)
