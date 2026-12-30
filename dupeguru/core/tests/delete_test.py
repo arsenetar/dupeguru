@@ -328,3 +328,50 @@ def test_inaccessible_path_probe_recorded_as_problem(tmp_path, monkeypatch):
         else:
             assert not original_exists(d.path)
             assert app.results.get_group_of_duplicate(d) is None
+
+
+def test_nested_folders_with_link_deleted_no_false_failure(tmp_path, monkeypatch):
+    ref_parent = tmp_path / "ref_parent"
+    ref_child = ref_parent / "sub"
+    ref_child.mkdir(parents=True)
+    dup_parent = tmp_path / "dup_parent"
+    dup_child = dup_parent / "sub"
+    dup_child.mkdir(parents=True)
+
+    f_ref_child = fs.Folder(ref_child)
+    f_dup_child = fs.Folder(dup_child)
+    f_ref_parent = fs.Folder(ref_parent)
+    f_dup_parent = fs.Folder(dup_parent)
+    for o in (f_ref_child, f_dup_child, f_ref_parent, f_dup_parent):
+        o.is_ref = False
+    # Child precedes parent in results.dupes
+    g_child = engine.Group()
+    g_child.add_match(engine.Match(f_ref_child, f_dup_child, 100))
+    g_parent = engine.Group()
+    g_parent.add_match(engine.Match(f_ref_parent, f_dup_parent, 100))
+    app = TestApp().app
+    app.results.groups = [g_child, g_parent]
+    app.mark_all()
+
+    links_created = []
+
+    def fake_symlink(src, dst):
+        if not Path(dst).parent.exists():
+            raise FileNotFoundError(dst)
+        links_created.append((src, dst))
+
+    def fake_trash(paths):
+        for p in [paths] if isinstance(paths, str) else paths:
+            path = Path(p)
+            if path.is_dir():
+                for child in sorted(path.rglob("*"), reverse=True):
+                    child.rmdir() if child.is_dir() else child.unlink()
+                path.rmdir()
+            elif path.exists():
+                path.unlink()
+
+    monkeypatch.setattr(app_module.os, "symlink", fake_symlink)
+    delete(app, fake_trash, monkeypatch, link_deleted=True, use_hardlinks=False)
+    eq_(app.results.problems, [])
+    eq_(app.results.groups, [])
+    eq_(links_created, [(str(ref_parent), str(dup_parent))])

@@ -247,7 +247,7 @@ class DupeGuru(Broadcaster):
         for start in range(0, len(marked), TRASH_BATCH_SIZE):
             batch = marked[start : start + TRASH_BATCH_SIZE]
             existing = []
-            probe_errors: dict[int, str] = {}
+            probe_errors = {}
             for dupe in batch:
                 try:
                     if dupe.path.exists():
@@ -256,6 +256,9 @@ class DupeGuru(Broadcaster):
                     probe_errors[id(dupe)] = str(e)
             outcomes = self._trash_batch(existing) if existing else {}
             existing_ids = {id(dupe) for dupe in existing}
+            trashed_paths = (
+                {dupe.path for dupe in existing if outcomes.get(id(dupe)) is None} if link_deleted else set()
+            )
             to_remove = []
             for dupe in batch:
                 if id(dupe) in probe_errors:
@@ -269,7 +272,8 @@ class DupeGuru(Broadcaster):
                     self.results.problems.append((dupe, error))
                     continue
                 try:
-                    self._finish_deleted_dupe(dupe, link_deleted, use_hardlinks)
+                    should_link = link_deleted and not any(parent in trashed_paths for parent in dupe.path.parents)
+                    self._finish_deleted_dupe(dupe, should_link, use_hardlinks)
                     to_remove.append(dupe)
                 except (OSError, UnicodeEncodeError) as e:
                     self.results.problems.append((dupe, str(e)))
