@@ -246,11 +246,21 @@ class DupeGuru(Broadcaster):
         self.results.problems = []
         for start in range(0, len(marked), TRASH_BATCH_SIZE):
             batch = marked[start : start + TRASH_BATCH_SIZE]
-            existing = [dupe for dupe in batch if dupe.path.exists()]
+            existing = []
+            probe_errors: dict[int, str] = {}
+            for dupe in batch:
+                try:
+                    if dupe.path.exists():
+                        existing.append(dupe)
+                except (OSError, UnicodeEncodeError) as e:
+                    probe_errors[id(dupe)] = str(e)
             outcomes = self._trash_batch(existing) if existing else {}
             existing_ids = {id(dupe) for dupe in existing}
             to_remove = []
             for dupe in batch:
+                if id(dupe) in probe_errors:
+                    self.results.problems.append((dupe, probe_errors[id(dupe)]))
+                    continue
                 if id(dupe) not in existing_ids:
                     to_remove.append(dupe)
                     continue
@@ -288,9 +298,15 @@ class DupeGuru(Broadcaster):
                 outcomes.update((id(dupe), None) for dupe in pending)
                 break
             except (OSError, UnicodeEncodeError) as e:
-                left = [dupe for dupe in pending if dupe.path.exists()]
-                left_ids = {id(dupe) for dupe in left}
-                outcomes.update((id(dupe), None) for dupe in pending if id(dupe) not in left_ids)
+                left = []
+                for dupe in pending:
+                    try:
+                        if dupe.path.exists():
+                            left.append(dupe)
+                        else:
+                            outcomes[id(dupe)] = None
+                    except (OSError, UnicodeEncodeError) as probe_err:
+                        outcomes[id(dupe)] = str(probe_err)
                 if not left:
                     break
                 if len(pending) == 1:

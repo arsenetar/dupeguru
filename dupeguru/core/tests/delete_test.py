@@ -294,3 +294,37 @@ def test_cancelled_delete_refreshes_result_table_via_progress_window(tmp_path, m
     eq_(len(app.result_table), 100)
     eq_(app.selected_dupes, [dupes[200]])
     eq_(app.without_ref(app.selected_dupes), [dupes[200]])
+
+
+def test_inaccessible_path_probe_recorded_as_problem(tmp_path, monkeypatch):
+    app = make_pairs(tmp_path, count=6)
+    dupes = list(app.results.dupes)
+    unreadable_initial = dupes[1]
+    unreadable_recovery = dupes[4]
+    failing_trash = dupes[3]
+    original_exists = Path.exists
+    recovery_probes = 0
+
+    def fake_exists(self):
+        nonlocal recovery_probes
+        if self == unreadable_initial.path:
+            raise PermissionError(f"access denied: {self.name}")
+        if self == unreadable_recovery.path:
+            recovery_probes += 1
+            if recovery_probes > 1:
+                raise PermissionError(f"access denied during recovery: {self.name}")
+        return original_exists(self)
+
+    monkeypatch.setattr(Path, "exists", fake_exists)
+    trash = FakeTrash(bad=[failing_trash.path.name])
+    job = delete(app, trash, monkeypatch)
+    eq_(job.added, 6)
+    problem_names = {d.path.name for d, _ in app.results.problems}
+    eq_(problem_names, {unreadable_initial.path.name, failing_trash.path.name, unreadable_recovery.path.name})
+    eq_(len(app.results.groups), 3)
+    for d in dupes:
+        if d.path.name in problem_names:
+            assert app.results.is_marked(d)
+        else:
+            assert not original_exists(d.path)
+            assert app.results.get_group_of_duplicate(d) is None
