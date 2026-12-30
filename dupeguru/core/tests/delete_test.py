@@ -375,3 +375,56 @@ def test_nested_folders_with_link_deleted_no_false_failure(tmp_path, monkeypatch
     eq_(app.results.problems, [])
     eq_(app.results.groups, [])
     eq_(links_created, [(str(ref_parent), str(dup_parent))])
+
+
+def test_nested_descendant_skips_empty_dir_cleanup_under_trashed_parent(tmp_path, monkeypatch):
+    ref_parent = tmp_path / "ref_parent"
+    ref_sub = ref_parent / "empty_sub"
+    ref_sub.mkdir(parents=True)
+    dup_parent = tmp_path / "dup_parent"
+    dup_sub = dup_parent / "empty_sub"
+    dup_sub.mkdir(parents=True)
+    dup_leaf = dup_sub / "leaf"
+    dup_leaf.mkdir()
+    ref_leaf = tmp_path / "ref_leaf"
+    ref_leaf.mkdir()
+
+    f_ref_parent = fs.Folder(ref_parent)
+    f_dup_parent = fs.Folder(dup_parent)
+    f_ref_leaf = fs.Folder(ref_leaf)
+    f_dup_leaf = fs.Folder(dup_leaf)
+    for o in (f_ref_parent, f_dup_parent, f_ref_leaf, f_dup_leaf):
+        o.is_ref = False
+    # Parent precedes descendant in results.dupes
+    g_parent = engine.Group()
+    g_parent.add_match(engine.Match(f_ref_parent, f_dup_parent, 100))
+    g_leaf = engine.Group()
+    g_leaf.add_match(engine.Match(f_ref_leaf, f_dup_leaf, 100))
+    app = TestApp().app
+    app.options["clean_empty_dirs"] = True
+    app.results.groups = [g_parent, g_leaf]
+    app.mark_all()
+
+    cleaned_dirs = []
+
+    def fake_clean(path):
+        cleaned_dirs.append(path)
+
+    def fake_trash(paths):
+        for p in [paths] if isinstance(paths, str) else paths:
+            path = Path(p)
+            if path.is_dir():
+                for child in sorted(path.rglob("*"), reverse=True):
+                    child.rmdir() if child.is_dir() else child.unlink()
+                path.rmdir()
+            elif path.exists():
+                path.unlink()
+
+    monkeypatch.setattr(app, "clean_empty_dirs", fake_clean)
+    monkeypatch.setattr(app_module.os, "symlink", lambda src, dst: None)
+    delete(app, fake_trash, monkeypatch, link_deleted=True, use_hardlinks=False)
+    eq_(app.results.problems, [])
+    eq_(app.results.groups, [])
+    # Only the parent's parent is cleaned; descendant does not clean beneath the replaced parent.
+    eq_(cleaned_dirs, [dup_parent.parent])
+    assert ref_sub.exists()
