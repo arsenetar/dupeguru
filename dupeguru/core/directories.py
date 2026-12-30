@@ -70,6 +70,7 @@ class Directories:
         self._dirs = []
         # {path: state}
         self.states = {}
+        self._default_states = set()
         self._exclude_list = exclude_list
 
     def __contains__(self, path):
@@ -290,6 +291,7 @@ class Directories:
         # Save non-default states in cache, necessary for _get_files()
         if state != DirectoryState.NORMAL:
             self.states[path] = state
+            self._default_states.add(path)
             return state
         # find the longest parent path that is in states and return that state if found
         # NOTE: path.parents is ordered longest to shortest
@@ -340,9 +342,10 @@ class Directories:
             attrib = sn.attrib
             if not ("path" in attrib and "value" in attrib):
                 continue
-            path = attrib["path"]
+            path = Path(attrib["path"])
             state = attrib["value"]
-            self.states[Path(path)] = int(state)
+            self.states[path] = int(state)
+            self._default_states.discard(path)
 
     def save_to_file(self, outfile):
         """Save folder selection as XML to ``outfile``.
@@ -355,6 +358,8 @@ class Directories:
                 root_path_node = ET.SubElement(root, "root_directory")
                 root_path_node.set("path", str(root_path))
             for path, state in self.states.items():
+                if path in self._default_states:
+                    continue
                 state_node = ET.SubElement(root, "state")
                 state_node.set("path", str(path))
                 state_node.set("value", str(state))
@@ -373,4 +378,12 @@ class Directories:
         for iter_path in list(self.states.keys()):
             if path in iter_path.parents:
                 del self.states[iter_path]
+                self._default_states.discard(iter_path)
         self.states[path] = state
+        self._default_states.discard(path)
+
+    def forget_default_states(self):
+        """Discard cached defaults so changed exclude rules take effect."""
+        for path in self._default_states:
+            self.states.pop(path, None)
+        self._default_states.clear()

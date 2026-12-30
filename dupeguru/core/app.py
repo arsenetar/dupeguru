@@ -574,24 +574,22 @@ class DupeGuru(Broadcaster):
                 logging.info("Custom command %s: %s", dupe_cmd, output)
 
     def load(self):
-        """Load directory selection and ignore list from files in appdata.
+        """Load the directory selection, exclude list and ignore list from appdata.
 
-        This method is called during startup so that directory selection and ignore list, which
-        is persistent data, is the same as when the last session was closed (when :meth:`save` was
-        called).
+        This restores the persistent data saved at the end of the last session by :meth:`save`.
         """
+        p = op.join(self.appdata, "exclude_list.xml")
+        self.exclude_list.load_from_xml(p)
+        self.exclude_list_dialog.refresh()
         self.directories.load_from_file(op.join(self.appdata, "last_directories.xml"))
         self.notify("directories_changed")
         p = op.join(self.appdata, "ignore_list.xml")
         self.ignore_list.load_from_xml(p)
         self.ignore_list_dialog.refresh()
-        p = op.join(self.appdata, "exclude_list.xml")
-        self.exclude_list.load_from_xml(p)
-        self.exclude_list_dialog.refresh()
 
     def load_directories(self, filepath):
         # Clear out previous entries
-        self.directories.__init__()
+        self.directories.__init__(self.exclude_list)
         self.directories.load_from_file(filepath)
         self.notify("directories_changed")
 
