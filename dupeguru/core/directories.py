@@ -22,8 +22,8 @@ __all__ = [
 
 
 def _real_path(path) -> str:
-    """``path`` with its links resolved, in the form used to compare it with other folders."""
-    return os.path.normcase(os.path.realpath(path))
+    """``path`` with its links resolved, in the case reported by the operating system."""
+    return os.path.realpath(path)
 
 
 class DirectoryState:
@@ -130,7 +130,7 @@ class Directories:
                             if fs.is_link(item):
                                 linked.append(item.path)
                             else:
-                                item_real_path = os.path.join(real_path, os.path.normcase(item.name))
+                                item_real_path = os.path.join(real_path, item.name)
                                 yield from self._get_files(item.path, fileclasses, j, item_real_path, walked, linked)
                             continue
                         elif state == DirectoryState.EXCLUDED:
@@ -219,7 +219,10 @@ class Directories:
         walked = set()
         linked = []
         # The added folders reached without a link first, as with the folders found in them.
-        paths = sorted(self._dirs, key=lambda path: _real_path(path) != os.path.normcase(os.path.abspath(path)))
+        paths = sorted(
+            self._dirs,
+            key=lambda path: os.path.normcase(_real_path(path)) != os.path.normcase(os.path.abspath(path)),
+        )
         while paths or linked:
             path = paths.pop(0) if paths else linked.pop(0)
             for file in self._get_files(path, fileclasses, j, _real_path(path), walked, linked):

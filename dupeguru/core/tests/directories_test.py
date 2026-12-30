@@ -17,6 +17,7 @@ from dupeguru.core.directories import (
     DirectoryState,
     InvalidPathError,
     UnreachablePathError,
+    _real_path,
 )
 from dupeguru.core.exclude import ExcludeDict, ExcludeList
 from dupeguru.core.fs import File, is_link
@@ -281,6 +282,13 @@ def test_get_folders_does_not_follow_links(tmp_path):
     d.add_path(scanned)
     folders = sorted(str(f.path.relative_to(scanned)) for f in d.get_folders())
     eq_(folders, sorted([".", "real", os.path.join("real", "sub")]))
+
+
+def test_real_path_preserves_the_case_reported_by_the_os(monkeypatch):
+    # Windows folders can be case-sensitive: folding case here would merge distinct siblings.
+    monkeypatch.setattr(os.path, "realpath", lambda path: "MiXeD")
+    monkeypatch.setattr(os.path, "normcase", lambda path: path.lower())
+    eq_(_real_path("mixed"), "MiXeD")
 
 
 def test_get_files_scans_a_normal_alias_to_an_excluded_folder(tmp_path):
