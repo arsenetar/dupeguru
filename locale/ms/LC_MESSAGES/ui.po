@@ -1184,16 +1184,16 @@ msgstr "Padan gambar dengan putaran berlainan"
 
 #: dupeguru/qt/preferences.py:20
 msgid "Arabic"
-msgstr ""
+msgstr "Arab"
 
 #: dupeguru/qt/preferences.py:27
 msgid "Irish"
-msgstr ""
+msgstr "Ireland"
 
 #: dupeguru/qt/preferences.py:33
 msgid "Norwegian Bokmål"
-msgstr ""
+msgstr "Bokmal Norway"
 
 #: dupeguru/qt/preferences.py:42
 msgid "Chinese (Traditional)"
-msgstr ""
+msgstr "Cina (Tradisional)"

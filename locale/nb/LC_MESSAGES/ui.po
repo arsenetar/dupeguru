@@ -1139,16 +1139,16 @@ msgstr "Match bilder i ulike roteringer"
 
 #: dupeguru/qt/preferences.py:20
 msgid "Arabic"
-msgstr ""
+msgstr "arabisk"
 
 #: dupeguru/qt/preferences.py:27
 msgid "Irish"
-msgstr ""
+msgstr "irsk"
 
 #: dupeguru/qt/preferences.py:33
 msgid "Norwegian Bokmål"
-msgstr ""
+msgstr "norsk bokmål"
 
 #: dupeguru/qt/preferences.py:42
 msgid "Chinese (Traditional)"
-msgstr ""
+msgstr "kinesisk (tradisjonell)"

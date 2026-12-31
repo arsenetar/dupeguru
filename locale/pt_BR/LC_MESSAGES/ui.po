@@ -1173,16 +1173,16 @@ msgstr ""
 
 #: dupeguru/qt/preferences.py:20
 msgid "Arabic"
-msgstr ""
+msgstr "Árabe"
 
 #: dupeguru/qt/preferences.py:27
 msgid "Irish"
-msgstr ""
+msgstr "Irlandês"
 
 #: dupeguru/qt/preferences.py:33
 msgid "Norwegian Bokmål"
-msgstr ""
+msgstr "Bokmål norueguês"
 
 #: dupeguru/qt/preferences.py:42
 msgid "Chinese (Traditional)"
-msgstr ""
+msgstr "Chinês (Tradicional)"

@@ -1193,16 +1193,16 @@ msgstr "Abbina immagini con rotazioni diverse"
 
 #: dupeguru/qt/preferences.py:20
 msgid "Arabic"
-msgstr ""
+msgstr "Arabo"
 
 #: dupeguru/qt/preferences.py:27
 msgid "Irish"
-msgstr ""
+msgstr "Irlandese"
 
 #: dupeguru/qt/preferences.py:33
 msgid "Norwegian Bokmål"
-msgstr ""
+msgstr "Norvegese bokmål"
 
 #: dupeguru/qt/preferences.py:42
 msgid "Chinese (Traditional)"
-msgstr ""
+msgstr "Cinese (tradizionale)"
