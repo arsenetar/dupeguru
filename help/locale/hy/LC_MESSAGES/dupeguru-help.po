@@ -1814,9 +1814,9 @@ msgstr ""
 
 #: ../en/translating.md:12
 msgid ""
-"Use the [dupeGuru project on Transifex] to translate in your browser. If you "
-"prefer to work in a local checkout, edit the relevant PO files and submit "
-"them in a pull request. Mention any overlap with work on Transifex so "
+"Use the [dupeGuru project on Hosted Weblate] to translate in your browser. "
+"If you prefer to work in a local checkout, edit the relevant PO files and "
+"submit them in a pull request. Mention any overlap with work on Weblate so "
 "reviewers can avoid overwriting another translator's changes."
 msgstr ""
 
@@ -1825,9 +1825,7 @@ msgid ""
 "The repository has one `locale/` tree. Its `columns.pot`, `core.pot`, and "
 "`ui.pot` templates contain the English source strings for results columns, "
 "core messages, and the interface, respectively. The matching translations "
-"are in `locale/<lang>/LC_MESSAGES/`, as `columns.po`, `core.po`, and `ui."
-"po`. The repository's `.tx/config` maps these files to the Transifex "
-"resources."
+"are in `locale/<lang>/LC_MESSAGES/`, as `columns.po`, `core.po`, and `ui.po`."
 msgstr ""
 
 #: ../en/translating.md:21
