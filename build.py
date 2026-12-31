@@ -16,6 +16,7 @@ DOC_SOURCE_PREFIX = "help/en/"
 DOC_CHANGELOG_PATH = DOC_SOURCE_PREFIX + "changelog.md"
 SITE_DOMAIN = "dupeguru.voltaicideas.net"
 SITE_URL = f"https://{SITE_DOMAIN}/"
+SITE_INDEX = "index.html"
 LATEST_RELEASE_URL = "https://github.com/arsenetar/dupeguru/releases/latest"
 
 
@@ -153,9 +154,14 @@ def build_site():
         p.map(partial(build_one_help, website=True), languages)
     site_path.joinpath(".nojekyll").write_text("", encoding="utf-8")
     site_path.joinpath("CNAME").write_text(f"{SITE_DOMAIN}\n", encoding="utf-8")
-    write_site_redirect(site_path / "help" / "en" / "index.html", SITE_URL)
-    write_site_redirect(site_path / "downloads" / "index.html", LATEST_RELEASE_URL)
-    write_site_redirect(site_path / "about" / "index.html", SITE_URL)
+    for page in site_path.rglob("*.html"):
+        relative = page.relative_to(site_path)
+        if relative.parts[0] in {"help", "downloads", "about"} or not page.is_file():
+            continue
+        target = SITE_URL if relative == Path(SITE_INDEX) else f"{SITE_URL}{relative.as_posix()}"
+        write_site_redirect(site_path / "help" / "en" / relative, target)
+    write_site_redirect(site_path / "downloads" / SITE_INDEX, LATEST_RELEASE_URL)
+    write_site_redirect(site_path / "about" / SITE_INDEX, SITE_URL)
 
 
 def build_localizations():
