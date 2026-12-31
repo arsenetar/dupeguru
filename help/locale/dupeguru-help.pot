@@ -1,0 +1,1797 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
+"POT-Creation-Date: 2026-12-31 06:58+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../en/contribute.md:1
+msgid "Contribute to dupeGuru"
+msgstr ""
+
+#: ../en/contribute.md:3
+msgid ""
+"You can help improve dupeGuru by reporting problems, reviewing feature "
+"ideas, updating the documentation, translating the application or help, or "
+"working on the code. If you're not sure where to start, ask in [GitHub "
+"Discussions]."
+msgstr ""
+
+#: ../en/contribute.md:7
+msgid "Development process"
+msgstr ""
+
+#: ../en/contribute.md:9
+msgid ""
+"Start with the [README] for build and test instructions. The `master` branch"
+" is the main development branch and should build from a fresh checkout. If "
+"it doesn't, [open an issue]. Releases are tagged in the [source repository]."
+msgstr ""
+
+#: ../en/contribute.md:13
+msgid ""
+"For a code contribution, the {doc}`Developer Guide </developer/index>` "
+"explains how the application is organized, and the [contribution guidelines]"
+" cover pull requests and style. Improvements to the developer documentation "
+"are welcome too: if something is hard to find or understand in the code, "
+"documenting it can help the next contributor."
+msgstr ""
+
+#: ../en/contribute.md:18
+msgid "Tasks for non-developers"
+msgstr ""
+
+#: ../en/contribute.md:20
+msgid ""
+"**Report bugs and suggest improvements.** Search the [issue tracker] before "
+"opening a new report. For a bug, include steps to reproduce it, the dupeGuru"
+" version, and your operating system. For a feature request, explain what "
+"you're trying to do and where the current workflow falls short. The [issue "
+"label guide] explains how reports are organized."
+msgstr ""
+
+#: ../en/contribute.md:24
+msgid ""
+"**Help with existing issues.** Try to reproduce a reported bug, supply "
+"missing details, or explain how a proposed change would affect your "
+"workflow."
+msgstr ""
+
+#: ../en/contribute.md:26
+msgid ""
+"**Improve the documentation.** Fix an unclear explanation, update an "
+"outdated instruction, or add an example. The English help uses MyST "
+"Markdown; Sphinx also supports the existing reStructuredText translations. "
+"If you'd rather describe the gap than edit the source, [open an issue]."
+msgstr ""
+
+#: ../en/contribute.md:30
+msgid ""
+"**Translate dupeGuru.** Help add or update an application or manual "
+"translation. See the {doc}`translation guide <translating>` for both "
+"workflows."
+msgstr ""
+
+#: ../en/scan.md:32
+msgid "Fields"
+msgstr ""
+
+#: ../en/faq.md:1
+msgid "Frequently Asked Questions"
+msgstr ""
+
+#: ../en/faq.md:3
+msgid "What is dupeGuru?"
+msgstr ""
+
+#: ../en/faq.md:5
+msgid ""
+"dupeGuru is a tool to find duplicate files on your computer. It has three "
+"operational modes: Standard, Music and Picture. Each mode has its own "
+"specialized preferences."
+msgstr ""
+
+#: ../en/faq.md:8
+msgid ""
+"Each mode has multiple scan types, such as filename, contents, tags. Some "
+"scan types feature advanced fuzzy matching algorithm, allowing you to find "
+"duplicates that other more rigid duplicate scanners can't."
+msgstr ""
+
+#: ../en/faq.md:12
+msgid "What makes it special?"
+msgstr ""
+
+#: ../en/faq.md:14
+msgid ""
+"It's mostly about customizability. There's a lot of scanning options that "
+"allow you to get the type of results you're really looking for."
+msgstr ""
+
+#: ../en/faq.md:17
+msgid "How safe is it to use dupeGuru?"
+msgstr ""
+
+#: ../en/faq.md:19
+msgid ""
+"Very safe. dupeGuru has been designed to make sure you don't delete files "
+"you didn't mean to delete. First, there is the reference folder system that "
+"lets you define folders where you absolutely **don't** want dupeGuru to let "
+"you delete files there, and then there is the group reference system that "
+"makes sure that you will **always** keep at least one member of the "
+"duplicate group."
+msgstr ""
+
+#: ../en/faq.md:24
+msgid "How can I report a bug a suggest a feature?"
+msgstr ""
+
+#: ../en/faq.md:26
+msgid ""
+"Search the [issue tracker] for an existing report first. If you don't find "
+"one, [open an issue] and choose the bug report or feature request template. "
+"The [contribution guidelines] explain the labels used to organize reports."
+msgstr ""
+
+#: ../en/faq.md:30
+msgid "The mark box of a file I want to delete is disabled. What must I do?"
+msgstr ""
+
+#: ../en/faq.md:32
+msgid ""
+"You cannot mark the reference (The first file) of a duplicate group. "
+"However, what you can do is to promote a duplicate file to reference. Thus, "
+"if a file you want to mark is reference, select a duplicate file in the "
+"group that you want to promote to reference, and click on **Actions-->Make "
+"Selected into Reference**. If the reference file is from a reference folder "
+"(filename written in blue letters), you cannot remove it from the reference "
+"position."
+msgstr ""
+
+#: ../en/faq.md:38
+msgid "I have a folder from which I really don't want to delete files."
+msgstr ""
+
+#: ../en/faq.md:40
+msgid ""
+"If you want to be sure that dupeGuru will never delete file from a "
+"particular folder, make sure to set its state to **Reference** at "
+"{doc}`folders`."
+msgstr ""
+
+#: ../en/faq.md:43
+msgid "What is this '(X discarded)' notice in the status bar?"
+msgstr ""
+
+#: ../en/faq.md:45
+msgid ""
+"In some cases, some matches are not included in the final results for "
+"security reasons. Let me use an example. We have 3 file: A, B and C. We scan"
+" them using a low filter hardness. The scanner determines that A matches "
+"with B, A matches with C, but B does **not** match with C. Here, dupeGuru "
+"has kind of a problem. It cannot create a duplicate group with A, B and C in"
+" it because not all files in the group would match together. It could create"
+" 2 groups: one A-B group and then one A-C group, but it will not, for "
+"security reasons. Lets think about it: If B doesn't match with C, it "
+"probably means that either B, C or both are not actually duplicates. If "
+"there would be 2 groups (A-B and A-C), you would end up delete both B and C."
+" And if one of them is not a duplicate, that is really not what you want to "
+"do, right? So what dupeGuru does in a case like this is to discard the A-C "
+"match (and adds a notice in the status bar). Thus, if you delete B and re-"
+"run a scan, you will have a A-C match in your next results."
+msgstr ""
+
+#: ../en/faq.md:57
+msgid "I want to mark all files from a specific folder. What can I do?"
+msgstr ""
+
+#: ../en/faq.md:59
+msgid ""
+"Enable the {doc}`Dupes Only <results>` mode and click on the Folder column "
+"to sort your duplicates by folder. It will then be easy for you to select "
+"all duplicates from the same folder, and then press Space to mark all "
+"selected duplicates."
+msgstr ""
+
+#: ../en/faq.md:63
+msgid ""
+"I want to remove all files that are more than 300 KB away from their "
+"reference file. What can I do?"
+msgstr ""
+
+#: ../en/faq.md:65 ../en/faq.md:75 ../en/faq.md:89 ../en/faq.md:99
+msgid "Enable the {doc}`Dupes Only <results>` mode."
+msgstr ""
+
+#: ../en/faq.md:66 ../en/faq.md:76 ../en/faq.md:90 ../en/faq.md:100
+msgid "Enable the **Delta Values** mode."
+msgstr ""
+
+#: ../en/faq.md:67
+msgid "Click on the \"Size\" column to sort the results by size."
+msgstr ""
+
+#: ../en/faq.md:68
+msgid "Select all duplicates below -300."
+msgstr ""
+
+#: ../en/faq.md:69 ../en/faq.md:71 ../en/faq.md:93 ../en/faq.md:95
+msgid "Click on **Remove Selected from Results**."
+msgstr ""
+
+#: ../en/faq.md:70
+msgid "Select all duplicates over 300."
+msgstr ""
+
+#: ../en/faq.md:73
+msgid ""
+"I want to make my latest modified files reference files. What can I do?"
+msgstr ""
+
+#: ../en/faq.md:77
+msgid ""
+"Click on the \"Modification\" column to sort the results by modification "
+"date."
+msgstr ""
+
+#: ../en/faq.md:78
+msgid "Click on the \"Modification\" column again to reverse the sort order."
+msgstr ""
+
+#: ../en/faq.md:79 ../en/faq.md:103
+msgid "Select all duplicates over 0."
+msgstr ""
+
+#: ../en/faq.md:80 ../en/faq.md:104
+msgid "Click on **Make Selected into Reference**."
+msgstr ""
+
+#: ../en/faq.md:82
+msgid ""
+"I want to mark all duplicates containing the word \"copy\". How do I do "
+"that?"
+msgstr ""
+
+#: ../en/faq.md:84
+msgid ""
+"Type \"copy\" in the \"Filter\" field in the top-right corner of the result "
+"window."
+msgstr ""
+
+#: ../en/faq.md:85 ../en/faq.md:115
+msgid "Click on **Mark --> Mark All**."
+msgstr ""
+
+#: ../en/faq.md:87
+msgid ""
+"I want to remove all songs that are more than 3 seconds away from their "
+"reference file. What can I do?"
+msgstr ""
+
+#: ../en/faq.md:91
+msgid "Click on the \"Time\" column to sort the results by time."
+msgstr ""
+
+#: ../en/faq.md:92
+msgid "Select all duplicates below -00:03."
+msgstr ""
+
+#: ../en/faq.md:94
+msgid "Select all duplicates over 00:03."
+msgstr ""
+
+#: ../en/faq.md:97
+msgid ""
+"I want to make my highest bitrate songs reference files. What can I do?"
+msgstr ""
+
+#: ../en/faq.md:101
+msgid "Click on the \"Bitrate\" column to sort the results by bitrate."
+msgstr ""
+
+#: ../en/faq.md:102
+msgid "Click on the \"Bitrate\" column again to reverse the sort order."
+msgstr ""
+
+#: ../en/faq.md:106
+msgid ""
+"I don't want [live] and [remix] versions of my songs counted as duplicates. "
+"How do I do that?"
+msgstr ""
+
+#: ../en/faq.md:108
+msgid ""
+"If your comparison threshold is low enough, you will probably end up with "
+"live and remix versions of your songs in your results. There's nothing you "
+"can do to prevent that, but there's something you can do to easily remove "
+"them from your results after the scan: post-scan filtering. If, for example,"
+" you want to remove every song with anything inside square brackets \\[\\]:"
+msgstr ""
+
+#: ../en/faq.md:114
+msgid ""
+"Type \"[\\*]\" in the \"Filter\" field in the top-right corner of the result"
+" window."
+msgstr ""
+
+#: ../en/faq.md:116
+msgid "Click on **Actions --> Remove Selected from Results**."
+msgstr ""
+
+#: ../en/faq.md:118
+msgid "The \"Filter Hardness\" slider in the preferences won't move!"
+msgstr ""
+
+#: ../en/faq.md:120
+msgid ""
+"This slider is only relevant for scan types that support \"fuzziness\". Many"
+" scan types, such as the \"Contents\" type, only support exact matches. When"
+" these types are selected, the slider is disabled."
+msgstr ""
+
+#: ../en/faq.md:123
+msgid ""
+"On some OS, the fact that it's disabled is harder to see than on others, but"
+" if you can't move the slider, it means that this preference is irrelevant "
+"in your current scan type."
+msgstr ""
+
+#: ../en/faq.md:126
+msgid ""
+"I've tried to send my duplicates to Trash, but dupeGuru is telling me it "
+"can't do it. Why? What can I do?"
+msgstr ""
+
+#: ../en/faq.md:128
+msgid ""
+"Most of the time, the reason why dupeGuru can't send files to Trash is "
+"because of file permissions. You need *write* permissions on files you want "
+"to send to Trash."
+msgstr ""
+
+#: ../en/faq.md:131
+msgid ""
+"If dupeGuru still gives you troubles after fixing your permissions, try "
+"enabling the \"Directly delete files\" option that is offered to you when "
+"you activate Send to Trash. This will not send files to the Trash, but "
+"delete them immediately. In some cases, for example on network storage "
+"(NAS), this has been known to work when normal deletion didn't."
+msgstr ""
+
+#: ../en/faq.md:136
+msgid "Why is Picture mode's contents scan so slow?"
+msgstr ""
+
+#: ../en/faq.md:138
+msgid ""
+"This scanning method is very different from methods. It can detect duplicate"
+" photos even if they are not exactly the same. This very cool capability has"
+" a cost: time. Every picture has to be individually and fuzzily matched to "
+"all others, and this takes a lot of CPU power."
+msgstr ""
+
+#: ../en/faq.md:142
+msgid ""
+"If all you need to find is exact duplicates, just use the standard mode of "
+"dupeGuru with the Contents scan method. If your photos have EXIF tags, you "
+"can also try the \"EXIF\" scan method which is much faster."
+msgstr ""
+
+#: ../en/faq.md:146
+msgid "Where are user files located?"
+msgstr ""
+
+#: ../en/faq.md:148
+msgid ""
+"For some reason, you'd like to remove or edit dupeGuru's user files (debug "
+"logs, caches, etc.). Where they're located depends on your platform:"
+msgstr ""
+
+#: ../en/faq.md:151
+msgid "Linux: `~/.local/share/data/Hardcoded Software/dupeGuru`"
+msgstr ""
+
+#: ../en/faq.md:152
+msgid "Mac OS X: `~/Library/Application Support/dupeGuru`"
+msgstr ""
+
+#: ../en/faq.md:154
+msgid "Preferences are stored elsewhere:"
+msgstr ""
+
+#: ../en/faq.md:156
+msgid "Linux: `~/.config/Hardcoded Software/dupeGuru.conf`"
+msgstr ""
+
+#: ../en/faq.md:157
+msgid ""
+"Mac OS X: In the built-in `defaults` system, as `com.hardcoded-"
+"software.dupeguru`"
+msgstr ""
+
+#: ../en/folders.md:1
+msgid "Folder Selection"
+msgstr ""
+
+#: ../en/folders.md:3
+msgid ""
+"The first window you see when you launch dupeGuru is the folder selection "
+"window. This windows contains the basic input dupeGuru needs to start a "
+"scan:"
+msgstr ""
+
+#: ../en/folders.md:6
+msgid "An Application Mode selection"
+msgstr ""
+
+#: ../en/folders.md:7
+msgid "A Scan Type selection"
+msgstr ""
+
+#: ../en/folders.md:8
+msgid "Folders to scan"
+msgstr ""
+
+#: ../en/folders.md:10
+msgid "Application Mode"
+msgstr ""
+
+#: ../en/folders.md:12
+msgid "dupeGuru had three main modes: Standard, Music and Picture."
+msgstr ""
+
+#: ../en/folders.md:14
+msgid ""
+"Standard is for any type of files. This makes this mode the most polyvalent,"
+" but it lacks specialized features other modes have."
+msgstr ""
+
+#: ../en/folders.md:17
+msgid ""
+"Music mode scans only music files, but it supports tags comparison and its "
+"results window has many audio-related informational columns."
+msgstr ""
+
+#: ../en/folders.md:20
+msgid ""
+"Picture mode scans only pictures, but its contents scan type is a powerful "
+"fuzzy matcher that can find pictures that are similar without being exactly "
+"the same."
+msgstr ""
+
+#: ../en/folders.md:23
+msgid ""
+"Choosing an application mode not only changes available scan types in the "
+"selector below, but also changes available options in the preferences panel."
+" Thus, if you want to fine tune your scan, be sure to open the preferences "
+"panel **after** you've selected the application mode."
+msgstr ""
+
+#: ../en/folders.md:27
+msgid "Scan Type"
+msgstr ""
+
+#: ../en/folders.md:29
+msgid ""
+"This selector determines the type of the scan we'll do. See {doc}`scan` for "
+"details about scan types."
+msgstr ""
+
+#: ../en/folders.md:32
+msgid "Folder List"
+msgstr ""
+
+#: ../en/folders.md:34
+msgid ""
+"To add a folder, click on the **+** button. If you added folder before, a "
+"popup menu with a list of recent folders you added will pop. You can click "
+"on one of them to add it directly to your list. If you click on the first "
+"item of the popup menu, **Add New Folder...**, you will be prompted for a "
+"folder to add. If you never added a folder, no menu will pop and you will "
+"directly be prompted for a new folder to add."
+msgstr ""
+
+#: ../en/folders.md:41
+msgid ""
+"An alternate way to add folders to the list is to drag them in the list."
+msgstr ""
+
+#: ../en/folders.md:43
+msgid ""
+"To remove a folder, select the folder to remove and click on **-**. If a "
+"subfolder is selected when you click the button, the selected folder will be"
+" set to **excluded** state (see below) instead of being removed."
+msgstr ""
+
+#: ../en/folders.md:47
+msgid "Folder states"
+msgstr ""
+
+#: ../en/folders.md:49
+msgid "Every folder can be in one of these 3 states:"
+msgstr ""
+
+#: ../en/folders.md:51
+msgid "**Normal:**"
+msgstr ""
+
+#: ../en/folders.md:53
+msgid "Duplicates found in this folder can be deleted."
+msgstr ""
+
+#: ../en/folders.md:55
+msgid "**Reference:**"
+msgstr ""
+
+#: ../en/folders.md:57
+msgid ""
+"Duplicates found in this folder **cannot** be deleted. Files from this "
+"folder can only end up in **reference** position in the dupe group. If more "
+"than one file from reference folders end up in the same dupe group, only one"
+" will be kept. The others will be removed from the group."
+msgstr ""
+
+#: ../en/folders.md:62
+msgid "**Excluded:**"
+msgstr ""
+
+#: ../en/folders.md:64
+msgid "Files in this directory will not be included in the scan."
+msgstr ""
+
+#: ../en/folders.md:66
+msgid ""
+"The default state of a folder is, of course, **Normal**. You can use "
+"**Reference** state for a folder if you want to be sure that you won't "
+"delete any file from it."
+msgstr ""
+
+#: ../en/folders.md:69
+msgid ""
+"When you set the state of a directory, all subfolders of this folder "
+"automatically inherit this state unless you explicitly set a subfolder's "
+"state."
+msgstr ""
+
+#: ../en/folders.md:72
+msgid "Scan"
+msgstr ""
+
+#: ../en/folders.md:74
+msgid ""
+"When you're ready, click on the **Scan** button to initiate the scanning "
+"process. When it's done, you'll be shown the {doc}`results`."
+msgstr ""
+
+#: ../en/index.md:24
+msgid "User manual"
+msgstr ""
+
+#: ../en/index.md:38
+msgid "Contributing"
+msgstr ""
+
+#: ../en/index.md:46
+msgid "Developer reference"
+msgstr ""
+
+#: ../en/index.md:1
+msgid "dupeGuru help"
+msgstr ""
+
+#: ../en/index.md:3
+msgid "This help document is also available in these languages:"
+msgstr ""
+
+#: ../en/index.md:5
+msgid "[French](http://dupeguru.voltaicideas.net/help/fr)"
+msgstr ""
+
+#: ../en/index.md:6
+msgid "[German](http://dupeguru.voltaicideas.net/help/de)"
+msgstr ""
+
+#: ../en/index.md:7
+msgid "[Armenian](http://dupeguru.voltaicideas.net/help/hy)"
+msgstr ""
+
+#: ../en/index.md:8
+msgid "[Russian](http://dupeguru.voltaicideas.net/help/ru)"
+msgstr ""
+
+#: ../en/index.md:9
+msgid "[Ukrainian](http://dupeguru.voltaicideas.net/help/uk)"
+msgstr ""
+
+#: ../en/index.md:11
+msgid ""
+"dupeGuru is a tool to find duplicate files on your computer. It has three "
+"modes, Standard, Music and Picture, with each mode having its own scan types"
+" and little features."
+msgstr ""
+
+#: ../en/index.md:15
+msgid ""
+"Although dupeGuru can easily be used without documentation, reading this "
+"file will help you to master it. If you are looking for guidance for your "
+"first duplicate scan, you can take a look at the {doc}`Quick Start "
+"<quick_start>` section."
+msgstr ""
+
+#: ../en/index.md:20
+msgid ""
+"It is a good idea to keep dupeGuru updated. You can download the latest "
+"version on its [homepage]."
+msgstr ""
+
+#: ../en/index.md:22
+msgid "Contents:"
+msgstr ""
+
+#: ../en/index.md:53
+msgid "Indices and tables"
+msgstr ""
+
+#: ../en/index.md:55
+msgid "{ref}`genindex`"
+msgstr ""
+
+#: ../en/index.md:56
+msgid "{ref}`search`"
+msgstr ""
+
+#: ../en/preferences.md:1
+msgid "Preferences"
+msgstr ""
+
+#: ../en/preferences.md:3
+msgid "**Tags to scan:**"
+msgstr ""
+
+#: ../en/preferences.md:5
+msgid ""
+"When using the **Tags** scan type, you can select the tags that will be used"
+" for comparison."
+msgstr ""
+
+#: ../en/preferences.md:7
+msgid "**Word weighting:**"
+msgstr ""
+
+#: ../en/preferences.md:9
+msgid "See {ref}`word-weighting`."
+msgstr ""
+
+#: ../en/preferences.md:11
+msgid "**Match similar words:**"
+msgstr ""
+
+#: ../en/preferences.md:13
+msgid "See {ref}`similarity-matching`."
+msgstr ""
+
+#: ../en/preferences.md:15
+msgid "**Match pictures of different dimensions:**"
+msgstr ""
+
+#: ../en/preferences.md:17
+msgid ""
+"If you check this box, pictures of different dimensions will be allowed in "
+"the same duplicate group."
+msgstr ""
+
+#: ../en/preferences.md:20
+msgid "**Match pictures of different rotations:**"
+msgstr ""
+
+#: ../en/preferences.md:22
+msgid ""
+"If you check this box, pictures of different rotations will be allowed in "
+"the same duplicate group."
+msgstr ""
+
+#: ../en/preferences.md:27
+msgid "**Filter Hardness:**"
+msgstr ""
+
+#: ../en/preferences.md:29
+msgid ""
+"The threshold needed for two files to be considered duplicates. A lower "
+"value means more duplicates. The meaning of the threshold depends on the "
+"scanning type (see {doc}`scan`). Only works for {ref}`worded <worded-scan>` "
+"and {ref}`picture blocks <picture-blocks-scan>` scans."
+msgstr ""
+
+#: ../en/preferences.md:34
+msgid "**Can mix file kind:**"
+msgstr ""
+
+#: ../en/preferences.md:36
+msgid ""
+"If you check this box, duplicate groups are allowed to have files with "
+"different extensions. If you don't check it, well, they aren't!"
+msgstr ""
+
+#: ../en/preferences.md:39
+msgid "**Ignore duplicates hardlinking to the same file:**"
+msgstr ""
+
+#: ../en/preferences.md:41
+msgid ""
+"If this option is enabled, dupeGuru will verify duplicates to see if they "
+"refer to the same [inode]. If they do, they will not be considered "
+"duplicates. (Only for OS X and Linux)"
+msgstr ""
+
+#: ../en/preferences.md:44
+msgid "**Use regular expressions when filtering:**"
+msgstr ""
+
+#: ../en/preferences.md:46
+msgid ""
+"If you check this box, the filtering feature will treat your filter query as"
+" a **regular expression**. Explaining them is beyond the scope of this "
+"document. A good place to start learning it is [regular-expressions.info]."
+msgstr ""
+
+#: ../en/preferences.md:50
+msgid "**Remove empty folders after delete or move:**"
+msgstr ""
+
+#: ../en/preferences.md:52
+msgid ""
+"When this option is enabled, folders are deleted after a file is deleted or "
+"moved and the folder is empty."
+msgstr ""
+
+#: ../en/preferences.md:55
+msgid "**Partially hash files bigger than:**"
+msgstr ""
+
+#: ../en/preferences.md:57
+msgid ""
+"Only used by the **Contents** and **Folders** scan types. Files bigger than "
+"this size are first compared by samples taken from a few places in them, so "
+"files that differ there are never read in full. This saves time on big files"
+" of the same size. Files whose samples match are still compared in full."
+msgstr ""
+
+#: ../en/preferences.md:62
+msgid "**Copy and Move:**"
+msgstr ""
+
+#: ../en/preferences.md:64
+msgid ""
+"Determines how the Copy and Move operations (in the Action menu) will "
+"behave."
+msgstr ""
+
+#: ../en/preferences.md:66
+msgid ""
+"**Right in destination:** All files will be sent directly in the selected "
+"destination, without trying to recreate the source path at all."
+msgstr ""
+
+#: ../en/preferences.md:68
+msgid ""
+"**Recreate relative path:** The source file's path will be re-created in the"
+" destination folder up to the root selection in the Directories panel. For "
+"example, if you added `/Users/foobar/SomeFolder` to your Directories panel "
+"and you move `/Users/foobar/SomeFolder/SubFolder/SomeFile.ext` to the "
+"destination `/Users/foobar/MyDestination`, the final destination for the "
+"file will be `/Users/foobar/MyDestination/SubFolder` (`SomeFolder` has been "
+"trimmed from source's path in the final destination.)."
+msgstr ""
+
+#: ../en/preferences.md:75
+msgid ""
+"**Recreate absolute path:** The source file's path will be re-created in the"
+" destination folder in its entirety. For example, if you move "
+"`/Users/foobar/SomeFolder/SubFolder/SomeFile.ext` to the destination "
+"`/Users/foobar/MyDestination`, the final destination for the file will be "
+"`/Users/foobar/MyDestination/Users/foobar/SomeFolder/SubFolder`."
+msgstr ""
+
+#: ../en/preferences.md:80
+msgid ""
+"In all cases, dupeGuru nicely handles naming conflicts by prepending a "
+"number to the destination filename if the filename already exists in the "
+"destination."
+msgstr ""
+
+#: ../en/preferences.md:85
+msgid "**Custom Command:**"
+msgstr ""
+
+#: ../en/preferences.md:87
+msgid ""
+"This preference determines the command that will be invoked by the \"Invoke "
+"Custom Command\" action. You can invoke any external application through "
+"this action. This can be useful if, for example, you have a nice diffing "
+"application installed."
+msgstr ""
+
+#: ../en/preferences.md:91
+msgid ""
+"The command is saved in Preferences and runs once for each selected row. Use"
+" `%d` for the selected file and `%r` for its reference. If the selected row "
+"is the reference, both paths are the same. dupeGuru passes the paths as "
+"literal arguments; quotes around a standalone placeholder are optional for "
+"the examples below. Quote the executable path if it contains spaces."
+msgstr ""
+
+#: ../en/preferences.md:96
+msgid ""
+"On Linux and macOS, the command runs in `/bin/sh`. You can use environment "
+"variables, pipes, redirection, and command chaining, for example:"
+msgstr ""
+
+#: ../en/preferences.md:103
+msgid ""
+"On Windows, native executables receive separate arguments without going "
+"through `cmd.exe`. For example:"
+msgstr ""
+
+#: ../en/preferences.md:110
+msgid ""
+"Placeholders also work with simple Windows shell commands such as `type "
+"\"%d\"`. Windows shell templates containing batch invocations, pipes, "
+"redirection, command chaining, or other variable expansions cannot use `%d` "
+"and `%r` directly. Use a native executable instead if your path contains `%`"
+" or `!`, or use a wrapper script."
+msgstr ""
+
+#: ../en/preferences.md:115
+msgid ""
+"For advanced commands, dupeGuru also sets the environment variables "
+"`DUPEGURU_DUPE` and `DUPEGURU_REF`. Invoke a trusted wrapper without "
+"placeholders, then read the two variables as data inside the wrapper. This "
+"is also useful for POSIX templates with nested shell constructs that do not "
+"accept inline placeholders. For example, a Windows command can invoke:"
+msgstr ""
+
+#: ../en/preferences.md:124
+msgid ""
+"In that script, pass the variables as separate arguments, not as command "
+"text. For example:"
+msgstr ""
+
+#: ../en/preferences.md:130
+msgid ""
+"Do not pass a selected path to a command that evaluates it as shell code."
+msgstr ""
+
+#: ../en/quick_start.md:1
+msgid "Quick Start"
+msgstr ""
+
+#: ../en/quick_start.md:3
+msgid ""
+"To get you quickly started with dupeGuru, let's just make a standard scan "
+"using default preferences."
+msgstr ""
+
+#: ../en/quick_start.md:5
+msgid "Launch dupeGuru."
+msgstr ""
+
+#: ../en/quick_start.md:6
+msgid "Add folders to scan with either drag & drop or the \"+\" button."
+msgstr ""
+
+#: ../en/quick_start.md:7
+msgid "Click on **Scan**."
+msgstr ""
+
+#: ../en/quick_start.md:8
+msgid "Wait until the scan process is over."
+msgstr ""
+
+#: ../en/quick_start.md:9
+msgid ""
+"Look at every duplicate (The files that are indented) and verify that it is "
+"indeed a duplicate to the group's reference (The file above the duplicate "
+"that is not indented and have a disabled mark box)."
+msgstr ""
+
+#: ../en/quick_start.md:10
+msgid ""
+"If a file is a false duplicate, select it and click on **Actions-->Remove "
+"Selected from Results**."
+msgstr ""
+
+#: ../en/quick_start.md:11
+msgid ""
+"Once you are sure that there is no false duplicate in your results, click on"
+" **Edit-->Mark All**, and then **Actions-->Send Marked to Recycle bin**."
+msgstr ""
+
+#: ../en/quick_start.md:13
+msgid ""
+"That is only a basic scan. There are a lot of tweaking you can do to get "
+"different results and several methods of examining and modifying your "
+"results. To know about them, just read the rest of this help file."
+msgstr ""
+
+#: ../en/reprioritize.md:1
+msgid "Re-Prioritizing duplicates"
+msgstr ""
+
+#: ../en/reprioritize.md:3
+msgid ""
+"dupeGuru tries to automatically determine which duplicate should go in each "
+"group's reference position, but sometimes it gets it wrong. In many cases, "
+"clever dupe sorting with \"Delta Values\" and \"Dupes Only\" options in "
+"addition to the \"Make Selected into Reference\" action does the trick, but "
+"sometimes, a more powerful option is needed. This is where the Re-"
+"Prioritization dialog comes into play. You can summon it through the \"Re-"
+"Prioritize Results\" item in the \"Actions\" menu."
+msgstr ""
+
+#: ../en/reprioritize.md:9
+msgid ""
+"This dialog allows you to select criteria according to which a reference "
+"dupe will be selected in each dupe group. The list of available criteria is "
+"on the left and the list of criteria you've selected is on the right."
+msgstr ""
+
+#: ../en/reprioritize.md:13
+msgid ""
+"A criteria is a category followed by an argument. For example, \"Size "
+"(Highest)\" means that the dupe with the biggest size will win. \"Folder "
+"(/foo/bar)\" means that dupes in this folder will win. To add a criterion to"
+" the rightmost list, first select a category in the combobox, then select a "
+"subargument in the list below, and then click on the right pointing arrow "
+"button."
+msgstr ""
+
+#: ../en/reprioritize.md:18
+msgid ""
+"The order of the list on the right is important (you can re-order items "
+"through drag & drop). When picking a dupe for reference position, the first "
+"criterion is used. If there's a tie, the second criterion is used and so on "
+"and so on. For example, if your arguments are \"Size (Highest)\" and then "
+"\"Filename (Doesn't end with a number)\", the reference file that will be "
+"picked in a group will be the biggest file, and if two or more files have "
+"the same size, the one that has a filename that doesn't end with a number "
+"will be used. When all criteria result in ties, the order in which dupes "
+"previously were in the group will be used."
+msgstr ""
+
+#: ../en/results.md:1
+msgid "Results"
+msgstr ""
+
+#: ../en/results.md:3
+msgid ""
+"When dupeGuru is finished scanning for duplicates, it will show its results "
+"in the form of duplicate group list."
+msgstr ""
+
+#: ../en/results.md:5
+msgid "About duplicate groups"
+msgstr ""
+
+#: ../en/results.md:7
+msgid ""
+"A duplicate group is a group of files that all match together. Every group "
+"has a **reference file** and one or more **duplicate files**. The reference "
+"file is the first file of the group. Its mark box is disabled. Below it, and"
+" indented, are the duplicate files."
+msgstr ""
+
+#: ../en/results.md:9
+msgid ""
+"You can mark duplicate files, but you can never mark the reference file of a"
+" group. This is a security measure to prevent dupeGuru from deleting not "
+"only duplicate files, but their reference. You sure don't want that, do you?"
+msgstr ""
+
+#: ../en/results.md:11
+msgid ""
+"What determines which files are reference and which files are duplicates is "
+"first their folder state. A file from a reference folder will always be "
+"reference in a duplicate group. If all files are from a normal folder, the "
+"size determine which file will be the reference of a duplicate group. "
+"dupeGuru assumes that you always want to keep the biggest file, so the "
+"biggest files will take the reference position."
+msgstr ""
+
+#: ../en/results.md:13
+msgid ""
+"You can change the reference file of a group manually. To do so, select the "
+"duplicate file you want to promote to reference, and click on "
+"**Actions-->Make Selected into Reference**."
+msgstr ""
+
+#: ../en/results.md:16
+msgid "Reviewing results"
+msgstr ""
+
+#: ../en/results.md:18
+msgid ""
+"Although you can just click on **Edit-->Mark All** and then **Actions-->Send"
+" Marked to Recycle bin** to quickly delete all duplicate files in your "
+"results, it is always recommended to review all duplicates before deleting "
+"them."
+msgstr ""
+
+#: ../en/results.md:20
+msgid ""
+"To help you reviewing the results, you can bring up the **Details panel**. "
+"This panel shows all the details of the currently selected file as well as "
+"its reference's details. This is very handy to quickly determine if a "
+"duplicate really is a duplicate. You can also double-click on a file to open"
+" it with its associated application."
+msgstr ""
+
+#: ../en/results.md:22
+msgid ""
+"If you have more false duplicates than true duplicates (If your filter "
+"hardness is very low), the best way to proceed would be to review "
+"duplicates, mark true duplicates and then click on **Actions-->Send Marked "
+"to Recycle bin**. If you have more true duplicates than false duplicates, "
+"you can instead mark all files that are false duplicates, and use "
+"**Actions-->Remove Marked from Results**."
+msgstr ""
+
+#: ../en/results.md:24
+msgid "Marking and Selecting"
+msgstr ""
+
+#: ../en/results.md:26
+msgid ""
+"A **marked** duplicate is a duplicate with the little box next to it having "
+"a check-mark. A **selected** duplicate is a duplicate being highlighted. The"
+" multiple selection actions can be performed in dupeGuru in the standard way"
+" (Shift/Command/Control click). You can toggle all selected duplicates' mark"
+" state by pressing **space**."
+msgstr ""
+
+#: ../en/results.md:28
+msgid "Show Dupes Only"
+msgstr ""
+
+#: ../en/results.md:30
+msgid ""
+"When this mode is enabled, the duplicates are shown without their respective"
+" reference file. You can select, mark and sort this list, just like in "
+"normal mode."
+msgstr ""
+
+#: ../en/results.md:32
+msgid ""
+"The dupeGuru results, when in normal mode, are sorted according to duplicate"
+" groups' **reference file**. This means that if you want, for example, to "
+"mark all duplicates with the \"exe\" extension, you cannot just sort the "
+"results by \"Kind\" to have all exe duplicates together because a group can "
+"be composed of more than one kind of files. That is where Dupes Only mode "
+"comes into play. To mark all your \"exe\" duplicates, you just have to:"
+msgstr ""
+
+#: ../en/results.md:34
+msgid "Enable the Dupes Only mode."
+msgstr ""
+
+#: ../en/results.md:35
+msgid "Add the \"Kind\" column with the \"Columns\" menu."
+msgstr ""
+
+#: ../en/results.md:36
+msgid "Click on that \"Kind\" column to sort the list by kind."
+msgstr ""
+
+#: ../en/results.md:37
+msgid "Locate the first duplicate with a \"exe\" kind."
+msgstr ""
+
+#: ../en/results.md:38
+msgid "Select it."
+msgstr ""
+
+#: ../en/results.md:39
+msgid "Scroll down the list to locate the last duplicate with a \"exe\" kind."
+msgstr ""
+
+#: ../en/results.md:40
+msgid "Hold Shift and click on it."
+msgstr ""
+
+#: ../en/results.md:41
+msgid "Press Space to mark all selected duplicates."
+msgstr ""
+
+#: ../en/results.md:45
+msgid "Delta Values"
+msgstr ""
+
+#: ../en/results.md:47
+msgid ""
+"If you turn this switch on, numerical columns will display the value "
+"relative to the duplicate's reference instead of the absolute values. These "
+"delta values will also be displayed in a different color, orange, so you can"
+" spot them easily. For example, if a duplicate is 1.2 MB and its reference "
+"is 1.4 MB, the Size column will display -0.2 MB."
+msgstr ""
+
+#: ../en/results.md:52
+msgid ""
+"Moreover, non-numerical values will also be in orange if their value is "
+"different from their reference, and stay black if their value is the same. "
+"Combined with column sorting in Dupes Only mode, this allows for very "
+"powerful post-scan filtering."
+msgstr ""
+
+#: ../en/results.md:56
+msgid "Dupes Only and Delta Values"
+msgstr ""
+
+#: ../en/results.md:58
+msgid ""
+"The Dupes Only mode unveil its true power when you use it with the Delta "
+"Values switch turned on. When you turn it on, relative values will be "
+"displayed instead of absolute ones. So if, for example, you want to remove "
+"from your results all duplicates that are more than 300 KB away from their "
+"reference, you could sort the dupes only results by Size, select all "
+"duplicates under -300 in the Size column, delete them, and then do the same "
+"for duplicates over 300 at the bottom of the list."
+msgstr ""
+
+#: ../en/results.md:64
+msgid ""
+"Same thing for non-numerical values: When Dupes Only and Delta Values are "
+"enabled at the same time, column sorting groups rows depending on whether "
+"they're orange or not. Example: You ran a contents scan, but you would only "
+"like to delete duplicates that have the same filename? Sort by filename and "
+"all dupes with their filename attribute being the same as the reference will"
+" be grouped together, their value being in black."
+msgstr ""
+
+#: ../en/results.md:70
+msgid ""
+"You could also use it to change the reference priority of your duplicate "
+"list. When you make a fresh scan, if there are no reference folders, the "
+"reference file of every group is the biggest file. If you want to change "
+"that, for example, to the latest modification time, you can sort the dupes "
+"only results by modification time in **descending** order, select all "
+"duplicates with a modification time delta value higher than 0 and click on "
+"**Make Selected into Reference**. The reason why you must make the sort "
+"order descending is because if 2 files among the same duplicate group are "
+"selected when you click on **Make Selected into Reference**, only the first "
+"of the list will be made reference, the other will be ignored. And since you"
+" want the last modified file to be reference, having the sort order "
+"descending assures you that the first item of the list will be the last "
+"modified."
+msgstr ""
+
+#: ../en/results.md:81
+msgid "Filtering"
+msgstr ""
+
+#: ../en/results.md:83
+msgid ""
+"dupeGuru supports post-scan filtering. With it, you can narrow down your "
+"results so you can perform actions on a subset of it. For example, you could"
+" easily mark all duplicates with their filename containing \"copy\" from "
+"your results using the filter."
+msgstr ""
+
+#: ../en/results.md:87
+msgid ""
+"To use the filtering feature, type your filter in the \"Filter\" search "
+"field at the top-right corner of the results window. What you type in that "
+"box will be applied to the *whole path* of every duplicate in the results. "
+"Only duplicate *groups* having at least one duplicate matching the filter "
+"will be shown."
+msgstr ""
+
+#: ../en/results.md:92
+msgid ""
+"When having groups where not all duplicates match the filter, we still show "
+"all duplicates of the group. However, non-matching duplicates are in "
+"\"reference mode\". Therefore, you can perform actions like \"Mark All\" and"
+" be sure to only mark filtered duplicates."
+msgstr ""
+
+#: ../en/results.md:96
+msgid ""
+"To go back to unfiltered result, blank out the field or click on the \"X\"."
+msgstr ""
+
+#: ../en/results.md:98
+msgid ""
+"In simple mode (the default mode), whatever you type as the filter is the "
+"string used to perform the actual filtering, with the exception of one "
+"wildcard: **\\***. Thus, if you type \"[\\*]\" as your filter, it will match"
+" anything with [] brackets in it, whatever is in between those brackets."
+msgstr ""
+
+#: ../en/results.md:102
+msgid ""
+"For more advanced filtering, you can turn \"Use regular expressions when "
+"filtering\" on. The filtering feature will then use **regular expressions**."
+" A regular expression is a language for matching text. Explaining them is "
+"beyond the scope of this document. A good place to start learning it is "
+"[regular-expressions.info]."
+msgstr ""
+
+#: ../en/results.md:107
+msgid "Matches are case insensitive in both simple and regexp mode."
+msgstr ""
+
+#: ../en/results.md:109
+msgid ""
+"For the filter to match, your regular expression don't have to match the "
+"whole filename, it just have to contain a string matching the expression."
+msgstr ""
+
+#: ../en/results.md:112
+msgid "Action Menu"
+msgstr ""
+
+#: ../en/results.md:114
+msgid "**Clear Ignore List:**"
+msgstr ""
+
+#: ../en/results.md:116
+msgid ""
+"Remove all ignored matches you added. You have to start a new scan for the "
+"newly cleared ignore list to be effective."
+msgstr ""
+
+#: ../en/results.md:119
+msgid "**Export Results to XHTML:**"
+msgstr ""
+
+#: ../en/results.md:121
+msgid ""
+"Take the current results, and create an XHTML file out of it. The columns "
+"that are visible when you click on this button will be the columns present "
+"in the XHTML file. The file will automatically be opened in your default "
+"browser."
+msgstr ""
+
+#: ../en/results.md:125
+msgid "**Send Marked to Trash:**"
+msgstr ""
+
+#: ../en/results.md:127
+msgid ""
+"Send all marked duplicates to trash, obviously. Before proceeding, you'll be"
+" presented deletion options (see below)."
+msgstr ""
+
+#: ../en/results.md:130
+msgid "**Move Marked to...:**"
+msgstr ""
+
+#: ../en/results.md:132
+msgid ""
+"Prompt you for a destination, and then move all marked files to that "
+"destination. Source file's path might be re-created in destination, "
+"depending on the \"Copy and Move\" preference."
+msgstr ""
+
+#: ../en/results.md:136
+msgid "**Copy Marked to...:**"
+msgstr ""
+
+#: ../en/results.md:138
+msgid ""
+"Prompt you for a destination, and then copy all marked files to that "
+"destination. Source file's path might be re-created in destination, "
+"depending on the \"Copy and Move\" preference."
+msgstr ""
+
+#: ../en/results.md:142
+msgid "**Remove Marked from Results:**"
+msgstr ""
+
+#: ../en/results.md:144
+msgid ""
+"Remove all marked duplicates from results. The actual files will not be "
+"touched and will stay where they are."
+msgstr ""
+
+#: ../en/results.md:147
+msgid "**Remove Selected from Results:**"
+msgstr ""
+
+#: ../en/results.md:149
+msgid ""
+"Remove all selected duplicates from results. Note that all selected "
+"reference files will be ignored, only duplicates can be removed with this "
+"action."
+msgstr ""
+
+#: ../en/results.md:152
+msgid "**Make Selected into Reference:**"
+msgstr ""
+
+#: ../en/results.md:154
+msgid ""
+"Promote all selected duplicates to reference. If a duplicate is a part of a "
+"group having a reference file coming from a reference folder (in blue "
+"color), no action will be taken for this duplicate. If more than one "
+"duplicate among the same group are selected, only the first of each group "
+"will be promoted."
+msgstr ""
+
+#: ../en/results.md:159
+msgid "**Add Selected to Ignore List:**"
+msgstr ""
+
+#: ../en/results.md:161
+msgid ""
+"This first removes all selected duplicates from results, and then add the "
+"match of that duplicate and the current reference in the ignore list. This "
+"match will not come up again in further scan. The duplicate itself might "
+"come back, but it will be matched with another reference file. You can clear"
+" the ignore list with the Clear Ignore List command."
+msgstr ""
+
+#: ../en/results.md:167
+msgid "**Open Selected with Default Application:**"
+msgstr ""
+
+#: ../en/results.md:169
+msgid ""
+"Open the file with the application associated with selected file's type."
+msgstr ""
+
+#: ../en/results.md:171
+msgid "**Reveal Selected in Finder:**"
+msgstr ""
+
+#: ../en/results.md:173
+msgid "Open the folder containing selected file."
+msgstr ""
+
+#: ../en/results.md:175
+msgid "**Invoke Custom Command:**"
+msgstr ""
+
+#: ../en/results.md:177
+msgid ""
+"Runs your {ref}`custom-command` once per selected row. Use `%d` for the "
+"selected path and `%r` for its reference path. The paths are also available "
+"to wrapper scripts in `DUPEGURU_DUPE` and `DUPEGURU_REF`."
+msgstr ""
+
+#: ../en/results.md:181
+msgid "**Rename Selected:**"
+msgstr ""
+
+#: ../en/results.md:183
+msgid "Prompts you for a new name, and then rename the selected file."
+msgstr ""
+
+#: ../en/results.md:185
+msgid "Deletion Options"
+msgstr ""
+
+#: ../en/results.md:187
+msgid ""
+"These options affect how duplicate deletion takes place. Most of the time, "
+"you don't need to enable any of them."
+msgstr ""
+
+#: ../en/results.md:190
+msgid "**Link deleted files:**"
+msgstr ""
+
+#: ../en/results.md:192
+msgid ""
+"The deleted files are replaced by a link to the reference file. You have a "
+"choice of replacing it either with a [symlink] or a [hardlink]. It's better "
+"to read the whole wikipedia pages about them to make a informed choice, but "
+"in short, a symlink is a shortcut to the file's path. If the original file "
+"is deleted or moved, the link is broken. A hardlink is a link to the file "
+"*itself*. That link is as good as a \"real\" file. Only when *all* hardlinks"
+" to a file are deleted is the file itself deleted."
+msgstr ""
+
+#: ../en/results.md:199
+msgid ""
+"On OSX and Linux, this feature is supported fully, but under Windows, it's a"
+" bit complicated. Windows XP doesn't support it, but Vista and up support "
+"it. However, for the feature to work, dupeGuru has to run with "
+"administrative privileges."
+msgstr ""
+
+#: ../en/results.md:203
+msgid "**Directly delete files:**"
+msgstr ""
+
+#: ../en/results.md:205
+msgid ""
+"Instead of sending files to trash, directly delete them. This is used for "
+"troubleshooting and you normally don't need to enable this unless dupeGuru "
+"has problems deleting files normally, something that can happens when you "
+"try to delete files on network storage (NAS)."
+msgstr ""
+
+#: ../en/scan.md:1
+msgid "The scanning process"
+msgstr ""
+
+#: ../en/scan.md:3
+msgid ""
+"dupeGuru has 3 basic ways of scanning: {ref}`worded-scan` and "
+"{ref}`contents-scan` and {ref}`picture blocks <picture-blocks-scan>`. The "
+"first two types are for the Standard and Music modes, the last is for the "
+"Picture mode. The scanning process is configured through the "
+"{doc}`Preference pane <preferences>`."
+msgstr ""
+
+#: ../en/scan.md:10
+msgid "Worded scans"
+msgstr ""
+
+#: ../en/scan.md:12
+msgid ""
+"Worded scans extract a string from each file and split it into words. The "
+"string can come from two different sources: **Filename** or **Tags** (Music "
+"Edition only)."
+msgstr ""
+
+#: ../en/scan.md:15
+msgid ""
+"When our source is music tags, we have to choose which tags to use. If, for "
+"example, we choose to analyse *artist* and *title* tags, we'd end up with "
+"strings like \"The White Stripes - Seven Nation Army\"."
+msgstr ""
+
+#: ../en/scan.md:19
+msgid ""
+"Words are split by space characters, with all punctuation removed (some are "
+"replaced by spaces, some by nothing) and all words lowercased. For example, "
+"the string \"This guy's song(remix)\" yields *this*, *guys*, *song* and "
+"*remix*."
+msgstr ""
+
+#: ../en/scan.md:23
+msgid ""
+"Once this is done, the scanning dance begins. Finding duplicates is only a "
+"matter of finding how many words in common two given strings have. If the "
+"{ref}`filter hardness <filter-hardness>` is, for example, `80`, it means "
+"that 80% of the words of two strings must match. To determine the matching "
+"percentage, dupeGuru first counts the total number of words in **both** "
+"strings, then count the number of words matching (every word matching count "
+"as 2), and then divide the number of words matching by the total number of "
+"words. If the result is higher or equal than the filter hardness, we have a "
+"duplicate match. For example, \"a b c d\" and \"c d e\" have a matching "
+"percentage of 57 (4 words matching, 7 total words)."
+msgstr ""
+
+#: ../en/scan.md:34
+msgid ""
+"Song filenames often come with multiple and distinct parts and this can "
+"cause problems. For example, let's take these two songs: \"Dolly Parton - I "
+"Will Always Love You\" and \"Whitney Houston - I Will Always Love You\". "
+"They are clearly not the same song (they come from different artists), but "
+"they still still have a matching score of 71%! This means that, with a naive"
+" scanning method, we would get these songs as a false positive as soon as we"
+" try to dig a bit deeper in our dupe hunt by lowering the threshold a bit."
+msgstr ""
+
+#: ../en/scan.md:41
+msgid ""
+"This is why we have the \"Fields\" concept. Fields are separated by dashes "
+"(`-`). When the \"Filename - Fields\" scan type is chosen, each field is "
+"compared separately. Our final matching score will only be the lowest of all"
+" the fields. In our example, the title has a 100% match, but the artist has "
+"a 0% match, making our final match score 0."
+msgstr ""
+
+#: ../en/scan.md:46
+msgid ""
+"Sometimes, our song filename policy isn't completely homogenous, which means"
+" that we can end up with \"The White Stripes - Seven Nation Army\" and "
+"\"Seven Nation Army - The White Stripes\". This is why we have the "
+"\"Filename - Fields (No Order)\" scan type. With this scan type, all fields "
+"are compared with each other, and the highest score is kept. Then, the final"
+" matching score is the lowest of them all. In our case, the final matching "
+"score is 100."
+msgstr ""
+
+#: ../en/scan.md:52
+msgid ""
+"Note: Each field is used once. Thus, \"The White Stripes - The White "
+"Stripes\" and \"The White Stripes - Seven Nation Army\" have a match score "
+"of 0 because the second \"The White Stripes\" can't be compared with the "
+"first field of the other name because it has already been \"used up\" by the"
+" first field. Our final match score would be 0."
+msgstr ""
+
+#: ../en/scan.md:57
+msgid ""
+"*Tags* scanning method is always \"fielded\". When choosing this scan "
+"method, we also choose which tags are going to be compared, each being a "
+"field."
+msgstr ""
+
+#: ../en/scan.md:62
+msgid "Word weighting"
+msgstr ""
+
+#: ../en/scan.md:64
+msgid ""
+"When enabled, this option slightly changes how matching percentage is "
+"calculated by making bigger words worth more. With word weighting, instead "
+"of having a value of 1 in the duplicate count and total word count, every "
+"word have a value equal to the number of characters they have. With word "
+"weighting, \"ab cde fghi\" and \"ab cde fghij\" would have a matching "
+"percentage of 53% (19 total characters, 10 characters matching (4 for \"ab\""
+" and 6 for \"cde\"))."
+msgstr ""
+
+#: ../en/scan.md:72
+msgid "Similarity matching"
+msgstr ""
+
+#: ../en/scan.md:74
+msgid ""
+"When enabled, similar words will be counted as matches. For example \"The "
+"White Stripes\" and \"The White Stripe\" would have a match score of 100 "
+"instead of 66 with that option turned on."
+msgstr ""
+
+#: ../en/scan.md:77
+msgid ""
+"Two words are considered similar if they can be made equal with only a few "
+"edit operations (removing a letter, adding one etc.). The process used is "
+"not unlike the [Levenshtein distance]. For the technically inclined, the "
+"actual function used is Python's [get_close_matches] with a `0.8` cutoff."
+msgstr ""
+
+#: ../en/scan.md:82
+msgid ""
+"**Warning:** Use this option with caution. It is likely that you will get a "
+"lot of false positives in your results when turning it on. However, it will "
+"help you to find duplicates that you wouldn't have found otherwise. The scan"
+" process also is significantly slower with this option turned on."
+msgstr ""
+
+#: ../en/scan.md:88
+msgid "Contents scans"
+msgstr ""
+
+#: ../en/scan.md:90
+msgid ""
+"Contents scans are much simpler than worded scans. We read files and if the "
+"contents is exactly the same, we consider the two files duplicates."
+msgstr ""
+
+#: ../en/scan.md:93
+msgid ""
+"This is, of course, quite longer than comparing filenames and, to avoid "
+"needlessly reading whole file contents, we start by looking at file sizes. "
+"After having grouped our files by size, we discard every file that is alone "
+"in its group. Then, we proceed to read the contents of our remaining files."
+msgstr ""
+
+#: ../en/scan.md:97
+msgid ""
+"MD5 hashes are used to compute compare contents. Yes, it is widely known "
+"that forging files having the same MD5 hash is easy, but this file has to be"
+" knowingly forged. The possibilities of two files having the same MD5 hash "
+"*and* the same size by accident is still very, very small."
+msgstr ""
+
+#: ../en/scan.md:101
+msgid ""
+"The {ref}`filter hardness <filter-hardness>` preference is ignored in this "
+"scan."
+msgstr ""
+
+#: ../en/scan.md:103
+msgid "Folders"
+msgstr ""
+
+#: ../en/scan.md:105
+msgid ""
+"This is a special Contents scan type. It works like a normal contents scan, "
+"but instead of trying to find duplicate files, it tries to find duplicate "
+"folders. A folder is duplicate to another if all files it contains have the "
+"same contents as the other folder's file."
+msgstr ""
+
+#: ../en/scan.md:110
+msgid ""
+"This scan is, of course, recursive and subfolders are checked. dupeGuru "
+"keeps only the biggest fishes. Therefore, if two folders that are considered"
+" as matching contain subfolders, these subfolders will not be included in "
+"the final results."
+msgstr ""
+
+#: ../en/scan.md:114
+msgid "With this mode, we end up with folders as results instead of files."
+msgstr ""
+
+#: ../en/scan.md:118
+msgid "Picture blocks"
+msgstr ""
+
+#: ../en/scan.md:120
+msgid ""
+"dupeGuru Picture mode stands apart of its two friends. Its scan types are "
+"completely different. The first one is its \"Contents\" scan, which is a bit"
+" too generic, hence the name we use here, \"Picture blocks\"."
+msgstr ""
+
+#: ../en/scan.md:124
+msgid ""
+"We start by opening every picture in RGB bitmap mode, then we \"blockify\" "
+"the picture. We create a 15x15 grid and compute the average color of each "
+"grid tile. This is the \"picture analysis\" phase. It's very time consuming "
+"and the result is cached in a database (the \"picture cache\")."
+msgstr ""
+
+#: ../en/scan.md:128
+msgid ""
+"Once we've done that, we can start comparing them. Each tile in the grid (an"
+" average color) is compared to its corresponding grid on the other picture "
+"and a color diff is computer (it's simply a sum of the difference of R, G "
+"and B on each side). All these sums are added up to a final \"score\"."
+msgstr ""
+
+#: ../en/scan.md:132
+msgid ""
+"If that score is smaller or equal to `100 - threshold`, we have a match."
+msgstr ""
+
+#: ../en/scan.md:134
+msgid ""
+"A threshold of 100 adds an additional constraint that pictures have to be "
+"exactly the same (it's possible, due to averaging, that the tile comparison "
+"yields `0` for pictures that aren't exactly the same, but since \"100%\" "
+"suggests \"exactly the same\", we discard those ocurrences). If you want to "
+"get pictures that are very, very similar but still allow a bit of fuzzy "
+"differences, go for 99%."
+msgstr ""
+
+#: ../en/scan.md:139
+msgid ""
+"This second part of the scan is CPU intensive and can take quite a bit of "
+"time. This task has been made to take advatange of multi-core CPUs and has "
+"been optimized to the best of my abilities, but the fact of the matter is "
+"that, due to the fuzziness of the task, we still have to compare every "
+"picture to every other, making the algorithm quadratic (if `N` is the number"
+" of pictures to compare, the number of comparisons to perform is `N*N`)."
+msgstr ""
+
+#: ../en/scan.md:145
+msgid ""
+"This algorithm is very naive, but in the field, it works rather well. If you"
+" master a better algorithm and want to improve dupeGuru, by all means, let "
+"me know!"
+msgstr ""
+
+#: ../en/scan.md:148
+msgid "EXIF Timestamp"
+msgstr ""
+
+#: ../en/scan.md:150
+msgid ""
+"This one is easy. We read the EXIF information of every picture and extract "
+"the `DateTimeOriginal` tag. If the tag is the same for two pictures, they're"
+" considered duplicates."
+msgstr ""
+
+#: ../en/scan.md:153
+msgid ""
+"**Warning:** Modified pictures often keep the same EXIF timestamp, so watch "
+"out for false positives when you use that scan type."
+msgstr ""
+
+#: ../en/translating.md:6
+msgid "Translating dupeGuru"
+msgstr ""
+
+#: ../en/translating.md:8
+msgid ""
+"The application and the help manual are translated separately. You can work "
+"on either one."
+msgstr ""
+
+#: ../en/translating.md:10
+msgid "Application strings"
+msgstr ""
+
+#: ../en/translating.md:12
+msgid ""
+"Use the [dupeGuru project on Transifex] to translate in your browser. If you"
+" prefer to work in a local checkout, edit the relevant PO files and submit "
+"them in a pull request. Mention any overlap with work on Transifex so "
+"reviewers can avoid overwriting another translator's changes."
+msgstr ""
+
+#: ../en/translating.md:16
+msgid ""
+"The repository has one `locale/` tree. Its `columns.pot`, `core.pot`, and "
+"`ui.pot` templates contain the English source strings for results columns, "
+"core messages, and the interface, respectively. The matching translations "
+"are in `locale/<lang>/LC_MESSAGES/`, as `columns.po`, `core.po`, and "
+"`ui.po`. The repository's `.tx/config` maps these files to the Transifex "
+"resources."
+msgstr ""
+
+#: ../en/translating.md:21
+msgid ""
+"Save PO files as UTF-8. Leave the English `msgid` unchanged and put the "
+"translation in `msgstr`. For example:"
+msgstr ""
+
+#: ../en/translating.md:29
+msgid ""
+"Keep placeholders such as `{}` and `%s` intact and keep them associated with"
+" the correct values. Preserve escape sequences such as `\\n` (an intentional"
+" line break). Leave `msgstr` empty if you cannot translate an entry yet. "
+"Check that short labels still fit in the interface."
+msgstr ""
+
+#: ../en/translating.md:33
+msgid ""
+"To preview changes, first set up a working source build using the [README]. "
+"From the repository root, with the build environment active, compile the "
+"updated catalogs and launch dupeGuru:"
+msgstr ""
+
+#: ../en/translating.md:41
+msgid ""
+"Select the language in Preferences and restart when prompted. Check your "
+"changed strings in context before submitting the translation."
+msgstr ""
+
+#: ../en/translating.md:44
+msgid ""
+"For a new application language, start with the three POT templates and "
+"create corresponding PO catalogs under `locale/<lang>/LC_MESSAGES/`. "
+"Register that same language code in `get_locale_name()` in "
+"[dupeguru/hscommon/trans.py] and `get_langnames()` in "
+"[dupeguru/qt/preferences.py], then check that it appears in Preferences and "
+"loads after restart."
+msgstr ""
+
+#: ../en/translating.md:49
+msgid "Help documentation"
+msgstr ""
+
+#: ../en/translating.md:51
+msgid ""
+"The English source is in `help/en/` and is the only manually maintained "
+"documentation source. Translations live in gettext catalogs at "
+"`help/locale/<lang>/LC_MESSAGES/dupeguru-help.po`, with the extracted "
+"template at `help/locale/dupeguru-help.pot`. The catalog covers the user "
+"manual and contributor-facing pages; the changelog and generated API "
+"reference intentionally remain English. Edit the PO catalog for your "
+"language, or use the hosted translation platform once the maintainers "
+"announce its documentation component."
+msgstr ""
+
+#: ../en/translating.md:58
+msgid ""
+"Translate visible prose and link text, but keep document names, explicit "
+"labels, link destinations, placeholders, and the surrounding inline markup "
+"intact. For example, in `` {doc}`Quick Start <quick_start>` `` translate "
+"“Quick Start,” not `quick_start`. Leave an entry empty if you cannot "
+"translate it yet; Sphinx falls back to English for that paragraph."
+msgstr ""
+
+#: ../en/translating.md:63
+msgid ""
+"From the repository root, run `python build.py --doc` to build the English "
+"reference in `build/help/en/`. Run `python build.py --alldoc` to build every"
+" language edition and review the affected HTML in `build/help/<lang>/`. "
+"Maintainers refresh the template and merge new source strings into all PO "
+"catalogs with `python build.py --updatedocpot`. For a new manual language, "
+"create `help/locale/<lang>/LC_MESSAGES/dupeguru-help.po` from the template, "
+"then coordinate the language navigation update with the maintainers."
+msgstr ""

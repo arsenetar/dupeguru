@@ -9,6 +9,9 @@ from multiprocessing import Pool
 from optparse import OptionParser
 from pathlib import Path
 
+DOC_LANGUAGES = ["en", "de", "fr", "hy", "ru", "uk"]
+DOC_GETTEXT_DOMAIN = "dupeguru-help"
+
 
 def parse_args():
     usage = "usage: %prog [options]"
@@ -35,6 +38,12 @@ def parse_args():
         help="Update all .po files based on .pot files.",
     )
     parser.add_option(
+        "--updatedocpot",
+        action="store_true",
+        dest="updatedocpot",
+        help="Generate the help .pot template and merge it into help .po files.",
+    )
+    parser.add_option(
         "--normpo",
         action="store_true",
         dest="normpo",
@@ -50,31 +59,59 @@ def parse_args():
     return options
 
 
-def build_one_help(language):
+def help_generation_parameters():
+    current_path = Path(".").absolute()
+    return (
+        current_path.joinpath("help", "en"),
+        current_path.joinpath("help", "changelog"),
+        "https://github.com/arsenetar/dupeguru/issues/{}",
+        current_path.joinpath("help", "conf.tmpl"),
+        current_path.joinpath("help", "changelog.tmpl"),
+    )
+
+
+def prepare_help():
+    from dupeguru.hscommon import sphinxgen
+
+    help_basepath, changelog_path, tixurl, conftmpl, changelogtmpl = help_generation_parameters()
+    sphinxgen.prepare(
+        help_basepath,
+        changelog_path,
+        tixurl,
+        confpath=conftmpl,
+        changelogtmpl=changelogtmpl,
+    )
+
+
+def build_one_help(language, write_files=False):
     from dupeguru.hscommon import sphinxgen
 
     print(f"Generating Help in {language}")
-    current_path = Path(".").absolute()
-    changelog_path = current_path.joinpath("help", "changelog")
-    tixurl = "https://github.com/arsenetar/dupeguru/issues/{}"
-    changelogtmpl = current_path.joinpath("help", "changelog.tmpl")
-    conftmpl = current_path.joinpath("help", "conf.tmpl")
-    help_basepath = current_path.joinpath("help", language)
-    help_destpath = current_path.joinpath("build", "help", language)
-    confrepl = {"language": language}
+    help_basepath, changelog_path, tixurl, conftmpl, changelogtmpl = help_generation_parameters()
+    help_destpath = Path(".").absolute().joinpath("build", "help", language)
     sphinxgen.gen(
         help_basepath,
         help_destpath,
         changelog_path,
         tixurl,
-        confrepl,
-        conftmpl,
-        changelogtmpl,
+        confpath=conftmpl,
+        changelogtmpl=changelogtmpl,
+        write_files=write_files,
+        sphinx_args=["-D", f"language={language}"],
     )
 
 
+def doc_languages() -> list[str]:
+    locale_root = Path("help", "locale")
+    if not locale_root.exists():
+        return DOC_LANGUAGES
+    localized = sorted(path.name for path in locale_root.iterdir() if path.is_dir())
+    return ["en", *localized]
+
+
 def build_help():
-    languages = ["en", "de", "fr", "hy", "ru", "uk"]
+    prepare_help()
+    languages = doc_languages()
     # Running with Pools as for some reason sphinx seems to cross contaminate the output otherwise
     with Pool(len(languages)) as p:
         p.map(build_one_help, languages)
@@ -113,6 +150,107 @@ def build_normpo():
     from dupeguru.hscommon import loc
 
     loc.normalize_all_pos("locale")
+    help_locale = Path("help", "locale")
+    if help_locale.exists():
+        loc.normalize_all_pos(str(help_locale))
+
+
+def doc_occurrence_is_translatable(path: str) -> bool:
+    normalized = path.replace("\\", "/").lower()
+    if "help/en/" not in normalized:
+        return False
+    return "help/en/developer/" not in normalized and not normalized.endswith("help/en/changelog.md")
+
+
+def normalize_doc_occurrence_path(path: str) -> str:
+    normalized = path.replace("\\", "/")
+    source_index = normalized.lower().find("help/en/")
+    if source_index < 0:
+        return path
+    return "../en/" + normalized[source_index + len("help/en/") :]
+
+
+def filtered_doc_pot(potpath: Path):
+    import copy
+
+    import polib
+
+    sourcepot = polib.pofile(str(potpath))
+    filtered = polib.POFile()
+    filtered.metadata = dict(sourcepot.metadata)
+    filtered.metadata["Report-Msgid-Bugs-To"] = "https://github.com/arsenetar/dupeguru/issues"
+    for source_entry in sourcepot:
+        occurrences = [
+            (normalize_doc_occurrence_path(occurrence[0]), occurrence[1])
+            for occurrence in source_entry.occurrences
+            if doc_occurrence_is_translatable(occurrence[0])
+        ]
+        if source_entry.occurrences and not occurrences:
+            continue
+        entry = copy.deepcopy(source_entry)
+        entry.occurrences = occurrences
+        filtered.append(entry)
+    return filtered
+
+
+def new_doc_po(language: str, pot):
+    import polib
+
+    po = polib.POFile()
+    po.metadata = dict(pot.metadata)
+    po.metadata.update(
+        {
+            "PO-Revision-Date": pot.metadata.get("POT-Creation-Date", ""),
+            "Last-Translator": "",
+            "Language-Team": "",
+            "Language": language,
+        }
+    )
+    return po
+
+
+def build_updatedocpot():
+    import polib
+    from sphinx.cmd.build import build_main as sphinx_build
+
+    prepare_help()
+    extraction_path = Path("build", "help-pot")
+    if extraction_path.exists():
+        shutil.rmtree(extraction_path)
+    extraction_path.mkdir(parents=True)
+    print("Building help documentation .pot file")
+    if sphinx_build(
+        [
+            "-q",
+            "-b",
+            "gettext",
+            "-D",
+            f"gettext_compact={DOC_GETTEXT_DOMAIN}",
+            str(Path("help", "en")),
+            str(extraction_path),
+        ]
+    ):
+        raise RuntimeError("Sphinx gettext extraction failed")
+    extracted_pot = extraction_path.joinpath(f"{DOC_GETTEXT_DOMAIN}.pot")
+    pot = filtered_doc_pot(extracted_pot)
+    locale_root = Path("help", "locale")
+    locale_root.mkdir(parents=True, exist_ok=True)
+    final_pot_path = locale_root.joinpath(f"{DOC_GETTEXT_DOMAIN}.pot")
+    pot.save(str(final_pot_path))
+
+    existing_languages = {path.name for path in locale_root.iterdir() if path.is_dir()}
+    languages = sorted(set(DOC_LANGUAGES[1:]) | existing_languages)
+    for language in languages:
+        language_dir = locale_root.joinpath(language, "LC_MESSAGES")
+        language_dir.mkdir(parents=True, exist_ok=True)
+        po_path = language_dir.joinpath(f"{DOC_GETTEXT_DOMAIN}.po")
+        if po_path.exists():
+            po = polib.pofile(str(po_path))
+        else:
+            po = new_doc_po(language, pot)
+        po.merge(pot)
+        po.save(str(po_path))
+    print(f"Updated {final_pot_path} and {len(languages)} help translation catalogs")
 
 
 def build_pe_modules():
@@ -146,7 +284,7 @@ def main():
     if not Path("build").exists():
         Path("build").mkdir()
     if options.doc:
-        build_one_help("en")
+        build_one_help("en", write_files=True)
     elif options.all_doc:
         build_help()
     elif options.loc:
@@ -155,6 +293,8 @@ def main():
         build_updatepot()
     elif options.mergepot:
         build_mergepot()
+    elif options.updatedocpot:
+        build_updatedocpot()
     elif options.normpo:
         build_normpo()
     elif options.modules:

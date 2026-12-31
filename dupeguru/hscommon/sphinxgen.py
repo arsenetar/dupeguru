@@ -4,7 +4,7 @@
 
 import re
 from pathlib import Path
-from typing import Callable, Dict, Union
+from typing import Callable, Dict, Sequence, Union
 
 from sphinx.cmd.build import build_main as sphinx_build
 
@@ -31,23 +31,15 @@ def convert_rst_links(text: str) -> str:
     return re.sub(r"`([^`<]+)<([^<>]+)>`_", lambda match: f"[{match[1].rstrip()}]({match[2]})", text)
 
 
-def gen(
+def prepare(
     basepath: Path,
-    destpath: Path,
     changelogpath: Path,
     tixurl: str,
     confrepl: Union[Dict[str, str], None] = None,
     confpath: Union[Path, None] = None,
     changelogtmpl: Union[Path, None] = None,
 ) -> None:
-    """Generate sphinx docs with all bells and whistles.
-
-    basepath: The base sphinx source path.
-    destpath: The final path of html files
-    changelogpath: The path to the changelog file to insert in changelog.md.
-    tixurl: The URL (with one formattable argument for the tix number) to the ticket system.
-    confrepl: Dictionary containing replacements that have to be made in conf.py. {name: replacement}
-    """
+    """Generate the Sphinx configuration and Markdown changelog in ``basepath``."""
     if confrepl is None:
         confrepl = {}
     if confpath is None:
@@ -68,6 +60,29 @@ def gen(
     if Path(confpath).exists():
         conf_out = Path(basepath, "conf.py")
         filereplace(confpath, conf_out, **confrepl)
+
+
+def gen(
+    basepath: Path,
+    destpath: Path,
+    changelogpath: Path,
+    tixurl: str,
+    confrepl: Union[Dict[str, str], None] = None,
+    confpath: Union[Path, None] = None,
+    changelogtmpl: Union[Path, None] = None,
+    write_files: bool = True,
+    sphinx_args: Union[Sequence[str], None] = None,
+) -> None:
+    """Generate sphinx docs with all bells and whistles.
+
+    basepath: The base sphinx source path.
+    destpath: The final path of html files
+    changelogpath: The path to the changelog file to insert in changelog.md.
+    tixurl: The URL (with one formattable argument for the tix number) to the ticket system.
+    confrepl: Dictionary containing replacements that have to be made in conf.py. {name: replacement}
+    """
+    if write_files:
+        prepare(basepath, changelogpath, tixurl, confrepl, confpath, changelogtmpl)
     # Call the sphinx_build function, which is the same as doing sphinx-build from cli
-    if sphinx_build([str(basepath), str(destpath)]):
+    if sphinx_build([*(sphinx_args or []), str(basepath), str(destpath)]):
         raise RuntimeError("Sphinx documentation build failed")

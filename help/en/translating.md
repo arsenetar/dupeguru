@@ -48,19 +48,24 @@ catalogs under `locale/<lang>/LC_MESSAGES/`. Register that same language code in
 
 ## Help documentation
 
-The English source is in `help/en/`; existing translations are in their own `help/<lang>/`
-directories. Start with the corresponding English page and update the translated page in its
-existing format. Sphinx accepts MyST Markdown (`.md`) and reStructuredText (`.rst`).
+The English source is in `help/en/` and is the only manually maintained documentation source.
+Translations live in gettext catalogs at `help/locale/<lang>/LC_MESSAGES/dupeguru-help.po`, with
+the extracted template at `help/locale/dupeguru-help.pot`. The catalog covers the user manual and
+contributor-facing pages; the changelog and generated API reference intentionally remain English.
+Edit the PO catalog for your language, or use the hosted translation platform once the maintainers
+announce its documentation component.
 
 Translate visible prose and link text, but keep document names, explicit labels, link destinations,
-and the surrounding directive and cross-reference syntax intact. For example, in
-`` {doc}`Quick Start <quick_start>` `` translate “Quick Start,” not `quick_start`. Preserve
-indentation where the format uses it for directives or lists.
+placeholders, and the surrounding inline markup intact. For example, in
+`` {doc}`Quick Start <quick_start>` `` translate “Quick Start,” not `quick_start`. Leave an entry
+empty if you cannot translate it yet; Sphinx falls back to English for that paragraph.
 
 From the repository root, run `python build.py --doc` to build the English reference in
-`build/help/en/`. Run `python build.py --alldoc` to build the existing language editions and
-review the affected HTML in `build/help/<lang>/`. For a new manual language, coordinate adding
-it to the build and language navigation with the maintainers.
+`build/help/en/`. Run `python build.py --alldoc` to build every language edition and review the
+affected HTML in `build/help/<lang>/`. Maintainers refresh the template and merge new source
+strings into all PO catalogs with `python build.py --updatedocpot`. For a new manual language,
+create `help/locale/<lang>/LC_MESSAGES/dupeguru-help.po` from the template, then coordinate the
+language navigation update with the maintainers.
 
 [dupeGuru project on Transifex]: https://explore.transifex.com/voltaicideas/dupeguru-1/
 [README]: https://github.com/arsenetar/dupeguru#how-to-build-dupeguru-from-source
