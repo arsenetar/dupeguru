@@ -5,99 +5,64 @@ SPDX-FileCopyrightText: 2026 Andrew Senetar and dupeGuru contributors
 
 # Translating dupeGuru
 
-dupeGuru has two separate kinds of translatable text:
-
-- **Application strings** use GNU gettext catalogs in the `locale/` directory.
-- **Help documentation** uses the Sphinx sources in `help/`.
-
-The project's hosted translation workflow is currently moving from Transifex to Weblate. Use the
-hosted translation platform announced by the maintainers when it is available. If you are unsure
-which platform is active, open a [discussion] before starting a large translation. Direct pull
-requests that edit the gettext catalogs are also useful, especially for small corrections.
+The application and the help manual are translated separately. You can work on either one.
 
 ## Application strings
 
-Application translations live in three gettext domains:
+Use the [dupeGuru project on Transifex] to translate in your browser. If you prefer to work in a
+local checkout, edit the relevant PO files and submit them in a pull request. Mention any overlap
+with work on Transifex so reviewers can avoid overwriting another translator's changes.
 
-| Domain | Source template | Translation files |
-|---|---|---|
-| Application UI | `locale/ui.pot` | `locale/<language>/LC_MESSAGES/ui.po` |
-| Core strings | `locale/core.pot` | `locale/<language>/LC_MESSAGES/core.po` |
-| Result column names | `locale/columns.pot` | `locale/<language>/LC_MESSAGES/columns.po` |
+The repository has one `locale/` tree. Its `columns.pot`, `core.pot`, and `ui.pot` templates
+contain the English source strings for results columns, core messages, and the interface,
+respectively. The matching translations are in `locale/<lang>/LC_MESSAGES/`, as `columns.po`,
+`core.po`, and `ui.po`. The repository's `.tx/config` maps these files to the Transifex resources.
 
-The `.pot` files are generated source templates. Do not edit them by hand unless you are
-intentionally changing the source strings, and do not commit compiled `.mo` files.
-
-A PO entry looks like this:
+Save PO files as UTF-8. Leave the English `msgid` unchanged and put the translation in `msgstr`.
+For example:
 
 ```po
-#: ui/results_window.py:42
-msgid "Mark All"
-msgstr "Tout marquer"
+msgid "Scan folder: {}"
+msgstr "Analyser le dossier : {}"
 ```
 
-When translating:
+Keep placeholders such as `{}` and `%s` intact and keep them associated with the correct values.
+Preserve escape sequences such as `\n` (an intentional line break). Leave `msgstr` empty if you
+cannot translate an entry yet. Check that short labels still fit in the interface.
 
-- Preserve placeholders exactly, including `%s`, `%d`, `%(name)s`, `{}`, and `{name}`. They may be
-  reordered when the target language requires it, but their names and types must not change.
-- Preserve escape sequences such as `\n` and punctuation that carries meaning in the interface.
-- Preserve `&` keyboard accelerators where the source uses them. Do not use the same accelerator
-  twice in one menu or dialog.
-- Keep translations in `columns.po` short; they appear in narrow result-table headers.
-- Translate recurring terms consistently. In particular, **Reference** means the original file in a
-  duplicate group, not a bibliographic reference.
-- Mark uncertain work as needing review rather than guessing. In a hosted translation platform, use
-  its "needs editing" workflow; in a PO file, use the `fuzzy` flag.
+To preview changes, first set up a working source build using the [README]. From the repository
+root, with the build environment active, compile the updated catalogs and launch dupeGuru:
 
-Some strings have plural forms. Translate every plural form required by the target language instead
-of copying the singular translation into each form.
-
-## Previewing application translations
-
-Build the compiled catalogs from a source checkout before opening a pull request when practical:
-
-```console
-$ python build.py --loc
+```sh
+python build.py --loc
+python run.py
 ```
 
-Then run the application and choose the language in dupeGuru's preferences:
+Select the language in Preferences and restart when prompted. Check your changed strings in
+context before submitting the translation.
 
-```console
-$ python run.py
-```
-
-See the repository README for the complete build prerequisites. Validation catches encoding errors
-and malformed placeholders, but a visual check is still important because some translations do not
-fit their buttons, menus, or column headers.
-
-## Adding a language
-
-Adding a new application language is more than adding files under `locale/`:
-
-1. Coordinate with the maintainers so the language is created in the hosted translation platform.
-2. Add or update the language in `dupeguru/qt/preferences.py:get_langnames()` so users can select it.
-3. If necessary, add its system locale mapping in `dupeguru/hscommon/trans.py:get_locale_name()`.
-4. Validate the catalogs and run the application as described above.
-
-Regional language and script codes need extra care. For example, `pt_BR`, `zh_CN`, and `zh_TW`
-should not be collapsed into mutually incompatible generic translations without a maintainer
-decision.
+For a new application language, start with the three POT templates and create corresponding PO
+catalogs under `locale/<lang>/LC_MESSAGES/`. Register that same language code in
+`get_locale_name()` in [dupeguru/hscommon/trans.py] and `get_langnames()` in
+[dupeguru/qt/preferences.py], then check that it appears in Preferences and loads after restart.
 
 ## Help documentation
 
-The English help under `help/en/` is the authoritative documentation source. The older translated
-help trees under `help/<language>/` are stale copied sources, and the project is moving documentation
-translation toward gettext catalogs as well. For that reason, do not start a new documentation
-translation by copying `help/en/`; coordinate with the maintainers first.
+The English source is in `help/en/`; existing translations are in their own `help/<lang>/`
+directories. Start with the corresponding English page and update the translated page in its
+existing format. Sphinx accepts MyST Markdown (`.md`) and reStructuredText (`.rst`).
 
-Small corrections to existing translated help are still welcome. Preserve Sphinx and MyST syntax
-exactly, including headings, links, anchors, directives, roles, and indentation. Text inside
-paragraphs can usually be translated, while directive names and machine-readable targets must remain
-unchanged.
+Translate visible prose and link text, but keep document names, explicit labels, link destinations,
+and the surrounding directive and cross-reference syntax intact. For example, in
+`` {doc}`Quick Start <quick_start>` `` translate “Quick Start,” not `quick_start`. Preserve
+indentation where the format uses it for directives or lists.
 
-## Licensing
+From the repository root, run `python build.py --doc` to build the English reference in
+`build/help/en/`. Run `python build.py --alldoc` to build the existing language editions and
+review the affected HTML in `build/help/<lang>/`. For a new manual language, coordinate adding
+it to the build and language navigation with the maintainers.
 
-By contributing translations, you agree that your contributions are distributed under dupeGuru's
-GPL-3.0-only license, like the rest of the project.
-
-[discussion]: https://github.com/arsenetar/dupeguru/discussions
+[dupeGuru project on Transifex]: https://explore.transifex.com/voltaicideas/dupeguru-1/
+[README]: https://github.com/arsenetar/dupeguru#how-to-build-dupeguru-from-source
+[dupeguru/hscommon/trans.py]: https://github.com/arsenetar/dupeguru/blob/master/dupeguru/hscommon/trans.py
+[dupeguru/qt/preferences.py]: https://github.com/arsenetar/dupeguru/blob/master/dupeguru/qt/preferences.py

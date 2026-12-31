@@ -22,8 +22,8 @@ It is a good idea to keep dupeGuru updated. You can download the latest version 
 Contents:
 
 ```{toctree}
-:maxdepth: 2
 :caption: User manual
+:maxdepth: 2
 
 quick_start
 folders
@@ -32,22 +32,22 @@ scan
 results
 reprioritize
 faq
+changelog
 ```
 
 ```{toctree}
-:maxdepth: 2
 :caption: Contributing
+:maxdepth: 2
 
 contribute
 translating
 ```
 
 ```{toctree}
+:caption: Developer reference
 :maxdepth: 2
-:caption: Reference
 
 developer/index
-changelog
 ```
 
 # Indices and tables

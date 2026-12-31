@@ -23,8 +23,9 @@ that makes sure that you will **always** keep at least one member of the duplica
 
 ## How can I report a bug a suggest a feature?
 
-dupeGuru is hosted on [GitHub] and it's also where issues are tracked. The best way to report a
-bug or suggest a feature is to sign up on GitHub and [open an issue].
+Search the [issue tracker] for an existing report first. If you don't find one, [open an issue]
+and choose the bug report or feature request template. The [contribution guidelines] explain
+the labels used to organize reports.
 
 ## The mark box of a file I want to delete is disabled. What must I do?
 
@@ -155,5 +156,6 @@ Preferences are stored elsewhere:
 - Linux: `~/.config/Hardcoded Software/dupeGuru.conf`
 - Mac OS X: In the built-in `defaults` system, as `com.hardcoded-software.dupeguru`
 
-[github]: https://github.com/arsenetar/dupeguru
+[contribution guidelines]: https://github.com/arsenetar/dupeguru/blob/master/CONTRIBUTING.md#issue-and-pull-request-labels
+[issue tracker]: https://github.com/arsenetar/dupeguru/issues
 [open an issue]: https://github.com/arsenetar/dupeguru/issues/new/choose
