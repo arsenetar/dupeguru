@@ -5,9 +5,9 @@ msgid ""
 msgstr ""
 "Last-Translator: trulsbekk, 2024\n"
 "Language-Team: Norwegian Bokmål (https://app.transifex.com/voltaicideas/teams/116153/nb/)\n"
+"Language: nb\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Language: nb\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: qt/app.py:81

@@ -5,118 +5,119 @@ msgid ""
 msgstr ""
 "Last-Translator: trulsbekk, 2024\n"
 "Language-Team: Norwegian Bokmål (https://app.transifex.com/voltaicideas/teams/116153/nb/)\n"
+"Language: nb\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Language: nb\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: core\gui\ignore_list_table.py:19 core\gui\ignore_list_table.py:20
-#: core\gui\problem_table.py:18
+#: dupeguru/core/gui/ignore_list_table.py:19
+#: dupeguru/core/gui/ignore_list_table.py:20
+#: dupeguru/core/gui/problem_table.py:18
 msgid "File Path"
 msgstr "Filbane"
 
-#: core\gui\problem_table.py:19
+#: dupeguru/core/gui/problem_table.py:19
 msgid "Error Message"
 msgstr "Feilmelding"
 
-#: core\me\prioritize.py:23
+#: dupeguru/core/me/prioritize.py:22
 msgid "Duration"
 msgstr "Varighet"
 
-#: core\me\prioritize.py:30 core\me\result_table.py:23
+#: dupeguru/core/me/prioritize.py:29 dupeguru/core/me/result_table.py:22
 msgid "Bitrate"
 msgstr "Bithastighet"
 
-#: core\me\prioritize.py:37
+#: dupeguru/core/me/prioritize.py:36
 msgid "Samplerate"
 msgstr ""
 
-#: core\me\result_table.py:19 core\pe\result_table.py:19 core\prioritize.py:94
-#: core\se\result_table.py:19
+#: dupeguru/core/me/result_table.py:18 dupeguru/core/pe/result_table.py:18
+#: dupeguru/core/prioritize.py:106 dupeguru/core/se/result_table.py:18
 msgid "Filename"
 msgstr "Filnavn"
 
-#: core\me\result_table.py:20 core\pe\result_table.py:20 core\prioritize.py:75
-#: core\se\result_table.py:20
+#: dupeguru/core/me/result_table.py:19 dupeguru/core/pe/result_table.py:19
+#: dupeguru/core/prioritize.py:77 dupeguru/core/se/result_table.py:19
 msgid "Folder"
 msgstr "Mappe"
 
-#: core\me\result_table.py:21
+#: dupeguru/core/me/result_table.py:20
 msgid "Size (MB)"
 msgstr "Størrelse (MB)"
 
-#: core\me\result_table.py:22
+#: dupeguru/core/me/result_table.py:21
 msgid "Time"
 msgstr "Tid"
 
-#: core\me\result_table.py:24
+#: dupeguru/core/me/result_table.py:23
 msgid "Sample Rate"
 msgstr ""
 
-#: core\me\result_table.py:25 core\pe\result_table.py:22 core\prioritize.py:65
-#: core\se\result_table.py:22
+#: dupeguru/core/me/result_table.py:24 dupeguru/core/pe/result_table.py:21
+#: dupeguru/core/prioritize.py:67 dupeguru/core/se/result_table.py:21
 msgid "Kind"
 msgstr "Type"
 
-#: core\me\result_table.py:26 core\pe\result_table.py:25
-#: core\prioritize.py:165 core\se\result_table.py:23
+#: dupeguru/core/me/result_table.py:25 dupeguru/core/pe/result_table.py:24
+#: dupeguru/core/prioritize.py:187 dupeguru/core/se/result_table.py:22
 msgid "Modification"
 msgstr "Endring"
 
-#: core\me\result_table.py:27
+#: dupeguru/core/me/result_table.py:26
 msgid "Title"
 msgstr "Tittel"
 
-#: core\me\result_table.py:28
+#: dupeguru/core/me/result_table.py:27
 msgid "Artist"
 msgstr "Artist"
 
-#: core\me\result_table.py:29
+#: dupeguru/core/me/result_table.py:28
 msgid "Album"
 msgstr "Album"
 
-#: core\me\result_table.py:30
+#: dupeguru/core/me/result_table.py:29
 msgid "Genre"
 msgstr "Sjanger"
 
-#: core\me\result_table.py:31
+#: dupeguru/core/me/result_table.py:30
 msgid "Year"
 msgstr "År"
 
-#: core\me\result_table.py:32
+#: dupeguru/core/me/result_table.py:31
 msgid "Track Number"
 msgstr "Spornummer"
 
-#: core\me\result_table.py:33
+#: dupeguru/core/me/result_table.py:32
 msgid "Comment"
 msgstr "Kommentar"
 
-#: core\me\result_table.py:34 core\pe\result_table.py:26
-#: core\se\result_table.py:24
+#: dupeguru/core/me/result_table.py:33 dupeguru/core/pe/result_table.py:25
+#: dupeguru/core/se/result_table.py:23
 msgid "Match %"
 msgstr "Match %"
 
-#: core\me\result_table.py:35 core\se\result_table.py:25
+#: dupeguru/core/me/result_table.py:34 dupeguru/core/se/result_table.py:24
 msgid "Words Used"
 msgstr ""
 
-#: core\me\result_table.py:36 core\pe\result_table.py:27
-#: core\se\result_table.py:26
+#: dupeguru/core/me/result_table.py:35 dupeguru/core/pe/result_table.py:26
+#: dupeguru/core/se/result_table.py:25
 msgid "Dupe Count"
 msgstr ""
 
-#: core\pe\prioritize.py:23 core\pe\result_table.py:23
+#: dupeguru/core/pe/prioritize.py:22 dupeguru/core/pe/result_table.py:22
 msgid "Dimensions"
 msgstr "Dimensjoner"
 
-#: core\pe\result_table.py:21 core\se\result_table.py:21
+#: dupeguru/core/pe/result_table.py:20 dupeguru/core/se/result_table.py:20
 msgid "Size (KB)"
 msgstr "Størrelse (KB)"
 
-#: core\pe\result_table.py:24
+#: dupeguru/core/pe/result_table.py:23
 msgid "EXIF Timestamp"
 msgstr "EXIF-tidsstempel"
 
-#: core\prioritize.py:158
+#: dupeguru/core/prioritize.py:180
 msgid "Size"
 msgstr "Størrelse"
