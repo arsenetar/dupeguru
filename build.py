@@ -5,6 +5,7 @@
 import shutil
 import subprocess
 import sys
+from functools import partial
 from multiprocessing import Pool
 from optparse import OptionParser
 from pathlib import Path
@@ -13,6 +14,9 @@ DOC_LANGUAGES = ["en", "de", "fr", "hy", "ru", "uk"]
 DOC_GETTEXT_DOMAIN = "dupeguru-help"
 DOC_SOURCE_PREFIX = "help/en/"
 DOC_CHANGELOG_PATH = DOC_SOURCE_PREFIX + "changelog.md"
+SITE_DOMAIN = "dupeguru.voltaicideas.net"
+SITE_URL = f"https://{SITE_DOMAIN}/"
+LATEST_RELEASE_URL = "https://github.com/arsenetar/dupeguru/releases/latest"
 
 
 def parse_args():
@@ -26,6 +30,7 @@ def parse_args():
     )
     parser.add_option("--doc", action="store_true", dest="doc", help="Build only the help file (en)")
     parser.add_option("--alldoc", action="store_true", dest="all_doc", help="Build only the help file in all languages")
+    parser.add_option("--site", action="store_true", dest="site", help="Build the GitHub Pages site")
     parser.add_option("--loc", action="store_true", dest="loc", help="Build only localization")
     parser.add_option(
         "--updatepot",
@@ -79,12 +84,19 @@ def prepare_help():
     )
 
 
-def build_one_help(language, write_files=False):
+def build_one_help(language, write_files=False, *, website=False):
     from dupeguru.hscommon import sphinxgen
 
     print(f"Generating Help in {language}")
     help_basepath, changelog_path, tixurl, conftmpl, changelogtmpl = help_generation_parameters()
-    help_destpath = Path(".").absolute().joinpath("build", "help", language)
+    build_path = Path(".").absolute() / "build"
+    sphinx_args = ["-D", f"language={language}"]
+    if website:
+        site_path = build_path / "site"
+        help_destpath = site_path if language == "en" else site_path / "help" / language
+        sphinx_args.extend(["-t", "website"])
+    else:
+        help_destpath = build_path / "help" / language
     sphinxgen.gen(
         help_basepath,
         help_destpath,
@@ -93,7 +105,7 @@ def build_one_help(language, write_files=False):
         confpath=conftmpl,
         changelogtmpl=changelogtmpl,
         write_files=write_files,
-        sphinx_args=["-D", f"language={language}"],
+        sphinx_args=sphinx_args,
     )
 
 
@@ -113,6 +125,37 @@ def build_help():
     # Running with Pools as for some reason sphinx seems to cross contaminate the output otherwise
     with Pool(len(languages)) as p:
         p.map(build_one_help, languages)
+
+
+def write_site_redirect(path, target):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"""<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Page moved</title>
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{target}">
+<p>This page has moved. <a href="{target}">Continue to the new page</a>.</p>
+</html>
+""",
+        encoding="utf-8",
+    )
+
+
+def build_site():
+    prepare_help()
+    site_path = Path("build", "site")
+    if site_path.exists():
+        shutil.rmtree(site_path)
+    languages = doc_languages()
+    with Pool(len(languages)) as p:
+        p.map(partial(build_one_help, website=True), languages)
+    site_path.joinpath(".nojekyll").write_text("", encoding="utf-8")
+    site_path.joinpath("CNAME").write_text(f"{SITE_DOMAIN}\n", encoding="utf-8")
+    write_site_redirect(site_path / "help" / "en" / "index.html", SITE_URL)
+    write_site_redirect(site_path / "downloads" / "index.html", LATEST_RELEASE_URL)
+    write_site_redirect(site_path / "about" / "index.html", SITE_URL)
 
 
 def build_localizations():
@@ -276,6 +319,8 @@ def main():
         build_one_help("en", write_files=True)
     elif options.all_doc:
         build_help()
+    elif options.site:
+        build_site()
     elif options.loc:
         build_localizations()
     elif options.updatepot:
