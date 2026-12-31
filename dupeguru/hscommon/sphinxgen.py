@@ -69,7 +69,5 @@ def gen(
         conf_out = Path(basepath, "conf.py")
         filereplace(confpath, conf_out, **confrepl)
     # Call the sphinx_build function, which is the same as doing sphinx-build from cli
-    try:
-        sphinx_build([str(basepath), str(destpath)])
-    except SystemExit:
-        print("Sphinx called sys.exit(), but we're cancelling it because we don't actually want to exit")
+    if sphinx_build([str(basepath), str(destpath)]):
+        raise RuntimeError("Sphinx documentation build failed")
