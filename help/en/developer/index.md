@@ -17,44 +17,62 @@ topic branch until it's ready.
 Every release is tagged with the version number. For example, there's a `2.8.2` tag for the
 v2.8.2 release.
 
-## Model/View/Controller... nope!
+## Architecture overview
 
-dupeGuru's codebase has quite a few design flaws. The Model, View and Controller roles are filled by
-different classes, scattered around. If you're aware of that, it might help you to understand what
-the heck is going on.
+dupeGuru does not follow strict Model/View/Controller boundaries. The important split is instead
+between the toolkit-independent core in `dupeguru/core` and the Qt interface in `dupeguru/qt`.
+The core owns scanning, matching, results, marking, deletion behavior, and view-independent GUI
+state. Qt owns widgets, preferences, platform integration, and the actual windows.
 
-The central piece of dupeGuru is {class}`dupeguru.core.app.DupeGuru`. It's the only
-interface to the python's code for the GUI code. A duplicate scan is started with
+The central core object is {class}`dupeguru.core.app.DupeGuru`. A duplicate scan is started with
 {meth}`dupeguru.core.app.DupeGuru.start_scanning()`, directories are added through
-{meth}`dupeguru.core.app.DupeGuru.add_directory()`, etc..
+{meth}`dupeguru.core.app.DupeGuru.add_directory()`, and result operations such as marking, copying,
+moving, and deleting are driven through the same model object.
 
-A lot of functionalities of the App are implemented in the platform-specific subclasses of
-{class}`dupeguru.core.app.DupeGuru`, like `DupeGuru` in `cocoa/inter/app.py`, or the `DupeGuru` class
-in `dupeguru/qt/app.py`. For example, when performing "Remove Selected From Results",
-`RemoveSelected()` on the cocoa side, and `remove_duplicates()` on the PyQt side, are
-respectively called to perform the thing.
+The Qt shell is the separate `DupeGuru` class in `dupeguru/qt/app.py`. It owns the core model as
+`self.model`, copies user preferences into the model's `options`, and implements the view methods
+the core expects, such as creating and showing the results window. Some core state is exposed
+through small view-independent GUI objects under `dupeguru/core/gui/` and
+`dupeguru/hscommon/gui/`; Qt classes bind to those objects rather than duplicating their state.
 
 (jobs)=
+(scan-flow)=
 
-## Jobs
+## Scan and job flow
 
-A lot of operations in dupeGuru take a significant amount of time. This is why there's a generalized
-threaded job mechanism built-in {class}`~dupeguru.core.app.DupeGuru`. First, {class}`~dupeguru.core.app.DupeGuru` has
-a `progress` member which is an instance of
-{class}`~dupeguru.hscommon.jobprogress.performer.ThreadedJobPerformer`. It lets the GUI code know of the progress
-of the current threaded job. When {class}`~dupeguru.core.app.DupeGuru` needs to start a job, it calls
-`_start_job()` and the platform specific subclass deals with the details of starting the job.
+Long-running operations must not block the Qt event loop. The core model therefore owns a
+{class}`~dupeguru.hscommon.gui.progress_window.ProgressWindow`, which is also a
+{class}`~dupeguru.hscommon.jobprogress.performer.ThreadedJobPerformer`. When the model calls
+`_start_job()`, the job target is run in a worker thread and receives a
+{class}`~dupeguru.hscommon.jobprogress.job.Job` object for progress and cancellation reporting.
+The Qt progress window periodically calls `pulse()` from the main thread, updates its progress bar,
+and invokes the model's completion, error, or cancellation callback when the worker finishes.
+
+A scan follows this path:
+
+1. The Qt preferences are copied into the core model's `options`.
+2. {meth}`dupeguru.core.app.DupeGuru.start_scanning()` chooses the scanner class for the current
+   application mode and copies relevant options onto that scanner.
+3. The worker collects files or folders from {class}`dupeguru.core.directories.Directories`.
+4. The scanner returns duplicate groups, which are stored in
+   {attr}`dupeguru.core.app.DupeGuru.results`.
+5. The completion callback commits the hash-cache database, refreshes result notifications, and asks
+   the Qt view to show either the results window or the "No duplicates found" message.
+
+Worker code should report progress through its `Job` object and must not directly manipulate Qt
+widgets. UI updates belong in the main-thread `pulse()` and completion callbacks.
 
 ## Core principles
 
-The core of the duplicate matching takes place (for SE and ME, not PE) in {mod}`dupeguru.core.engine`.
-For filename and tag scans, {func}`dupeguru.core.engine.getmatches` takes a list of
-{class}`dupeguru.core.fs.File` instances and returns a list of `(firstfile, secondfile,
-match_percentage)` matches. Then, {func}`dupeguru.core.engine.get_groups` takes a list of matches
-and returns a list of {class}`.Group` instances (a {class}`.Group` is basically a list of
-{class}`.File` matching together). Exact contents scans instead use
-{func}`dupeguru.core.engine.getgroups_by_contents` to build complete groups directly, avoiding the
-quadratic number of match pairs otherwise needed for a large duplicate group.
+The core of filename, tag, and exact-content matching takes place in {mod}`dupeguru.core.engine`;
+picture scans use the picture-specific scanner and block-comparison code instead. For filename and
+tag scans, {func}`dupeguru.core.engine.getmatches` takes a list of {class}`dupeguru.core.fs.File`
+instances and returns a list of `(firstfile, secondfile, match_percentage)` matches. Then,
+{func}`dupeguru.core.engine.get_groups` takes a list of matches and returns a list of
+{class}`.Group` instances (a {class}`.Group` is basically a list of {class}`.File` matching
+together). Exact contents scans instead use {func}`dupeguru.core.engine.getgroups_by_contents` to
+build complete groups directly, avoiding the quadratic number of match pairs otherwise needed for a
+large duplicate group.
 
 When a scan is over, the final result (the list of groups) is placed into
 {attr}`dupeguru.core.app.DupeGuru.results`, which is a {class}`dupeguru.core.results.Results` instance. The
