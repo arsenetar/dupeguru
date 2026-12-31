@@ -7,6 +7,7 @@ from pathlib import Path
 import polib
 import pytest
 
+from dupeguru.core import __appname__, __version__
 from dupeguru.hscommon import loc, trans
 
 
@@ -58,6 +59,28 @@ def test_generate_pot_preserves_unicode_msgids(tmp_path):
     loc.generate_pot([str(source)], pot, ["tr"])
 
     assert {entry.msgid for entry in polib.pofile(str(pot))} == {"Norwegian Bokmål", "繁體中文"}
+
+
+@pytest.mark.parametrize("merge", [False, True])
+def test_generate_pot_writes_standard_header(tmp_path, merge):
+    (tmp_path / "labels.py").write_text('tr("Label")\n', encoding="utf-8")
+    pot = tmp_path / "ui.pot"
+    pot.write_text('msgid ""\nmsgstr ""\n"POT-Creation-Date: old\\n"\n', encoding="utf-8")
+
+    loc.generate_pot([str(tmp_path)], pot, ["tr"], merge=merge)
+
+    catalog = polib.pofile(str(pot))
+    assert catalog.header.splitlines() == [
+        f"Translation template for {__appname__} (ui).",
+        "SPDX-License-Identifier: GPL-3.0-only",
+    ]
+    assert catalog.metadata == {
+        "Project-Id-Version": f"{__appname__} {__version__}",
+        "Report-Msgid-Bugs-To": "https://github.com/arsenetar/dupeguru/issues",
+        "MIME-Version": "1.0",
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding": "8bit",
+    }
 
 
 def test_generate_pot_flags_follow_formatting_calls(tmp_path):

@@ -167,7 +167,6 @@ def filtered_doc_pot(potpath: Path):
     sourcepot = polib.pofile(str(potpath))
     filtered = polib.POFile()
     filtered.metadata = dict(sourcepot.metadata)
-    filtered.metadata["Report-Msgid-Bugs-To"] = "https://github.com/arsenetar/dupeguru/issues"
     for source_entry in sourcepot:
         occurrences = [
             (normalize_doc_occurrence_path(occurrence[0]), occurrence[1])
@@ -223,6 +222,7 @@ def build_updatedocpot():
         raise RuntimeError("Sphinx gettext extraction failed")
     extracted_pot = extraction_path.joinpath(f"{DOC_GETTEXT_DOMAIN}.pot")
     pot = filtered_doc_pot(extracted_pot)
+    loc.set_pot_header(pot, DOC_GETTEXT_DOMAIN)
     locale_root = Path("help", "locale")
     locale_root.mkdir(parents=True, exist_ok=True)
     final_pot_path = locale_root.joinpath(f"{DOC_GETTEXT_DOMAIN}.pot")

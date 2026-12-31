@@ -17,6 +17,7 @@ from typing import List
 
 import polib
 
+from dupeguru.core import __appname__, __version__
 from dupeguru.hscommon import pygettext
 
 LC_MESSAGES = "LC_MESSAGES"
@@ -82,11 +83,26 @@ def _source_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dict[str, 
     return flags
 
 
+def set_pot_header(catalog: polib.POFile, domain: str) -> None:
+    catalog.header = f"Translation template for {__appname__} ({domain}).\nSPDX-License-Identifier: GPL-3.0-only"
+    catalog.metadata.pop("POT-Creation-Date", None)
+    catalog.metadata.update(
+        {
+            "Project-Id-Version": f"{__appname__} {__version__}",
+            "Report-Msgid-Bugs-To": "https://github.com/arsenetar/dupeguru/issues",
+            "MIME-Version": "1.0",
+            "Content-Type": "text/plain; charset=UTF-8",
+            "Content-Transfer-Encoding": "8bit",
+        }
+    )
+
+
 def generate_pot(folders: List[str], outpath: str | Path, keywords: List[str], merge: bool = False) -> None:
     def extract(path: str | Path) -> None:
         pygettext.main(pyfiles, outpath=path, keywords=keywords)
         formatting = _source_flags(pyfiles, keywords)
         catalog = polib.pofile(str(path))
+        set_pot_header(catalog, Path(outpath).stem)
         for entry in catalog:
             entry.flags = sorted(set(entry.flags).union(formatting.get(entry.msgid, ())))
         catalog.save()
@@ -144,6 +160,8 @@ def merge_po_and_preserve(source: str, dest: str) -> None:
     # Merges source entries into dest, but keep old entries intact
     sourcepo = polib.pofile(source)
     destpo = polib.pofile(dest)
+    destpo.header = sourcepo.header
+    destpo.metadata = sourcepo.metadata
     for entry in sourcepo:
         existing = destpo.find(entry.msgid)
         if existing is None:
