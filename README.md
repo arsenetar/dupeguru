@@ -63,10 +63,11 @@ dupeGuru comes with a makefile that can be used to build and run:
 
 Run `python build.py --updatepot` after changing translatable strings. Weblate's
 gettext add-on merges POT updates into the target POs. Enable its **Remove
-obsolete strings** option to match the local workflow. To merge locally,
-install GNU gettext (`msgmerge` and
-`msgattrib`) and run `python build.py --mergepot`. This keeps fuzzy matches,
-previous msgids, source locations, and gettext's default 77-column wrapping.
+obsolete strings** option to match the local workflow. To merge locally, install
+GNU gettext (`msgmerge` and `msgattrib`) and run `python build.py --mergepot`.
+This keeps fuzzy matches, previous msgids, and source locations. Use gettext
+0.23.1 (as shipped in Debian 13) to reproduce Weblate's line wrapping for its
+target catalogs. Older versions such as 0.21 can wrap the same strings differently.
 
 The POTs record Weblate's custom flags for rich text and custom-command tokens.
 GNU gettext does not copy these custom flags into bilingual target POs.
@@ -75,11 +76,11 @@ for all target languages.
 
 ### Updating help translation catalogs
 
-Run `python build.py --updatedocpot` with Sphinx and GNU gettext installed after
-changing help source text. This extracts the English sources in `help/en`,
-keeps the user manual and contributor pages in `help/locale/dupeguru-help.pot`,
-and merges the template into the help POs with the same gettext options as the
-application catalogs.
+After changing help source text, run `python build.py --updatedocpot` with Sphinx
+and the same GNU gettext version. This extracts the English sources in
+`help/en`, keeps the user manual and contributor pages in
+`help/locale/dupeguru-help.pot`, and merges the template into the help POs with
+the same gettext options as the application catalogs.
 
 ### Generating a Debian package
 Use a distribution with the build dependencies listed in `pkg/debian/control`,
