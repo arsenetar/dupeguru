@@ -5,11 +5,13 @@
 msgid ""
 msgstr ""
 "Last-Translator: Fuan <jcfrt@posteo.net>, 2021\n"
-"Language-Team: French (https://app.transifex.com/voltaicideas/teams/116153/fr/)\n"
+"Language-Team: French <https://hosted.weblate.org/projects/dupeguru/core/fr/"
+">\n"
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % "
+"1000000 == 0 ? 1 : 2;\n"
 
 #: dupeguru/core/app.py:45
 msgid "There are no marked duplicates. Nothing has been done."
@@ -18,6 +20,12 @@ msgstr "Aucun doublon marqué. Rien à faire."
 #: dupeguru/core/app.py:46
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "Aucun doublon sélectionné. Rien à faire."
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
 
 #: dupeguru/core/app.py:48
 msgid ""
@@ -73,8 +81,7 @@ msgstr "Tous les fichiers marqués ont bien été supprimés."
 
 #: dupeguru/core/app.py:438
 msgid "All marked files were successfully sent to Trash."
-msgstr ""
-"Tous les fichiers marqués ont été correctement envoyés à la corbeille."
+msgstr "Tous les fichiers marqués ont été correctement envoyés à la corbeille."
 
 #: dupeguru/core/app.py:450
 msgid "Could not load file: {}"
@@ -83,6 +90,12 @@ msgstr "Impossible d'ouvrir le fichier: {}"
 #: dupeguru/core/app.py:507
 msgid "'{}' already is in the list."
 msgstr "'{}' est déjà dans la liste."
+
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
 
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
@@ -114,6 +127,10 @@ msgstr "Impossible d'écrire le fichier: {}"
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Vous n'avez pas de commande personnalisée. Ajoutez-la dans vos préférences."
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -158,8 +175,7 @@ msgstr "Expressions régulières"
 #: dupeguru/core/gui/ignore_list_dialog.py:25
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr ""
-"Voulez-vous vider la liste de fichiers ignorés des %d items qu'elle "
-"contient?"
+"Voulez-vous vider la liste de fichiers ignorés des %d items qu'elle contient?"
 
 #: dupeguru/core/me/scanner.py:20 dupeguru/core/se/scanner.py:16
 msgid "Filename"
@@ -226,6 +242,14 @@ msgstr "Le plus long"
 msgid "Shortest"
 msgstr "Le plus court"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Plus grand"
@@ -261,27 +285,3 @@ msgstr "Bientôt terminé! Bidouille des résultats..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Dossiers"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

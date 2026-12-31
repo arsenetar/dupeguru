@@ -6,11 +6,13 @@
 msgid ""
 msgstr ""
 "Last-Translator: Andrew Senetar <arsenetar@gmail.com>, 2022\n"
-"Language-Team: Italian (https://app.transifex.com/voltaicideas/teams/116153/it/)\n"
+"Language-Team: Italian <https://hosted.weblate.org/projects/dupeguru/core/it/"
+">\n"
 "Language: it\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
 
 #: dupeguru/core/app.py:45
 msgid "There are no marked duplicates. Nothing has been done."
@@ -20,6 +22,12 @@ msgstr "Non ci sono duplicati marcati. Nessuna operazione è stata completata."
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr ""
 "Non ci sono duplicati selezionati. Nessuna operazione è stata completata."
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
 
 #: dupeguru/core/app.py:48
 msgid ""
@@ -85,6 +93,12 @@ msgstr "Impossibile caricare il file: {}"
 msgid "'{}' already is in the list."
 msgstr "'{}' è già nella lista."
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr "'{}' non esiste."
@@ -103,8 +117,7 @@ msgstr "Seleziona una directory in cui desideri copiare i file contrassegnati"
 
 #: dupeguru/core/app.py:607
 msgid "Select a directory to move marked files to"
-msgstr ""
-"Seleziona una directory in cui desideri spostare i file contrassegnati"
+msgstr "Seleziona una directory in cui desideri spostare i file contrassegnati"
 
 #: dupeguru/core/app.py:646
 msgid "Select a destination for your exported CSV"
@@ -119,6 +132,10 @@ msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Non hai impostato nessun comando personalizzato. Impostalo nelle tue "
 "preferenze."
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -231,6 +248,14 @@ msgstr "Più lungo"
 msgid "Shortest"
 msgstr "Più corto"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Il più alto"
@@ -266,27 +291,3 @@ msgstr "Quasi finito! Sto organizzando i risultati..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Cartelle"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

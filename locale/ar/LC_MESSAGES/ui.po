@@ -4,11 +4,12 @@
 msgid ""
 msgstr ""
 "Last-Translator: Andrew Senetar <arsenetar@gmail.com>, 2022\n"
-"Language-Team: Arabic (https://app.transifex.com/voltaicideas/teams/116153/ar/)\n"
+"Language-Team: Arabic <https://hosted.weblate.org/projects/dupeguru/ui/ar/>\n"
 "Language: ar\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #: qt/app.py:81
 msgid "Quit"
@@ -236,8 +237,8 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24
-#: qt/result_window.py:56 qt/result_window.py:192 qt/se/details_dialog.py:18
+#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24 qt/result_window.py:56
+#: qt/result_window.py:192 qt/se/details_dialog.py:18
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details"
 msgstr ""
@@ -359,8 +360,8 @@ msgstr ""
 
 #: qt/prioritize_dialog.py:79 cocoa/en.lproj/Localizable.strings:0
 msgid ""
-"Add criteria to the right box and click OK to send the dupes that correspond"
-" the best to these criteria to their respective group's reference position. "
+"Add criteria to the right box and click OK to send the dupes that correspond "
+"the best to these criteria to their respective group's reference position. "
 "Read the help file for more information."
 msgstr ""
 
@@ -770,10 +771,23 @@ msgstr ""
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happen to match one of the regular expressions.<br>For each file collected two tests are perfomed on each of them to determine whether or not to filter them out:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with no path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the test string feature by pasting a fake path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happen to match "
+"one of the regular expressions.<br>For each file collected two tests are "
+"perfomed on each of them to determine whether or not to filter them out:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with no path separator in them will be compared "
+"to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the test string feature by pasting a fake "
+"path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
 
 #: qt\exclude_list_table.py:36
@@ -882,10 +896,24 @@ msgstr ""
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the \"test string\" button after pasting a "
+"fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</"
+"code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
 
 #: qt\app.py:256
@@ -1000,6 +1028,27 @@ msgstr ""
 msgid "Something went wrong. How about reporting the error?"
 msgstr ""
 
+#: qt\error_report_dialog.py:60
+msgid ""
+"Error reports should be reported as GitHub issues. You can copy the error "
+"traceback above and paste it in a new issue.\n"
+"\n"
+"Please make sure to run a search for any already existing issues beforehand. "
+"Also make sure to test the very latest version available from the "
+"repository, since the bug you are experiencing might have already been "
+"patched.\n"
+"\n"
+"What usually really helps is if you add a description of how you got the "
+"error. Thanks!\n"
+"\n"
+"Although the application should continue to run after this error, it may be "
+"in an unstable state, so it is recommended that you restart the application."
+msgstr ""
+
+#: qt\error_report_dialog.py:80
+msgid "Go to GitHub"
+msgstr ""
+
 #: qt\preferences.py:24
 msgid "Czech"
 msgstr "التشيكية"
@@ -1098,6 +1147,39 @@ msgstr ""
 msgid "Ignore difference in mtime when loading cached digests"
 msgstr ""
 
+#: qt\progress_window.py:64
+msgid "Cancel?"
+msgstr ""
+
+#: qt\progress_window.py:65
+msgid "Are you sure you want to cancel? All progress will be lost."
+msgstr ""
+
+#: qt\exclude_list_dialog.py:161
+msgid ""
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>Example: if you want to "
+"filter out .PNG files from the \"My Pictures\" directory only:"
+"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular "
+"expression with the \"test string\" button after pasting a fake path in the "
+"test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
+msgstr ""
+
+#: qt\pe\preferences_dialog.py:24
+msgid "Match pictures of different rotations"
+msgstr ""
+
 #: dupeguru/qt/preferences.py:20
 msgid "Arabic"
 msgstr "العربية"
@@ -1113,50 +1195,3 @@ msgstr "النرويجية بوكمال"
 #: dupeguru/qt/preferences.py:42
 msgid "Chinese (Traditional)"
 msgstr "الصينية التقليدية"
-
-#: qt\error_report_dialog.py:60
-msgid ""
-"Error reports should be reported as GitHub issues. You can copy the error traceback above and paste it in a new issue.\n"
-"\n"
-"Please make sure to run a search for any already existing issues beforehand. Also make sure to test the very latest version available from the repository, since the bug you are experiencing might have already been patched.\n"
-"\n"
-"What usually really helps is if you add a description of how you got the error. Thanks!\n"
-"\n"
-"Although the application should continue to run after this error, it may be in an unstable state, so it is recommended that you restart the application."
-msgstr ""
-
-#: qt\error_report_dialog.py:80
-msgid "Go to GitHub"
-msgstr ""
-
-#: qt\progress_window.py:64
-msgid "Cancel?"
-msgstr ""
-
-#: qt\progress_window.py:65
-msgid "Are you sure you want to cancel? All progress will be lost."
-msgstr ""
-
-#: qt\exclude_list_dialog.py:161
-msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
-msgstr ""
-
-#: qt\pe\preferences_dialog.py:24
-msgid "Match pictures of different rotations"
-msgstr ""
-
-#~ msgid ""
-#~ "Error reports should be reported as Github issues. You can copy the error traceback above and paste it in a new issue.\n"
-#~ "\n"
-#~ "Please make sure to run a search for any already existing issues beforehand. Also make sure to test the very latest version available from the repository, since the bug you are experiencing might have already been patched.\n"
-#~ "\n"
-#~ "What usually really helps is if you add a description of how you got the error. Thanks!\n"
-#~ "\n"
-#~ "Although the application should continue to run after this error, it may be in an unstable state, so it is recommended that you restart the application."
-#~ msgstr ""
-
-#~ msgid "Go to Github"
-#~ msgstr ""
