@@ -73,11 +73,11 @@ def set_tr(
         _trget = new_trget
 
 
-def normalize_language_code(lang: Union[str, None]) -> Union[str, None]:
+def normalize_language_code(lang: str | None) -> str | None:
     return "pl" if lang == "pl_PL" else lang
 
 
-def resolve_language(lang: Union[str, None], system_locale: str) -> str:
+def resolve_language(lang: str | None, system_locale: str) -> str:
     if lang:
         selected = normalize_language_code(lang)
         return selected if selected is not None and selected in _LANG2LOCALENAME else "en"
@@ -94,7 +94,7 @@ def get_locale_name(lang: str) -> Union[str, None]:
     return result
 
 
-def _resolve_qt_language(lang: Union[str, None]) -> str:
+def _resolve_qt_language(lang: str | None) -> str:
     from PyQt5.QtCore import QLocale
 
     system_locale = str(QLocale.system().name()) if not lang else ""
