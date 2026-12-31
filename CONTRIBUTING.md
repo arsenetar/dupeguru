@@ -29,7 +29,8 @@ The following is a set of guidelines and information for contributing to dupeGur
 ### Suggesting Enhancements
 **TODO**
 ### Localization
-**TODO**
+See the [translation guide](help/en/translating.md) for ways to contribute application strings
+and help translations.
 ### Code Contribution
 **TODO**
 ### Pull Requests
