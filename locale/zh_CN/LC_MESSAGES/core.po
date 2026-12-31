@@ -7,11 +7,15 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
 "Last-Translator: Mèng yáo, 2023\n"
-"Language-Team: Chinese (China) (https://app.transifex.com/voltaicideas/teams/116153/zh_CN/)\n"
+"Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
+"projects/dupeguru/core/zh_Hans/>\n"
 "Language: zh_CN\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: dupeguru/core/app.py:45
@@ -22,11 +26,19 @@ msgstr "没有已标记的重复项。无需任何操作。"
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "没有已选定的重复项。无需任何操作。"
 
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
 #: dupeguru/core/app.py:48
 msgid ""
 "You're about to open many files at once. Depending on what those files are "
 "opened with, doing so can create quite a mess. Continue?"
-msgstr "您即将一次性打开多个文件。取决于这些文件的默认打开方式，此项操作可能导致非常混乱的状况。是否继续？"
+msgstr ""
+"您即将一次性打开多个文件。取决于这些文件的默认打开方式，此项操作可能导致非常"
+"混乱的状况。是否继续？"
 
 #: dupeguru/core/app.py:75
 msgid "Scanning for duplicates"
@@ -75,76 +87,100 @@ msgid "All marked files were successfully sent to Trash."
 msgstr "所有已标记的文件已成功移至回收站。"
 
 #: dupeguru/core/app.py:450
+#, python-brace-format
 msgid "Could not load file: {}"
 msgstr "无法加载文件：{}"
 
 #: dupeguru/core/app.py:507
+#, python-brace-format
 msgid "'{}' already is in the list."
 msgstr "“{}”已在列表中。"
 
+#: dupeguru/core/app.py:510
+#, python-brace-format
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
+#, python-brace-format
 msgid "'{}' does not exist."
 msgstr "“{}”不存在。"
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
+#, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
 msgstr "目前已选的 %d 个匹配项将在后续的扫描中被忽略。是否继续？"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "请选择要将标记文件复制到的目录"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "请选择要将标记文件移动到的目录"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "选择您导出 CSV 的目标文件夹"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
+#, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "不能写入文件：{}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "您没有设定自定义命令。请在设置中进行设定。"
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:688
+#, python-brace-format
+msgid "Could not run custom command: {}"
+msgstr ""
+
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
+#, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "您将从结果中移除 %d 个文件。是否继续?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
+#, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} 个重复的组已被重新排列。"
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "所选目录中不包含可供扫描的文件。"
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "收集文件以供扫描"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
+#, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d 项已丢弃)"
 
 #: dupeguru/core/directories.py:263
+#, python-brace-format
 msgid "Collected {} files to scan"
 msgstr "收集要扫描的 {} 个文件"
 
 #: dupeguru/core/directories.py:279
+#, python-brace-format
 msgid "Collected {} folders to scan"
 msgstr "收集要扫描的 {} 个文件夹"
 
 #: dupeguru/core/engine.py:24
+#, python-format
 msgid "%d matches found from %d groups"
 msgstr "找到 %d 个匹配，来自于 %d 个组中"
 
 #: dupeguru/core/gui/deletion_options.py:71
+#, python-brace-format
 msgid "You are sending {} file(s) to the Trash."
 msgstr "您正在移动 {} 个文件至回收站。"
 
@@ -153,6 +189,7 @@ msgid "Regular Expressions"
 msgstr "正则表达式"
 
 #: dupeguru/core/gui/ignore_list_dialog.py:25
+#, python-format
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr "确定要从忽略列表中移除所有 %d 项吗？"
 
@@ -178,10 +215,12 @@ msgid "Contents"
 msgstr "内容"
 
 #: dupeguru/core/pe/matchblock.py:62
+#, python-format
 msgid "Analyzed %d/%d pictures"
 msgstr "已分析 %d 张图像（共 %d 张）"
 
 #: dupeguru/core/pe/matchblock.py:185
+#, python-format
 msgid "Performed %d/%d chunk matches"
 msgstr "已执行 %d 个区块匹配（共 %d 个）"
 
@@ -190,10 +229,12 @@ msgid "Preparing for matching"
 msgstr "准备进行匹配"
 
 #: dupeguru/core/pe/matchblock.py:251
+#, python-format
 msgid "Verified %d/%d matches"
 msgstr "已验证 %d 个匹配项（共 %d 个）"
 
 #: dupeguru/core/pe/matchexif.py:18
+#, python-format
 msgid "Read EXIF of %d/%d pictures"
 msgstr "已读取 %d 张图片的 EXIF（共 %d 张）"
 
@@ -221,6 +262,14 @@ msgstr "最长"
 msgid "Shortest"
 msgstr "最短"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "最高"
@@ -238,14 +287,17 @@ msgid "Oldest"
 msgstr "最旧"
 
 #: dupeguru/core/results.py:143
+#, python-format
 msgid "%d / %d (%s / %s) duplicates marked."
 msgstr "已标记 %d / %d (%s / %s) 个重复项。"
 
 #: dupeguru/core/results.py:150
+#, python-format
 msgid " filter: %s"
 msgstr " 过滤：%s"
 
 #: dupeguru/core/scanner.py:111
+#, python-format
 msgid "Read metadata of %d/%d files"
 msgstr "已读取 %d 个文件元数据（共 %d 个）"
 
@@ -256,27 +308,3 @@ msgstr "即将完成！整理结果中..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "文件夹"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

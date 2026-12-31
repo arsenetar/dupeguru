@@ -5,11 +5,14 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
 "Last-Translator: Andrew Senetar <arsenetar@gmail.com>, 2023\n"
-"Language-Team: Korean (https://app.transifex.com/voltaicideas/teams/116153/ko/)\n"
+"Language-Team: Korean <https://hosted.weblate.org/projects/dupeguru/ui/ko/>\n"
 "Language: ko\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: qt/app.py:81
@@ -51,6 +54,7 @@ msgid "Picture cache cleared."
 msgstr "사진 캐시가 삭제되었습니다."
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "{} 파일 (*.{})"
 
@@ -88,7 +92,9 @@ msgstr "파일 직접삭제"
 msgid ""
 "Instead of sending files to trash, delete them directly. This option is "
 "usually used as a workaround when the normal deletion method doesn't work."
-msgstr "파일을 휴지통으로 보내지 않고 바로 삭제합니다. 파일을 휴지통으로 보낼 수 없는 경우 등에 사용할 수 있습니다."
+msgstr ""
+"파일을 휴지통으로 보내지 않고 바로 삭제합니다. 파일을 휴지통으로 보낼 수 없"
+"는 경우 등에 사용할 수 있습니다."
 
 #: qt/deletion_options.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Proceed"
@@ -167,7 +173,8 @@ msgstr "설정"
 
 #: qt/directories_dialog.py:139 cocoa/en.lproj/Localizable.strings:0
 msgid "Select folders to scan and press \"Scan\"."
-msgstr "스캔할 폴더들을 목록에 추가하고 오른쪽 아래의 \"스캔\" 버튼을 누르십시오."
+msgstr ""
+"스캔할 폴더들을 목록에 추가하고 오른쪽 아래의 \"스캔\" 버튼을 누르십시오."
 
 #: qt/directories_dialog.py:163 cocoa/en.lproj/Localizable.strings:0
 msgid "Load Results"
@@ -238,8 +245,8 @@ msgstr "삭제"
 msgid "Close"
 msgstr "닫기"
 
-#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24
-#: qt/result_window.py:56 qt/result_window.py:192 qt/se/details_dialog.py:18
+#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24 qt/result_window.py:56
+#: qt/result_window.py:192 qt/se/details_dialog.py:18
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details"
 msgstr "파일 속성"
@@ -361,12 +368,12 @@ msgstr "중복 우선 순위 재 지정"
 
 #: qt/prioritize_dialog.py:79 cocoa/en.lproj/Localizable.strings:0
 msgid ""
-"Add criteria to the right box and click OK to send the dupes that correspond"
-" the best to these criteria to their respective group's reference position. "
+"Add criteria to the right box and click OK to send the dupes that correspond "
+"the best to these criteria to their respective group's reference position. "
 "Read the help file for more information."
 msgstr ""
-"오른쪽 박스에 기준을 추가하고 확인을 눌러 가장 기준에 해당되는 복제를 해당 그룹의 참조 위치로 보냅니다. 상세한 정보는 도움말에 "
-"있습니다"
+"오른쪽 박스에 기준을 추가하고 확인을 눌러 가장 기준에 해당되는 복제를 해당 그"
+"룹의 참조 위치로 보냅니다. 상세한 정보는 도움말에 있습니다"
 
 #: qt/problem_dialog.py:33 cocoa/en.lproj/Localizable.strings:0
 msgid "Problems!"
@@ -378,8 +385,8 @@ msgid ""
 "these problems are described in the table below. Those files were not "
 "removed from your results."
 msgstr ""
-"일부 (또는 전체) 파일을 처리하는 데 문제가 있었습니다. 문제의 원인은 아래 표에 표시 되있습니다. 문제되는 파일들은 결과에서 제거되지"
-" 않았습니다."
+"일부 (또는 전체) 파일을 처리하는 데 문제가 있었습니다. 문제의 원인은 아래 표"
+"에 표시 되있습니다. 문제되는 파일들은 결과에서 제거되지 않았습니다."
 
 #: qt/problem_dialog.py:56
 msgid "Reveal Selected"
@@ -487,6 +494,7 @@ msgid "Reset to Defaults"
 msgstr "기본값으로 재설정"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} 결과"
 
@@ -776,15 +784,38 @@ msgstr "여기에 파일 시스템 경로 또는 파일 이름을 입력해주�
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happen to match one of the regular expressions.<br>For each file collected two tests are perfomed on each of them to determine whether or not to filter them out:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with no path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the test string feature by pasting a fake path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happen to match "
+"one of the regular expressions.<br>For each file collected two tests are "
+"perfomed on each of them to determine whether or not to filter them out:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with no path separator in them will be compared "
+"to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the test string feature by pasting a fake "
+"path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
-"이러한 (대소 문자 구분) 파이썬 정규식은 스캔 중에 파일을 필터링합니다.<br>또한 디렉토리 이름이 선택한 정규식 중 하나와 일치하는 경우 디렉토리 탭에서 <strong>기본 상태</strong>가 제외됨으로 설정됩니다.<br>수집 된 각 파일에 대해 완전히 무시할지 여부를 결정하기 위해 두 가지 테스트가 수행됩니다.<br><li>1. 경로 구분자가없는 정규식은 파일 이름과 만 비교됩니다.</li>\n"
-"<li>2. 경로 구분자가 하나 이상 포함 된 정규식은 파일의 전체 경로와 비교됩니다.</li><br>\n"
-"예 : \"내 그림\"디렉토리에서만 .PNG 파일을 필터링하려는 경우 :<br><code>.*내\\s그림\\\\.*\\.png</code><br><br>테스트 필드에 가짜 경로를 붙여 넣은 후 \"test string\"버튼으로 정규 표현식을 테스트 할 수 있습니다.<br><code>C:\\\\사용자\\내 그림\\test.png</code><br><br>\n"
-"일치하는 정규 표현식이 강조 표시됩니다.<br>강조 표시가 하나 이상있는 경우 검사하는 동안 테스트 된 경로 또는 파일 이름이 무시됩니다.<br><br>마침표 '.'로 시작하는 디렉토리 및 파일 기본적으로 필터링됩니다.<br><br>"
+"이러한 (대소 문자 구분) 파이썬 정규식은 스캔 중에 파일을 필터링합니다.<br>또"
+"한 디렉토리 이름이 선택한 정규식 중 하나와 일치하는 경우 디렉토리 탭에서 "
+"<strong>기본 상태</strong>가 제외됨으로 설정됩니다.<br>수집 된 각 파일에 대"
+"해 완전히 무시할지 여부를 결정하기 위해 두 가지 테스트가 수행됩니다."
+"<br><li>1. 경로 구분자가없는 정규식은 파일 이름과 만 비교됩니다.</li>\n"
+"<li>2. 경로 구분자가 하나 이상 포함 된 정규식은 파일의 전체 경로와 비교됩니"
+"다.</li><br>\n"
+"예 : \"내 그림\"디렉토리에서만 .PNG 파일을 필터링하려는 경우 :<br><code>.*내"
+"\\s그림\\\\.*\\.png</code><br><br>테스트 필드에 가짜 경로를 붙여 넣은 후 "
+"\"test string\"버튼으로 정규 표현식을 테스트 할 수 있습니다.<br><code>C:\\"
+"\\사용자\\내 그림\\test.png</code><br><br>\n"
+"일치하는 정규 표현식이 강조 표시됩니다.<br>강조 표시가 하나 이상있는 경우 검"
+"사하는 동안 테스트 된 경로 또는 파일 이름이 무시됩니다.<br><br>마침표 '.'로 "
+"시작하는 디렉토리 및 파일 기본적으로 필터링됩니다.<br><br>"
 
 #: qt\exclude_list_table.py:36
 msgid "Compilation error: "
@@ -835,7 +866,8 @@ msgstr "이미지 뷰어에 스크롤바 표시"
 msgid ""
 "When the image displayed doesn't fit the viewport, show scrollbars to span "
 "the view around"
-msgstr "표시된 이미지가 뷰포트에 맞지 않으면 스크롤바를 표시하여 뷰를 확장합니다."
+msgstr ""
+"표시된 이미지가 뷰포트에 맞지 않으면 스크롤바를 표시하여 뷰를 확장합니다."
 
 #: qt\preferences_dialog.py:156
 msgid "Use default position for tab bar (requires restart)"
@@ -873,7 +905,9 @@ msgstr "제목 표시 줄을 표시하고 고정 할 수 있습니다."
 msgid ""
 "While the title bar is hidden, use the modifier key to drag the floating "
 "window around"
-msgstr "제목 표시 줄이 숨겨져있는 경우 수정 자 키를 사용하여 부동 창을 주위로 드래그하십시오."
+msgstr ""
+"제목 표시 줄이 숨겨져있는 경우 수정 자 키를 사용하여 부동 창을 주위로 드래그"
+"하십시오."
 
 #: qt\preferences_dialog.py:199
 msgid "The title bar can only be disabled while the window is docked"
@@ -894,15 +928,39 @@ msgstr "탭 표시 줄 표시"
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the \"test string\" button after pasting a "
+"fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</"
+"code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
-"이러한 (대소 문자 구분) 파이썬 정규식은 스캔 중에 파일을 필터링합니다.<br>또한 디렉토리 이름이 선택한 정규식 중 하나와 일치하는 경우 디렉토리 탭에서 <strong>기본 상태</strong>가 제외됨으로 설정됩니다.<br>수집 된 각 파일에 대해 완전히 무시할지 여부를 결정하기 위해 두 가지 테스트가 수행됩니다.<br><li>1. 경로 구분자가없는 정규식은 파일 이름과 만 비교됩니다.</li>\n"
-"<li>2. 경로 구분자가 하나 이상 포함 된 정규식은 파일의 전체 경로와 비교됩니다.</li><br>\n"
-"예 : \"내 그림\"디렉토리에서만 .PNG 파일을 필터링하려는 경우 :<br><code>.*내\\s그림\\\\.*\\.png</code><br><br>테스트 필드에 가짜 경로를 붙여 넣은 후 \"test string\"버튼으로 정규 표현식을 테스트 할 수 있습니다.<br><code>C:\\\\사용자\\내 그림\\test.png</code><br><br>\n"
-"일치하는 정규 표현식이 강조 표시됩니다.<br>강조 표시가 하나 이상있는 경우 검사하는 동안 테스트 된 경로 또는 파일 이름이 무시됩니다.<br><br>마침표 '.'로 시작하는 디렉토리 및 파일 기본적으로 필터링됩니다.<br><br>"
+"이러한 (대소 문자 구분) 파이썬 정규식은 스캔 중에 파일을 필터링합니다.<br>또"
+"한 디렉토리 이름이 선택한 정규식 중 하나와 일치하는 경우 디렉토리 탭에서 "
+"<strong>기본 상태</strong>가 제외됨으로 설정됩니다.<br>수집 된 각 파일에 대"
+"해 완전히 무시할지 여부를 결정하기 위해 두 가지 테스트가 수행됩니다."
+"<br><li>1. 경로 구분자가없는 정규식은 파일 이름과 만 비교됩니다.</li>\n"
+"<li>2. 경로 구분자가 하나 이상 포함 된 정규식은 파일의 전체 경로와 비교됩니"
+"다.</li><br>\n"
+"예 : \"내 그림\"디렉토리에서만 .PNG 파일을 필터링하려는 경우 :<br><code>.*내"
+"\\s그림\\\\.*\\.png</code><br><br>테스트 필드에 가짜 경로를 붙여 넣은 후 "
+"\"test string\"버튼으로 정규 표현식을 테스트 할 수 있습니다.<br><code>C:\\"
+"\\사용자\\내 그림\\test.png</code><br><br>\n"
+"일치하는 정규 표현식이 강조 표시됩니다.<br>강조 표시가 하나 이상있는 경우 검"
+"사하는 동안 테스트 된 경로 또는 파일 이름이 무시됩니다.<br><br>마침표 '.'로 "
+"시작하는 디렉토리 및 파일 기본적으로 필터링됩니다.<br><br>"
 
 #: qt\app.py:256
 msgid "Results"
@@ -958,7 +1016,9 @@ msgstr "캐시 제거"
 msgid ""
 "Do you really want to clear the cache? This will remove all cached file "
 "hashes and picture analysis."
-msgstr "캐시를 제거하시겠습니까? 캐시에는 파일 해시 및 이미지 분석 결과가 포함되어 있습니다."
+msgstr ""
+"캐시를 제거하시겠습니까? 캐시에는 파일 해시 및 이미지 분석 결과가 포함되어 있"
+"습니다."
 
 #: qt\app.py:299
 msgid "Cache cleared."
@@ -977,6 +1037,7 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr "최적화를 위해 스캔 프로파일 작업과 로그를 저장합니다."
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr "로그 저장 경로: <a href=\"{}\">{}</a>"
 
@@ -985,10 +1046,12 @@ msgid "Debug"
 msgstr "디버그"
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "{} 에 대한정보"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "버전 {}"
 
@@ -1005,6 +1068,7 @@ msgid "No update available."
 msgstr "새 업데이트가 없습니다."
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
 msgstr "새 버전 {}이 있습니다. 다운로드: <a href=\"{}\">링크</a>"
 
@@ -1018,21 +1082,32 @@ msgstr "예상치 못한 문제가 발생했습니다. 오류 보고를 추천�
 
 #: qt\error_report_dialog.py:60
 msgid ""
-"Error reports should be reported as GitHub issues. You can copy the error traceback above and paste it in a new issue.\n"
+"Error reports should be reported as GitHub issues. You can copy the error "
+"traceback above and paste it in a new issue.\n"
 "\n"
-"Please make sure to run a search for any already existing issues beforehand. Also make sure to test the very latest version available from the repository, since the bug you are experiencing might have already been patched.\n"
+"Please make sure to run a search for any already existing issues beforehand. "
+"Also make sure to test the very latest version available from the "
+"repository, since the bug you are experiencing might have already been "
+"patched.\n"
 "\n"
-"What usually really helps is if you add a description of how you got the error. Thanks!\n"
+"What usually really helps is if you add a description of how you got the "
+"error. Thanks!\n"
 "\n"
-"Although the application should continue to run after this error, it may be in an unstable state, so it is recommended that you restart the application."
+"Although the application should continue to run after this error, it may be "
+"in an unstable state, so it is recommended that you restart the application."
 msgstr ""
-"오류 보고서는 GitHub 문제로보고해야합니다. 위의 오류 추적을 복사하여 새 문제에 붙여 넣을 수 있습니다.\n"
+"오류 보고서는 GitHub 문제로보고해야합니다. 위의 오류 추적을 복사하여 새 문제"
+"에 붙여 넣을 수 있습니다.\n"
 "\n"
-"이미 존재하는 문제에 대해 사전에 검색을 실행하십시오. 또한 경험하고있는 버그가 이미 패치되었을 수 있으므로 저장소에서 사용 가능한 최신 버전을 테스트해야합니다.\n"
+"이미 존재하는 문제에 대해 사전에 검색을 실행하십시오. 또한 경험하고있는 버그"
+"가 이미 패치되었을 수 있으므로 저장소에서 사용 가능한 최신 버전을 테스트해야"
+"합니다.\n"
 "\n"
-"일반적으로 실제로 도움이되는 것은 오류가 발생한 방법에 대한 설명을 추가하는 것입니다. 감사!\n"
+"일반적으로 실제로 도움이되는 것은 오류가 발생한 방법에 대한 설명을 추가하는 "
+"것입니다. 감사!\n"
 "\n"
-"이 오류 후에도 응용 프로그램이 계속 실행되어야하지만 불안정한 상태 일 수 있으므로 응용 프로그램을 다시 시작하는 것이 좋습니다."
+"이 오류 후에도 응용 프로그램이 계속 실행되어야하지만 불안정한 상태 일 수 있으"
+"므로 응용 프로그램을 다시 시작하는 것이 좋습니다."
 
 #: qt\error_report_dialog.py:80
 msgid "Go to GitHub"
@@ -1146,9 +1221,23 @@ msgstr ""
 
 #: qt\exclude_list_dialog.py:161
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>Example: if you want to "
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
 
 #: qt\pe\preferences_dialog.py:24

@@ -46,12 +46,6 @@ def parse_args():
         help="Generate the help .pot template and merge it into help .po files.",
     )
     parser.add_option(
-        "--normpo",
-        action="store_true",
-        dest="normpo",
-        help="Normalize all PO files (do this before commit).",
-    )
-    parser.add_option(
         "--modules",
         action="store_true",
         dest="modules",
@@ -150,15 +144,6 @@ def build_mergepot():
     loc.merge_pots_into_pos("locale")
 
 
-def build_normpo():
-    from dupeguru.hscommon import loc
-
-    loc.normalize_all_pos("locale")
-    help_locale = Path("help", "locale")
-    if help_locale.exists():
-        loc.normalize_all_pos(str(help_locale))
-
-
 def doc_occurrence_is_translatable(path: str) -> bool:
     normalized = path.replace("\\", "/").lower()
     if DOC_SOURCE_PREFIX not in normalized:
@@ -182,7 +167,6 @@ def filtered_doc_pot(potpath: Path):
     sourcepot = polib.pofile(str(potpath))
     filtered = polib.POFile()
     filtered.metadata = dict(sourcepot.metadata)
-    filtered.metadata["Report-Msgid-Bugs-To"] = "https://github.com/arsenetar/dupeguru/issues"
     for source_entry in sourcepot:
         occurrences = [
             (normalize_doc_occurrence_path(occurrence[0]), occurrence[1])
@@ -214,8 +198,9 @@ def new_doc_po(language: str, pot):
 
 
 def build_updatedocpot():
-    import polib
     from sphinx.cmd.build import build_main as sphinx_build
+
+    from dupeguru.hscommon import loc
 
     prepare_help()
     extraction_path = Path("build", "help-pot")
@@ -237,6 +222,7 @@ def build_updatedocpot():
         raise RuntimeError("Sphinx gettext extraction failed")
     extracted_pot = extraction_path.joinpath(f"{DOC_GETTEXT_DOMAIN}.pot")
     pot = filtered_doc_pot(extracted_pot)
+    loc.set_pot_header(pot, DOC_GETTEXT_DOMAIN)
     locale_root = Path("help", "locale")
     locale_root.mkdir(parents=True, exist_ok=True)
     final_pot_path = locale_root.joinpath(f"{DOC_GETTEXT_DOMAIN}.pot")
@@ -250,12 +236,9 @@ def build_updatedocpot():
         language_dir = locale_root.joinpath(language, "LC_MESSAGES")
         language_dir.mkdir(parents=True, exist_ok=True)
         po_path = language_dir.joinpath(f"{DOC_GETTEXT_DOMAIN}.po")
-        if po_path.exists():
-            po = polib.pofile(str(po_path))
-        else:
-            po = new_doc_po(language, pot)
-        po.merge(pot)
-        po.save(str(po_path))
+        if not po_path.exists():
+            new_doc_po(language, pot).save(str(po_path))
+    loc.merge_pots_into_pos(str(locale_root))
     print(f"Updated {final_pot_path} and {len(languages)} help translation catalogs")
 
 
@@ -301,8 +284,6 @@ def main():
         build_mergepot()
     elif options.updatedocpot:
         build_updatedocpot()
-    elif options.normpo:
-        build_normpo()
     elif options.modules:
         build_pe_modules()
     else:

@@ -5,12 +5,17 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
 "Last-Translator: IlluminatiWave, 2022\n"
-"Language-Team: Spanish (https://app.transifex.com/voltaicideas/teams/116153/es/)\n"
+"Language-Team: Spanish <https://hosted.weblate.org/projects/dupeguru/core/es/"
+">\n"
 "Language: es\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
 
 #: dupeguru/core/app.py:45
 msgid "There are no marked duplicates. Nothing has been done."
@@ -19,6 +24,12 @@ msgstr "No hay duplicados marcados. No se ha hecho nada."
 #: dupeguru/core/app.py:46
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "No hay duplicados seleccionados. No se ha hecho nada."
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
 
 #: dupeguru/core/app.py:48
 msgid ""
@@ -62,8 +73,7 @@ msgstr "No se han encontrado duplicados."
 
 #: dupeguru/core/app.py:432
 msgid "All marked files were copied successfully."
-msgstr ""
-"Todos los ficheros seleccionados han sido copiados satisfactoriamente."
+msgstr "Todos los ficheros seleccionados han sido copiados satisfactoriamente."
 
 #: dupeguru/core/app.py:434
 msgid "All marked files were moved successfully."
@@ -78,18 +88,29 @@ msgid "All marked files were successfully sent to Trash."
 msgstr "Todo los ficheros marcados se han enviado a la papelera exitosamente."
 
 #: dupeguru/core/app.py:450
+#, python-brace-format
 msgid "Could not load file: {}"
 msgstr "No se pudo cargar el archivo: {}"
 
 #: dupeguru/core/app.py:507
+#, python-brace-format
 msgid "'{}' already is in the list."
 msgstr "'{}' ya está en la lista."
 
+#: dupeguru/core/app.py:510
+#, python-brace-format
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
+#, python-brace-format
 msgid "'{}' does not exist."
 msgstr "'{}' no existe."
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
+#, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
@@ -97,59 +118,72 @@ msgstr ""
 "Todas las %d coincidencias seleccionadas van a ser ignoradas en las "
 "subsiguientes exploraciones. ¿Continuar?"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "Seleccione un directorio donde desee copiar los archivos marcados"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "Seleccione un directorio al que desee mover los archivos marcados"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "Seleccionar un destino para el CSV seleccionado"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
+#, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "No se pudo escribir en el archivo: {}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "No hay comandos configurados. Establézcalos en sus preferencias."
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:688
+#, python-brace-format
+msgid "Could not run custom command: {}"
+msgstr ""
+
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
+#, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Está a punto de eliminar %d ficheros de resultados. ¿Continuar?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
+#, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} grupos de duplicados han sido cambiados por la re-priorización."
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "Las carpetas seleccionadas no contienen ficheros para explorar."
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "Recopilando ficheros a explorar"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
+#, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d descartados)"
 
 #: dupeguru/core/directories.py:263
+#, python-brace-format
 msgid "Collected {} files to scan"
 msgstr "{} ficheros recopilados para explorar"
 
 #: dupeguru/core/directories.py:279
+#, python-brace-format
 msgid "Collected {} folders to scan"
 msgstr "{} carpetas recopiladas para explorar"
 
 #: dupeguru/core/engine.py:24
+#, python-format
 msgid "%d matches found from %d groups"
 msgstr "%d coincidencias encontradas en %d grupos"
 
 #: dupeguru/core/gui/deletion_options.py:71
+#, python-brace-format
 msgid "You are sending {} file(s) to the Trash."
 msgstr "Enviando {} fichero(s) a la Papelera"
 
@@ -158,6 +192,7 @@ msgid "Regular Expressions"
 msgstr "Expresiones regulares"
 
 #: dupeguru/core/gui/ignore_list_dialog.py:25
+#, python-format
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr ""
 "¿Desea realmente eliminar todos los %d elementos de la lista de exclusión?"
@@ -184,10 +219,12 @@ msgid "Contents"
 msgstr "Contenido"
 
 #: dupeguru/core/pe/matchblock.py:62
+#, python-format
 msgid "Analyzed %d/%d pictures"
 msgstr "Analizadas %d/%d imágenes"
 
 #: dupeguru/core/pe/matchblock.py:185
+#, python-format
 msgid "Performed %d/%d chunk matches"
 msgstr "Realizado %d/%d trozos coincidentes"
 
@@ -196,10 +233,12 @@ msgid "Preparing for matching"
 msgstr "Preparando para coincidencias"
 
 #: dupeguru/core/pe/matchblock.py:251
+#, python-format
 msgid "Verified %d/%d matches"
 msgstr "Verificadas %d/%d coincidencias"
 
 #: dupeguru/core/pe/matchexif.py:18
+#, python-format
 msgid "Read EXIF of %d/%d pictures"
 msgstr "Leído EXIF de %d/%d imágenes"
 
@@ -227,6 +266,14 @@ msgstr "El más largo"
 msgid "Shortest"
 msgstr "El más corto"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "El más alto"
@@ -244,14 +291,17 @@ msgid "Oldest"
 msgstr "El más antiguo"
 
 #: dupeguru/core/results.py:143
+#, python-format
 msgid "%d / %d (%s / %s) duplicates marked."
 msgstr "%d / %d (%s / %s) duplicados marcados."
 
 #: dupeguru/core/results.py:150
+#, python-format
 msgid " filter: %s"
 msgstr "filtro: %s"
 
 #: dupeguru/core/scanner.py:111
+#, python-format
 msgid "Read metadata of %d/%d files"
 msgstr "Leyendo metadatos de %d/%d ficheros"
 
@@ -262,27 +312,3 @@ msgstr "¡Casi termino! Jugando con los resultados..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Carpetas"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

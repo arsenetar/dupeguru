@@ -3,11 +3,16 @@
 #
 msgid ""
 msgstr ""
-"Last-Translator: Yaya - Nurul Azeera Hidayah @ Muhammad Nur Hidayat Yasuyoshi (MNH48) <admin@mnh48.moe>, 2021\n"
-"Language-Team: Malay (https://app.transifex.com/voltaicideas/teams/116153/ms/)\n"
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
+"Last-Translator: Yaya - Nurul Azeera Hidayah @ Muhammad Nur Hidayat "
+"Yasuyoshi (MNH48) <admin@mnh48.moe>, 2021\n"
+"Language-Team: Malay <https://hosted.weblate.org/projects/dupeguru/core/ms/"
+">\n"
 "Language: ms\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: dupeguru/core/app.py:45
@@ -17,6 +22,12 @@ msgstr "Tiada duplikasi yang ditandai. Tiada apa yang dilakukan."
 #: dupeguru/core/app.py:46
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "Tiada duplikasi yang dipilih. Tiada apa yang dilakukan."
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
 
 #: dupeguru/core/app.py:48
 msgid ""
@@ -76,18 +87,29 @@ msgid "All marked files were successfully sent to Trash."
 msgstr "Semua fail yang ditandai telah berjaya dihantar ke Tong Sampah."
 
 #: dupeguru/core/app.py:450
+#, python-brace-format
 msgid "Could not load file: {}"
 msgstr "Tidak mampu memuatkan fail: {}"
 
 #: dupeguru/core/app.py:507
+#, python-brace-format
 msgid "'{}' already is in the list."
 msgstr "'{}' sudah ada dalam senarai."
 
+#: dupeguru/core/app.py:510
+#, python-brace-format
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
+#, python-brace-format
 msgid "'{}' does not exist."
 msgstr "'{}' tidak wujud."
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
+#, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
@@ -95,61 +117,74 @@ msgstr ""
 "Kesemua %d padanan yang dipilih akan diabaikan dalam semua imbasan "
 "terkemudian. Ingin teruskan?"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "Pilih direktori dituju untuk salin fail yang ditandai"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "Pilih direktori dituju untuk pindah fail yang ditandai"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "Pilih tempat tujuan untuk eksport CSV anda"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
+#, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "Tidak mampu menulis ke fail: {}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Anda tidak ada perintah tersuai ditetapkan. Tetapkannya melalui menu "
 "keutamaan anda."
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:688
+#, python-brace-format
+msgid "Could not run custom command: {}"
+msgstr ""
+
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
+#, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Anda bakal mengalih keluar %d fail dari keputusan. Ingin teruskan?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
+#, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} kumpulan duplikasi telah diubah oleh pengutamaan semula."
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "Direktori yang dipilih tidak mempunyai fail yang boleh diimbas."
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "Mengumpulkan fail untuk diimbas"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
+#, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d dibuang)"
 
 #: dupeguru/core/directories.py:263
+#, python-brace-format
 msgid "Collected {} files to scan"
 msgstr "{} fail dikumpulkan untuk diimbas"
 
 #: dupeguru/core/directories.py:279
+#, python-brace-format
 msgid "Collected {} folders to scan"
 msgstr "{} folder dikumpulkan untuk diimbas"
 
 #: dupeguru/core/engine.py:24
+#, python-format
 msgid "%d matches found from %d groups"
 msgstr "%d padanan dijumpai dari %d kumpulan"
 
 #: dupeguru/core/gui/deletion_options.py:71
+#, python-brace-format
 msgid "You are sending {} file(s) to the Trash."
 msgstr "Anda menghantar {} fail ke Tong Sampah."
 
@@ -158,6 +193,7 @@ msgid "Regular Expressions"
 msgstr "Ungkapan Nalar"
 
 #: dupeguru/core/gui/ignore_list_dialog.py:25
+#, python-format
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr ""
 "Adakah anda pasti anda ingin alih keluar kesemua %d item dari senarai abai?"
@@ -184,10 +220,12 @@ msgid "Contents"
 msgstr "Kandungan"
 
 #: dupeguru/core/pe/matchblock.py:62
+#, python-format
 msgid "Analyzed %d/%d pictures"
 msgstr "%d / %d gambar dianalisis"
 
 #: dupeguru/core/pe/matchblock.py:185
+#, python-format
 msgid "Performed %d/%d chunk matches"
 msgstr "%d / %d padanan ketulan dilaksanakan"
 
@@ -196,10 +234,12 @@ msgid "Preparing for matching"
 msgstr "Membuat persediaan untuk pemadanan"
 
 #: dupeguru/core/pe/matchblock.py:251
+#, python-format
 msgid "Verified %d/%d matches"
 msgstr "%d / %d padanan disahkan"
 
 #: dupeguru/core/pe/matchexif.py:18
+#, python-format
 msgid "Read EXIF of %d/%d pictures"
 msgstr "EXIF bagi %d / %d gambar dibaca"
 
@@ -227,6 +267,14 @@ msgstr "Terpanjang"
 msgid "Shortest"
 msgstr "Terpendek"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Tertinggi"
@@ -244,14 +292,17 @@ msgid "Oldest"
 msgstr "Terlama"
 
 #: dupeguru/core/results.py:143
+#, python-format
 msgid "%d / %d (%s / %s) duplicates marked."
 msgstr "%d / %d (%s / %s) duplikasi ditandai."
 
 #: dupeguru/core/results.py:150
+#, python-format
 msgid " filter: %s"
 msgstr "penapis: %s"
 
 #: dupeguru/core/scanner.py:111
+#, python-format
 msgid "Read metadata of %d/%d files"
 msgstr "Metadata bagi %d / %d gambar dibaca"
 
@@ -262,27 +313,3 @@ msgstr "Hampir selesai! Menyusun keputusan..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Folder"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

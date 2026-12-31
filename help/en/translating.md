@@ -9,14 +9,14 @@ The application and the help manual are translated separately. You can work on e
 
 ## Application strings
 
-Use the [dupeGuru project on Transifex] to translate in your browser. If you prefer to work in a
+Use the [dupeGuru project on Hosted Weblate] to translate in your browser. If you prefer to work in a
 local checkout, edit the relevant PO files and submit them in a pull request. Mention any overlap
-with work on Transifex so reviewers can avoid overwriting another translator's changes.
+with work on Weblate so reviewers can avoid overwriting another translator's changes.
 
 The repository has one `locale/` tree. Its `columns.pot`, `core.pot`, and `ui.pot` templates
 contain the English source strings for results columns, core messages, and the interface,
 respectively. The matching translations are in `locale/<lang>/LC_MESSAGES/`, as `columns.po`,
-`core.po`, and `ui.po`. The repository's `.tx/config` maps these files to the Transifex resources.
+`core.po`, and `ui.po`.
 
 Save PO files as UTF-8. Leave the English `msgid` unchanged and put the translation in `msgstr`.
 For example:
@@ -67,7 +67,7 @@ strings into all PO catalogs with `python build.py --updatedocpot`. For a new ma
 create `help/locale/<lang>/LC_MESSAGES/dupeguru-help.po` from the template, then coordinate the
 language navigation update with the maintainers.
 
-[dupeGuru project on Transifex]: https://explore.transifex.com/voltaicideas/dupeguru-1/
+[dupeGuru project on Hosted Weblate]: https://hosted.weblate.org/projects/dupeguru/
 [README]: https://github.com/arsenetar/dupeguru#how-to-build-dupeguru-from-source
 [dupeguru/hscommon/trans.py]: https://github.com/arsenetar/dupeguru/blob/master/dupeguru/hscommon/trans.py
 [dupeguru/qt/preferences.py]: https://github.com/arsenetar/dupeguru/blob/master/dupeguru/qt/preferences.py

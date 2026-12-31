@@ -159,6 +159,7 @@ class ExcludeListDialog(QDialog):
 
     def display_help_message(self):
         self.app.show_message(
+            # xgettext: safe-html
             tr(
                 """\
 These (case sensitive) python regular expressions will filter out files during scans.<br>\

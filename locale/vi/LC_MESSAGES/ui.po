@@ -4,11 +4,15 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
 "Last-Translator: Andrew Senetar <arsenetar@gmail.com>, 2023\n"
-"Language-Team: Vietnamese (https://app.transifex.com/voltaicideas/teams/116153/vi/)\n"
+"Language-Team: Vietnamese <https://hosted.weblate.org/projects/dupeguru/ui/"
+"vi/>\n"
 "Language: vi\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: qt/app.py:81
@@ -52,6 +56,7 @@ msgid "Picture cache cleared."
 msgstr "Đã dọn dẹp bộ nhớ đệm xử lý hình ảnh."
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "{} tập tin (*.{})"
 
@@ -92,8 +97,8 @@ msgid ""
 "Instead of sending files to trash, delete them directly. This option is "
 "usually used as a workaround when the normal deletion method doesn't work."
 msgstr ""
-"Thay vì gửi các tập tin vào Thùng Rác thì bạn có thể xóa trực tiếp. Tùy chọn"
-" này thường được dùng trong các môi trường làm việc nơi mà các tác dụng xóa "
+"Thay vì gửi các tập tin vào Thùng Rác thì bạn có thể xóa trực tiếp. Tùy chọn "
+"này thường được dùng trong các môi trường làm việc nơi mà các tác dụng xóa "
 "những tập tin theo cách thông thường không được áp dụng."
 
 #: qt/deletion_options.py:59 cocoa/en.lproj/Localizable.strings:0
@@ -213,8 +218,7 @@ msgstr "Bắt đầu quá trình quét mới"
 
 #: qt/directories_dialog.py:279 cocoa/en.lproj/Localizable.strings:0
 msgid "You have unsaved results, do you really want to continue?"
-msgstr ""
-"Bạn vẫn chưa lưu các kết quả vừa quét, bạn có muốn tiếp tục hay không?"
+msgstr "Bạn vẫn chưa lưu các kết quả vừa quét, bạn có muốn tiếp tục hay không?"
 
 #: qt/directories_model.py:23 cocoa/en.lproj/Localizable.strings:0
 msgid "Name"
@@ -245,8 +249,8 @@ msgstr "Dọn dẹp"
 msgid "Close"
 msgstr "Đóng lại"
 
-#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24
-#: qt/result_window.py:56 qt/result_window.py:192 qt/se/details_dialog.py:18
+#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24 qt/result_window.py:56
+#: qt/result_window.py:192 qt/se/details_dialog.py:18
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details"
 msgstr "Chi tiết"
@@ -361,8 +365,7 @@ msgstr "Lệnh tùy chọn (đối số: %d cho trùng nhau, %r cho tham số):"
 #: qt/preferences_dialog.py:174
 msgid "dupeGuru has to restart for language changes to take effect."
 msgstr ""
-"dupeGure phải khởi động lại để việc thay đổi ngôn ngữ giao diện được áp "
-"dụng."
+"dupeGure phải khởi động lại để việc thay đổi ngôn ngữ giao diện được áp dụng."
 
 #: qt/prioritize_dialog.py:75 cocoa/en.lproj/Localizable.strings:0
 msgid "Re-Prioritize duplicates"
@@ -370,12 +373,12 @@ msgstr "Tái-Ưu tiên phần trùng nhau"
 
 #: qt/prioritize_dialog.py:79 cocoa/en.lproj/Localizable.strings:0
 msgid ""
-"Add criteria to the right box and click OK to send the dupes that correspond"
-" the best to these criteria to their respective group's reference position. "
+"Add criteria to the right box and click OK to send the dupes that correspond "
+"the best to these criteria to their respective group's reference position. "
 "Read the help file for more information."
 msgstr ""
-"Add criteria to the right box and click OK to send the dupes that correspond"
-" the best to these criteria to their respective group's reference position. "
+"Add criteria to the right box and click OK to send the dupes that correspond "
+"the best to these criteria to their respective group's reference position. "
 "Read the help file for more information."
 
 #: qt/problem_dialog.py:33 cocoa/en.lproj/Localizable.strings:0
@@ -498,6 +501,7 @@ msgid "Reset to Defaults"
 msgstr "Thiết đặt lại về mặc định"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} Kết quả"
 
@@ -787,15 +791,41 @@ msgstr "Nhập đường dẫn hệ thống tệp hoặc tên tệp tại đây.
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happen to match one of the regular expressions.<br>For each file collected two tests are perfomed on each of them to determine whether or not to filter them out:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with no path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the test string feature by pasting a fake path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happen to match "
+"one of the regular expressions.<br>For each file collected two tests are "
+"perfomed on each of them to determine whether or not to filter them out:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with no path separator in them will be compared "
+"to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the test string feature by pasting a fake "
+"path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
-"Các biểu thức chính quy python (phân biệt chữ hoa chữ thường) này sẽ lọc ra các tệp trong quá trình quét.<br>Các thư mục cũng sẽ có <strong>trạng thái mặc định</strong> được đặt thành \"Bị loại trừ\" trong tab \"Thư mục\" nếu tên của chúng khớp với một trong các biểu thức chính quy đã chọn.<br>Đối với mỗi tệp được thu thập, hai bài kiểm tra được thực hiện để xác định xem có bỏ qua hoàn toàn tệp đó hay không:<br><li>1. Biểu thức chính quy không có dấu phân tách đường dẫn sẽ chỉ được so sánh với tên tệp.</li>\n"
-"<li>2. Biểu thức chính quy có ít nhất một dấu phân cách đường dẫn sẽ được so sánh với đường dẫn đầy đủ đến tệp.</li><br>\n"
-"Ví dụ: nếu bạn chỉ muốn lọc các tệp PNG từ thư mục \"Ảnh của tôi\":<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>Bạn có thể kiểm tra biểu thức chính quy bằng nút \"chuỗi kiểm tra\" sau khi dán đường dẫn giả vào trường kiểm tra:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Các cụm từ thông dụng phù hợp sẽ được đánh dấu.<br>Nếu có ít nhất một điểm đánh dấu, đường dẫn hoặc tên tệp được kiểm tra sẽ bị bỏ qua trong quá trình quét.<br><br>Các thư mục và tệp bắt đầu bằng dấu chấm '.' được lọc ra theo mặc định.<br><br>"
+"Các biểu thức chính quy python (phân biệt chữ hoa chữ thường) này sẽ lọc ra "
+"các tệp trong quá trình quét.<br>Các thư mục cũng sẽ có <strong>trạng thái "
+"mặc định</strong> được đặt thành \"Bị loại trừ\" trong tab \"Thư mục\" nếu "
+"tên của chúng khớp với một trong các biểu thức chính quy đã chọn.<br>Đối với "
+"mỗi tệp được thu thập, hai bài kiểm tra được thực hiện để xác định xem có bỏ "
+"qua hoàn toàn tệp đó hay không:<br><li>1. Biểu thức chính quy không có dấu "
+"phân tách đường dẫn sẽ chỉ được so sánh với tên tệp.</li>\n"
+"<li>2. Biểu thức chính quy có ít nhất một dấu phân cách đường dẫn sẽ được so "
+"sánh với đường dẫn đầy đủ đến tệp.</li><br>\n"
+"Ví dụ: nếu bạn chỉ muốn lọc các tệp PNG từ thư mục \"Ảnh của tôi\":"
+"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>Bạn có thể kiểm tra biểu "
+"thức chính quy bằng nút \"chuỗi kiểm tra\" sau khi dán đường dẫn giả vào "
+"trường kiểm tra:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Các cụm từ thông dụng phù hợp sẽ được đánh dấu.<br>Nếu có ít nhất một điểm "
+"đánh dấu, đường dẫn hoặc tên tệp được kiểm tra sẽ bị bỏ qua trong quá trình "
+"quét.<br><br>Các thư mục và tệp bắt đầu bằng dấu chấm '.' được lọc ra theo "
+"mặc định.<br><br>"
 
 #: qt\exclude_list_table.py:36
 msgid "Compilation error: "
@@ -911,15 +941,42 @@ msgstr "Hiển thị thanh tab"
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the \"test string\" button after pasting a "
+"fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</"
+"code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
-"Các biểu thức chính quy python (phân biệt chữ hoa chữ thường) này sẽ lọc ra các tệp trong quá trình quét.<br>Các thư mục cũng sẽ có <strong>trạng thái mặc định</strong> được đặt thành \"Bị loại trừ\" trong tab \"Thư mục\" nếu tên của chúng khớp với một trong các biểu thức chính quy đã chọn.<br>Đối với mỗi tệp được thu thập, hai bài kiểm tra được thực hiện để xác định xem có bỏ qua hoàn toàn tệp đó hay không:<br><li>1. Biểu thức chính quy không có dấu phân tách đường dẫn sẽ chỉ được so sánh với tên tệp.</li>\n"
-"<li>2. Biểu thức chính quy có ít nhất một dấu phân cách đường dẫn sẽ được so sánh với đường dẫn đầy đủ đến tệp.</li><br>\n"
-"Ví dụ: nếu bạn chỉ muốn lọc các tệp PNG từ thư mục \"Ảnh của tôi\":<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>Bạn có thể kiểm tra biểu thức chính quy bằng nút \"chuỗi kiểm tra\" sau khi dán đường dẫn giả vào trường kiểm tra:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Các cụm từ thông dụng phù hợp sẽ được đánh dấu.<br>Nếu có ít nhất một điểm đánh dấu, đường dẫn hoặc tên tệp được kiểm tra sẽ bị bỏ qua trong quá trình quét.<br><br>Các thư mục và tệp bắt đầu bằng dấu chấm '.' được lọc ra theo mặc định.<br><br>"
+"Các biểu thức chính quy python (phân biệt chữ hoa chữ thường) này sẽ lọc ra "
+"các tệp trong quá trình quét.<br>Các thư mục cũng sẽ có <strong>trạng thái "
+"mặc định</strong> được đặt thành \"Bị loại trừ\" trong tab \"Thư mục\" nếu "
+"tên của chúng khớp với một trong các biểu thức chính quy đã chọn.<br>Đối với "
+"mỗi tệp được thu thập, hai bài kiểm tra được thực hiện để xác định xem có bỏ "
+"qua hoàn toàn tệp đó hay không:<br><li>1. Biểu thức chính quy không có dấu "
+"phân tách đường dẫn sẽ chỉ được so sánh với tên tệp.</li>\n"
+"<li>2. Biểu thức chính quy có ít nhất một dấu phân cách đường dẫn sẽ được so "
+"sánh với đường dẫn đầy đủ đến tệp.</li><br>\n"
+"Ví dụ: nếu bạn chỉ muốn lọc các tệp PNG từ thư mục \"Ảnh của tôi\":"
+"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>Bạn có thể kiểm tra biểu "
+"thức chính quy bằng nút \"chuỗi kiểm tra\" sau khi dán đường dẫn giả vào "
+"trường kiểm tra:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Các cụm từ thông dụng phù hợp sẽ được đánh dấu.<br>Nếu có ít nhất một điểm "
+"đánh dấu, đường dẫn hoặc tên tệp được kiểm tra sẽ bị bỏ qua trong quá trình "
+"quét.<br><br>Các thư mục và tệp bắt đầu bằng dấu chấm '.' được lọc ra theo "
+"mặc định.<br><br>"
 
 #: qt\app.py:256
 msgid "Results"
@@ -994,6 +1051,7 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr ""
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr ""
 
@@ -1002,10 +1060,12 @@ msgid "Debug"
 msgstr ""
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "Về {}"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "Phiên bản {}"
 
@@ -1022,6 +1082,7 @@ msgid "No update available."
 msgstr ""
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
 msgstr ""
 
@@ -1035,21 +1096,32 @@ msgstr "Đã xảy ra lỗi. Làm thế nào về việc báo cáo lỗi?"
 
 #: qt\error_report_dialog.py:60
 msgid ""
-"Error reports should be reported as GitHub issues. You can copy the error traceback above and paste it in a new issue.\n"
+"Error reports should be reported as GitHub issues. You can copy the error "
+"traceback above and paste it in a new issue.\n"
 "\n"
-"Please make sure to run a search for any already existing issues beforehand. Also make sure to test the very latest version available from the repository, since the bug you are experiencing might have already been patched.\n"
+"Please make sure to run a search for any already existing issues beforehand. "
+"Also make sure to test the very latest version available from the "
+"repository, since the bug you are experiencing might have already been "
+"patched.\n"
 "\n"
-"What usually really helps is if you add a description of how you got the error. Thanks!\n"
+"What usually really helps is if you add a description of how you got the "
+"error. Thanks!\n"
 "\n"
-"Although the application should continue to run after this error, it may be in an unstable state, so it is recommended that you restart the application."
+"Although the application should continue to run after this error, it may be "
+"in an unstable state, so it is recommended that you restart the application."
 msgstr ""
-"Các báo cáo lỗi phải được báo cáo dưới dạng sự cố GitHub. Bạn có thể sao chép các traceback lỗi trên và dán nó vào một vấn đề mới.\n"
+"Các báo cáo lỗi phải được báo cáo dưới dạng sự cố GitHub. Bạn có thể sao "
+"chép các traceback lỗi trên và dán nó vào một vấn đề mới.\n"
 "\n"
-"Vui lòng đảm bảo chạy tìm kiếm bất kỳ vấn đề nào đã tồn tại trước đó. Ngoài ra, hãy đảm bảo kiểm tra phiên bản mới nhất có sẵn từ kho lưu trữ, vì lỗi bạn đang gặp phải có thể đã được vá.\n"
+"Vui lòng đảm bảo chạy tìm kiếm bất kỳ vấn đề nào đã tồn tại trước đó. Ngoài "
+"ra, hãy đảm bảo kiểm tra phiên bản mới nhất có sẵn từ kho lưu trữ, vì lỗi "
+"bạn đang gặp phải có thể đã được vá.\n"
 "\n"
-"Điều thường thực sự hữu ích là nếu bạn thêm mô tả về cách bạn gặp lỗi. Cảm ơn!\n"
+"Điều thường thực sự hữu ích là nếu bạn thêm mô tả về cách bạn gặp lỗi. Cảm "
+"ơn!\n"
 "\n"
-"Mặc dù ứng dụng sẽ tiếp tục chạy sau lỗi này, nhưng nó có thể ở trạng thái không ổn định, vì vậy bạn nên khởi động lại ứng dụng."
+"Mặc dù ứng dụng sẽ tiếp tục chạy sau lỗi này, nhưng nó có thể ở trạng thái "
+"không ổn định, vì vậy bạn nên khởi động lại ứng dụng."
 
 #: qt\error_report_dialog.py:80
 msgid "Go to GitHub"
@@ -1163,9 +1235,23 @@ msgstr ""
 
 #: qt\exclude_list_dialog.py:161
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>Example: if you want to "
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
 
 #: qt\pe\preferences_dialog.py:24

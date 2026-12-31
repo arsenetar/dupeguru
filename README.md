@@ -7,7 +7,7 @@ a system. It is written mostly in Python 3 and uses [qt](https://www.qt.io/) for
 Still looking for additional help especially with regards to:
 * OSX maintenance: reproducing bugs, packaging verification.
 * Linux maintenance: reproducing bugs, maintaining PPA repository, Debian package, rpm package.
-* Translations: updating missing strings in the [dupeGuru project on Transifex](https://explore.transifex.com/voltaicideas/dupeguru-1/).
+* Translations: updating missing strings in the [dupeGuru project on Hosted Weblate](https://hosted.weblate.org/projects/dupeguru/).
 * Documentation: keeping it up-to-date.
 
 ## Contents of this folder
@@ -58,6 +58,28 @@ dupeGuru comes with a makefile that can be used to build and run:
     $ uv pip install -r pylock.toml
     $ python build.py
     $ python run.py
+
+### Updating application translation catalogs
+
+Run `python build.py --updatepot` after changing translatable strings. Weblate's
+gettext add-on merges POT updates into the target POs. Enable its **Remove
+obsolete strings** option to match the local workflow. To merge locally,
+install GNU gettext (`msgmerge` and
+`msgattrib`) and run `python build.py --mergepot`. This keeps fuzzy matches,
+previous msgids, source locations, and gettext's default 77-column wrapping.
+
+The POTs record Weblate's custom flags for rich text and custom-command tokens.
+GNU gettext does not copy these custom flags into bilingual target POs.
+Set them as additional source-string flags in Weblate to enable the checks
+for all target languages.
+
+### Updating help translation catalogs
+
+Run `python build.py --updatedocpot` with Sphinx and GNU gettext installed after
+changing help source text. This extracts the English sources in `help/en`,
+keeps the user manual and contributor pages in `help/locale/dupeguru-help.pot`,
+and merges the template into the help POs with the same gettext options as the
+application catalogs.
 
 ### Generating a Debian package
 Use a distribution with the build dependencies listed in `pkg/debian/control`,

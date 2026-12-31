@@ -7,11 +7,15 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
 "Last-Translator: Mèng yáo, 2023\n"
-"Language-Team: Chinese (China) (https://app.transifex.com/voltaicideas/teams/116153/zh_CN/)\n"
+"Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
+"projects/dupeguru/ui/zh_Hans/>\n"
 "Language: zh_CN\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: qt/app.py:81
@@ -53,6 +57,7 @@ msgid "Picture cache cleared."
 msgstr "图片缓存已清空。"
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "{} 文件 (*.{})"
 
@@ -90,7 +95,9 @@ msgstr "直接删除文件"
 msgid ""
 "Instead of sending files to trash, delete them directly. This option is "
 "usually used as a workaround when the normal deletion method doesn't work."
-msgstr "直接将文件删除，而不是将其移至回收站。此选项通常作为常规删除方法不起作用时的替代方案。"
+msgstr ""
+"直接将文件删除，而不是将其移至回收站。此选项通常作为常规删除方法不起作用时的"
+"替代方案。"
 
 #: qt/deletion_options.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Proceed"
@@ -240,8 +247,8 @@ msgstr "清除"
 msgid "Close"
 msgstr "关闭"
 
-#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24
-#: qt/result_window.py:56 qt/result_window.py:192 qt/se/details_dialog.py:18
+#: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24 qt/result_window.py:56
+#: qt/result_window.py:192 qt/se/details_dialog.py:18
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details"
 msgstr "详细信息"
@@ -363,10 +370,12 @@ msgstr "重新排列重复文件"
 
 #: qt/prioritize_dialog.py:79 cocoa/en.lproj/Localizable.strings:0
 msgid ""
-"Add criteria to the right box and click OK to send the dupes that correspond"
-" the best to these criteria to their respective group's reference position. "
+"Add criteria to the right box and click OK to send the dupes that correspond "
+"the best to these criteria to their respective group's reference position. "
 "Read the help file for more information."
-msgstr "在右侧的框内添加规则然后点击确定，以将最符合规则的文件置于组内源文件的位置。阅读帮助文件获取更多信息。"
+msgstr ""
+"在右侧的框内添加规则然后点击确定，以将最符合规则的文件置于组内源文件的位置。"
+"阅读帮助文件获取更多信息。"
 
 #: qt/problem_dialog.py:33 cocoa/en.lproj/Localizable.strings:0
 msgid "Problems!"
@@ -377,7 +386,9 @@ msgid ""
 "There were problems processing some (or all) of the files. The cause of "
 "these problems are described in the table below. Those files were not "
 "removed from your results."
-msgstr "在处理部分（或全部）文件时出现问题。产生问题的原因如下。这些文件没有从结果中移除。"
+msgstr ""
+"在处理部分（或全部）文件时出现问题。产生问题的原因如下。这些文件没有从结果中"
+"移除。"
 
 #: qt/problem_dialog.py:56
 msgid "Reveal Selected"
@@ -485,6 +496,7 @@ msgid "Reset to Defaults"
 msgstr "重置为默认值"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} 个结果"
 
@@ -774,15 +786,35 @@ msgstr "在此输入一个系统路径或者文件名..."
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happen to match one of the regular expressions.<br>For each file collected two tests are perfomed on each of them to determine whether or not to filter them out:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with no path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the test string feature by pasting a fake path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happen to match "
+"one of the regular expressions.<br>For each file collected two tests are "
+"perfomed on each of them to determine whether or not to filter them out:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with no path separator in them will be compared "
+"to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the test string feature by pasting a fake "
+"path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
-"这些（大小写敏感）的 python 正则表达式会在扫描过程中筛选文件。<br>如果目录的名称和某一个正则表达式匹配的话，它们的<strong>默认状态</strong>将为被设为排除状态。<br>每一个被采集的文件都会被进行两种不同的测试来决定它是否会被排除掉：<br><li>1. 没有路径分隔符的正则表达式只会和文件名作比较。</li>\n"
+"这些（大小写敏感）的 python 正则表达式会在扫描过程中筛选文件。<br>如果目录的"
+"名称和某一个正则表达式匹配的话，它们的<strong>默认状态</strong>将为被设为排除"
+"状态。<br>每一个被采集的文件都会被进行两种不同的测试来决定它是否会被排除掉："
+"<br><li>1. 没有路径分隔符的正则表达式只会和文件名作比较。</li>\n"
 "<li>2. 有路径分隔符的正则表达式，会和文件的完整路径作比较。</li><br>\n"
-"如：假如您想要仅从“我的图片”目录排除掉 .PNG 文件的话：<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>您可以使用测试字符串功能来测试正则表达式，只需要在其中粘贴一个假的路径：<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"匹配的正则表达式会被高亮。<br>假如至少有一个高亮的话，在扫描中这个路径将会被忽略。<br><br>以“.”开头的目录和文件默认就会被忽略。<br><br>"
+"如：假如您想要仅从“我的图片”目录排除掉 .PNG 文件的话：<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>您可以使用测试字符串功能来测试正则表"
+"达式，只需要在其中粘贴一个假的路径：<br><code>C:\\\\User\\My Pictures\\test."
+"png</code><br><br>\n"
+"匹配的正则表达式会被高亮。<br>假如至少有一个高亮的话，在扫描中这个路径将会被"
+"忽略。<br><br>以“.”开头的目录和文件默认就会被忽略。<br><br>"
 
 #: qt\exclude_list_table.py:36
 msgid "Compilation error: "
@@ -892,15 +924,39 @@ msgstr "显示标签栏"
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>\n"
-"Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>\n"
+"Example: if you want to filter out .PNG files from the \"My Pictures\" "
+"directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can "
+"test the regular expression with the \"test string\" button after pasting a "
+"fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</"
+"code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
-"这些 python 正则表达式（区分大小写）将在扫描期间过滤掉文件。<br>如果目录的名称恰好与某个选定的正则表达式匹配，则目录的<strong>默认状态</strong>也将在“目录”选项卡中设置为“已排除”。<br>对于收集的每个文件，将执行以下两个测试以确定是否完全忽略它：<br><li>1、没有路径分隔符的正则表达式将仅与文件名进行比较。</li>\n"
-"<li>2、包含至少一个路径分隔符的正则表达式将与文件的完整路径进行比较。</li><br>\n"
-"示例：如果只想从“我的图片”目录中过滤掉 .PNG 文件：<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>那么在测试框中粘贴如下虚拟路径后，可以使用“测试字符串”按钮测试正则表达式：<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"匹配的正则表达式将突出显示。<br>如果至少有一个突出显示，则在扫描过程中将忽略测试的路径或文件名。<br><br>默认情况下，以英文句点“.”开头的目录和文件将被过滤掉。<br><br>"
+"这些 python 正则表达式（区分大小写）将在扫描期间过滤掉文件。<br>如果目录的名"
+"称恰好与某个选定的正则表达式匹配，则目录的<strong>默认状态</strong>也将在“目"
+"录”选项卡中设置为“已排除”。<br>对于收集的每个文件，将执行以下两个测试以确定是"
+"否完全忽略它：<br><li>1、没有路径分隔符的正则表达式将仅与文件名进行比较。</"
+"li>\n"
+"<li>2、包含至少一个路径分隔符的正则表达式将与文件的完整路径进行比较。</"
+"li><br>\n"
+"示例：如果只想从“我的图片”目录中过滤掉 .PNG 文件：<br><code>.*My\\sPictures\\"
+"\\.*\\.png</code><br><br>那么在测试框中粘贴如下虚拟路径后，可以使用“测试字符"
+"串”按钮测试正则表达式：<br><code>C:\\\\User\\My Pictures\\test.png</"
+"code><br><br>\n"
+"匹配的正则表达式将突出显示。<br>如果至少有一个突出显示，则在扫描过程中将忽略"
+"测试的路径或文件名。<br><br>默认情况下，以英文句点“.”开头的目录和文件将被过滤"
+"掉。<br><br>"
 
 #: qt\app.py:256
 msgid "Results"
@@ -942,7 +998,9 @@ msgstr "使用操作系统原生对话窗口"
 msgid ""
 "For actions such as file/folder selection use the OS native dialogs.\n"
 "Some native dialogs have limited functionality."
-msgstr "使用操作系统原生对话窗口选择文件、文件夹。部分系统的原生对话窗口功能可能有限制。"
+msgstr ""
+"使用操作系统原生对话窗口选择文件、文件夹。部分系统的原生对话窗口功能可能有限"
+"制。"
 
 #: qt\se\preferences_dialog.py:68
 msgid "Ignore files larger than"
@@ -978,6 +1036,7 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr "将扫描操作保存为配置，并保存日志用于优化。"
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr "日志位于：<a href=\"{}\">{}</a>"
 
@@ -986,10 +1045,12 @@ msgid "Debug"
 msgstr "调试"
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "关于 {}"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "版本 {}"
 
@@ -1006,8 +1067,9 @@ msgid "No update available."
 msgstr "没有新版本。"
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
-msgstr "新版本 {} 可用，<a href=\"{}\">点这里</a>下载。"
+msgstr "新版本 {} 可用，<a href=\"{}\">点这里</a> 下载。"
 
 #: qt\error_report_dialog.py:50
 msgid "Error Report"
@@ -1019,21 +1081,32 @@ msgstr "发生错误，是否要报告错误？"
 
 #: qt\error_report_dialog.py:60
 msgid ""
-"Error reports should be reported as GitHub issues. You can copy the error traceback above and paste it in a new issue.\n"
+"Error reports should be reported as GitHub issues. You can copy the error "
+"traceback above and paste it in a new issue.\n"
 "\n"
-"Please make sure to run a search for any already existing issues beforehand. Also make sure to test the very latest version available from the repository, since the bug you are experiencing might have already been patched.\n"
+"Please make sure to run a search for any already existing issues beforehand. "
+"Also make sure to test the very latest version available from the "
+"repository, since the bug you are experiencing might have already been "
+"patched.\n"
 "\n"
-"What usually really helps is if you add a description of how you got the error. Thanks!\n"
+"What usually really helps is if you add a description of how you got the "
+"error. Thanks!\n"
 "\n"
-"Although the application should continue to run after this error, it may be in an unstable state, so it is recommended that you restart the application."
+"Although the application should continue to run after this error, it may be "
+"in an unstable state, so it is recommended that you restart the application."
 msgstr ""
-"错误报告应该以GitHub issue的形式进行提交。您可以把错误信息复制粘贴到新的issue中\n"
+"错误报告应该以GitHub issue的形式进行提交。您可以把错误信息复制粘贴到新的issue"
+"中\n"
 "\n"
-"在提交新issue前，请搜索已经存在的issue，以确保没有其他人已经报告了相同的错误。同时请确保使用仓库中的最新版进行测试，因为您所遇到的bug可能已经被最新版修复。\n"
+"在提交新issue前，请搜索已经存在的issue，以确保没有其他人已经报告了相同的错"
+"误。同时请确保使用仓库中的最新版进行测试，因为您所遇到的bug可能已经被最新版修"
+"复。\n"
 "\n"
-"如果您能详细描述一下错误发生时的具体情况，将会更好的帮助我们解决问题，谢谢！\n"
+"如果您能详细描述一下错误发生时的具体情况，将会更好的帮助我们解决问题，谢"
+"谢！\n"
 "\n"
-"虽然本程序在此错误后依然会继续运行，但是可能处于不稳定的状态，因此推荐重启本程序。"
+"虽然本程序在此错误后依然会继续运行，但是可能处于不稳定的状态，因此推荐重启本"
+"程序。"
 
 #: qt\error_report_dialog.py:80
 msgid "Go to GitHub"
@@ -1147,13 +1220,37 @@ msgstr "确定要取消吗？这将会导致所有进展都付诸东流。"
 
 #: qt\exclude_list_dialog.py:161
 msgid ""
-"These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
-"<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
+"These (case sensitive) python regular expressions will filter out files "
+"during scans.<br>Directores will also have their <strong>default state</"
+"strong> set to Excluded in the Directories tab if their name happens to "
+"match one of the selected regular expressions.<br>For each file collected, "
+"two tests are performed to determine whether or not to completely ignore it:"
+"<br><li>1. Regular expressions with no path separator in them will be "
+"compared to the file name only.</li>\n"
+"<li>2. Regular expressions with at least one path separator in them will be "
+"compared to the full path to the file.</li><br>Example: if you want to "
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Matching regular expressions will be highlighted.<br>If there is at least "
+"one highlight, the path or filename tested will be ignored during scans."
+"<br><br>Directories and files starting with a period '.' are filtered out by "
+"default.<br><br>"
 msgstr ""
-"这些 python 正则表达式（区分大小写）将在扫描期间过滤掉文件。<br>如果目录的名称恰好与某个选定的正则表达式匹配，则目录的<strong>默认状态</strong>也将在“目录”选项卡中设置为“已排除”。<br>对于收集的每个文件，将执行以下两个测试以确定是否完全忽略它：<br><li>1、没有路径分隔符的正则表达式将仅与文件名进行比较。</li>\n"
-"<li>2、包含至少一个路径分隔符的正则表达式将与文件的完整路径进行比较。</li><br>示例：如果只想从“我的图片”目录中过滤掉 .PNG 文件：<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>那么在测试框中粘贴如下虚拟路径后，可以使用“测试字符串”按钮测试正则表达式：<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"匹配的正则表达式将突出显示。<br>如果至少有一个突出显示，则在扫描过程中将忽略测试的路径或文件名。<br><br>默认情况下，以英文句点“.”开头的目录和文件将被过滤掉。<br><br>"
+"这些 python 正则表达式（区分大小写）将在扫描期间过滤掉文件。<br>如果目录的名"
+"称恰好与某个选定的正则表达式匹配，则目录的<strong>默认状态</strong>也将在“目"
+"录”选项卡中设置为“已排除”。<br>对于收集的每个文件，将执行以下两个测试以确定是"
+"否完全忽略它：<br><li>1、没有路径分隔符的正则表达式将仅与文件名进行比较。</"
+"li>\n"
+"<li>2、包含至少一个路径分隔符的正则表达式将与文件的完整路径进行比较。</"
+"li><br>示例：如果只想从“我的图片”目录中过滤掉 .PNG 文件：<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>那么在测试框中粘贴如下虚拟路径后，可"
+"以使用“测试字符串”按钮测试正则表达式：<br><code>C:\\\\User\\My "
+"Pictures\\test.png</code><br><br>\n"
+"匹配的正则表达式将突出显示。<br>如果至少有一个突出显示，则在扫描过程中将忽略"
+"测试的路径或文件名。<br><br>默认情况下，以英文句点“.”开头的目录和文件将被过滤"
+"掉。<br><br>"
 
 #: qt\pe\preferences_dialog.py:24
 msgid "Match pictures of different rotations"

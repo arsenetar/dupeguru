@@ -3,11 +3,15 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: dupeGuru 4.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/arsenetar/dupeguru/issues\n"
 "Last-Translator: trulsbekk, 2024\n"
-"Language-Team: Norwegian Bokmål (https://app.transifex.com/voltaicideas/teams/116153/nb/)\n"
+"Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
+"dupeguru/core/nb/>\n"
 "Language: nb\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: utf-8\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: dupeguru/core/app.py:45
@@ -18,13 +22,19 @@ msgstr "Ingen duplikater er markert. Ingenting er utført."
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "Ingen duplikater er valgt. Ingenting er utført."
 
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
 #: dupeguru/core/app.py:48
 msgid ""
 "You're about to open many files at once. Depending on what those files are "
 "opened with, doing so can create quite a mess. Continue?"
 msgstr ""
-"Du åpner mange filer på en gang. Avhengig av hva slags filer der er, kan det"
-" oppstå rot. Fortsette?"
+"Du åpner mange filer på en gang. Avhengig av hva slags filer der er, kan det "
+"oppstå rot. Fortsette?"
 
 #: dupeguru/core/app.py:75
 msgid "Scanning for duplicates"
@@ -75,82 +85,102 @@ msgid "All marked files were successfully sent to Trash."
 msgstr "Alle markerte filer ble vellykket flyttet til papirkurven."
 
 #: dupeguru/core/app.py:450
+#, python-brace-format
 msgid "Could not load file: {}"
 msgstr "Kan ikke laste fil: {}"
 
 #: dupeguru/core/app.py:507
+#, python-brace-format
 msgid "'{}' already is in the list."
 msgstr "'{}' er allerede i listen."
 
+#: dupeguru/core/app.py:510
+#, python-brace-format
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
+#, python-brace-format
 msgid "'{}' does not exist."
 msgstr "'{}' finnes ikke."
 
-#: dupeguru/core/app.py:524
-#, fuzzy
+#: dupeguru/core/app.py:525
+#, fuzzy, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
 msgstr ""
 "Alle valgte %d matcher vil bli ignorert i alle senere skanninger. Fortsette?"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "Velg en mappe å kopiere markerte filer til"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "Velg en mappe å flytte markerte filer til"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "Velg en destinasjon for din eksporterte CSV"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
+#, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "Kunne ikke skrive til fil: {}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Du har ingen egendefinert kommando satt. Konfigurer det i innstillingene."
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
-#, fuzzy
+#: dupeguru/core/app.py:688
+#, python-brace-format
+msgid "Could not run custom command: {}"
+msgstr ""
+
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
+#, fuzzy, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Du er i ferd med å fjerne %d filer fra resultatene. Fortsette?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
+#, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} duplikatgrupper ble endret i omprioriseringen."
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "De valgte mappene inneholder ingen skannbare filer."
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "Samler inn filer til skanning"
 
-#: dupeguru/core/app.py:989
-#, fuzzy
+#: dupeguru/core/app.py:990
+#, fuzzy, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d forkastet)"
 
 #: dupeguru/core/directories.py:263
+#, python-brace-format
 msgid "Collected {} files to scan"
 msgstr "Samlet {} filer til skanning"
 
 #: dupeguru/core/directories.py:279
+#, python-brace-format
 msgid "Collected {} folders to scan"
 msgstr "Samlet {} mapper til skanning"
 
 #: dupeguru/core/engine.py:24
-#, fuzzy
+#, fuzzy, python-format
 msgid "%d matches found from %d groups"
 msgstr "%d matcher funnet fra %d grupper"
 
 #: dupeguru/core/gui/deletion_options.py:71
+#, python-brace-format
 msgid "You are sending {} file(s) to the Trash."
 msgstr "Du kaster {} fil(er) i papirkurven."
 
@@ -159,7 +189,7 @@ msgid "Regular Expressions"
 msgstr ""
 
 #: dupeguru/core/gui/ignore_list_dialog.py:25
-#, fuzzy
+#, fuzzy, python-format
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr "Vil du virkelig fjerne alle %d elementer fra ignoreringslisten?"
 
@@ -185,11 +215,12 @@ msgid "Contents"
 msgstr "Innhold"
 
 #: dupeguru/core/pe/matchblock.py:62
-#, fuzzy
+#, fuzzy, python-format
 msgid "Analyzed %d/%d pictures"
 msgstr "Analysert %d/%d bilder"
 
 #: dupeguru/core/pe/matchblock.py:185
+#, python-format
 msgid "Performed %d/%d chunk matches"
 msgstr ""
 
@@ -198,12 +229,12 @@ msgid "Preparing for matching"
 msgstr "Forbereder til matching"
 
 #: dupeguru/core/pe/matchblock.py:251
-#, fuzzy
+#, fuzzy, python-format
 msgid "Verified %d/%d matches"
 msgstr "Verifisert %d/%d matcher"
 
 #: dupeguru/core/pe/matchexif.py:18
-#, fuzzy
+#, fuzzy, python-format
 msgid "Read EXIF of %d/%d pictures"
 msgstr "Lest EXIF fra %d/%d bilder"
 
@@ -231,6 +262,14 @@ msgstr "Lengst"
 msgid "Shortest"
 msgstr "Kortest"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Høyest"
@@ -248,17 +287,17 @@ msgid "Oldest"
 msgstr "Eldst"
 
 #: dupeguru/core/results.py:143
-#, fuzzy
+#, fuzzy, python-format
 msgid "%d / %d (%s / %s) duplicates marked."
 msgstr "%d/%d (%s/%s) duplikater markert."
 
 #: dupeguru/core/results.py:150
-#, fuzzy
+#, fuzzy, python-format
 msgid " filter: %s"
 msgstr "filter: %s"
 
 #: dupeguru/core/scanner.py:111
-#, fuzzy
+#, fuzzy, python-format
 msgid "Read metadata of %d/%d files"
 msgstr "Les metadata fra %d/%d filer"
 
@@ -269,27 +308,3 @@ msgstr "Nesten ferdig! Fikler med resultatene ..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Mapper"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

@@ -68,6 +68,7 @@ class AboutBox(QDialog):
             self.update_label.setText(tr("No update available."))
         else:
             self.update_label.setText(
+                # xgettext: safe-html
                 tr('New version {} available, download <a href="{}">here</a>.').format(update["version"], update["url"])
             )
 
