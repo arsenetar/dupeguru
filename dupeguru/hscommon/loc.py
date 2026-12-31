@@ -45,23 +45,31 @@ def _annotated_flags(node: ast.Call, comments: dict[int, tuple[bool, str]]) -> I
         line -= 1
 
 
+def _literal_msgid(node: ast.AST, keywords: Iterable[str]) -> str | None:
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in keywords
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, str)
+    ):
+        return node.args[0].value
+    return None
+
+
+def _format_operand(node: ast.AST) -> tuple[ast.expr, str] | None:
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod):
+        return node.left, "python-format"
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        if node.func.attr == "format":
+            return node.func.value, "python-brace-format"
+        if node.func.attr == "iter_with_progress" and len(node.args) > 1:
+            return node.args[1], "python-format"
+    return None
+
+
 def _source_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dict[str, set[str]]:
-    def msgid(node: ast.expr) -> str | None:
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id in keywords
-            and node.args
-            and isinstance(node.args[0], ast.Constant)
-            and isinstance(node.args[0].value, str)
-        ):
-            return node.args[0].value
-        return None
-
-    def mark(node: ast.expr, flag: str) -> None:
-        if (message := msgid(node)) is not None:
-            flags[message].add(flag)
-
     flags: dict[str, set[str]] = defaultdict(set)
     for filename in pyfiles:
         source = Path(filename).read_bytes()
@@ -71,14 +79,11 @@ def _source_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dict[str, 
             if token.type == tokenize.COMMENT
         }
         for node in ast.walk(ast.parse(source, filename)):
-            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod):
-                mark(node.left, "python-format")
-            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                if node.func.attr == "format":
-                    mark(node.func.value, "python-brace-format")
-                elif node.func.attr == "iter_with_progress" and len(node.args) > 1:
-                    mark(node.args[1], "python-format")
-            elif isinstance(node, ast.Call) and (message := msgid(node)) is not None:
+            if operand := _format_operand(node):
+                expression, flag = operand
+                if (message := _literal_msgid(expression, keywords)) is not None:
+                    flags[message].add(flag)
+            elif isinstance(node, ast.Call) and (message := _literal_msgid(node, keywords)) is not None:
                 flags[message].update(_annotated_flags(node, comments))
     return flags
 
