@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import re
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Callable, Dict, Sequence, Union
 
 from sphinx.cmd.build import build_main as sphinx_build
 
@@ -35,9 +35,9 @@ def prepare(
     basepath: Path,
     changelogpath: Path,
     tixurl: str,
-    confrepl: Union[Dict[str, str], None] = None,
-    confpath: Union[Path, None] = None,
-    changelogtmpl: Union[Path, None] = None,
+    confrepl: dict[str, str] | None = None,
+    confpath: Path | None = None,
+    changelogtmpl: Path | None = None,
 ) -> None:
     """Generate the Sphinx configuration and Markdown changelog in ``basepath``."""
     if confrepl is None:
@@ -67,11 +67,11 @@ def gen(
     destpath: Path,
     changelogpath: Path,
     tixurl: str,
-    confrepl: Union[Dict[str, str], None] = None,
-    confpath: Union[Path, None] = None,
-    changelogtmpl: Union[Path, None] = None,
+    confrepl: dict[str, str] | None = None,
+    confpath: Path | None = None,
+    changelogtmpl: Path | None = None,
     write_files: bool = True,
-    sphinx_args: Union[Sequence[str], None] = None,
+    sphinx_args: Sequence[str] | None = None,
 ) -> None:
     """Generate sphinx docs with all bells and whistles.
 

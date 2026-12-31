@@ -11,6 +11,8 @@ from pathlib import Path
 
 DOC_LANGUAGES = ["en", "de", "fr", "hy", "ru", "uk"]
 DOC_GETTEXT_DOMAIN = "dupeguru-help"
+DOC_SOURCE_PREFIX = "help/en/"
+DOC_CHANGELOG_PATH = DOC_SOURCE_PREFIX + "changelog.md"
 
 
 def parse_args():
@@ -159,17 +161,17 @@ def build_normpo():
 
 def doc_occurrence_is_translatable(path: str) -> bool:
     normalized = path.replace("\\", "/").lower()
-    if "help/en/" not in normalized:
+    if DOC_SOURCE_PREFIX not in normalized:
         return False
-    return "help/en/developer/" not in normalized and not normalized.endswith("help/en/changelog.md")
+    return DOC_SOURCE_PREFIX + "developer/" not in normalized and not normalized.endswith(DOC_CHANGELOG_PATH)
 
 
 def normalize_doc_occurrence_path(path: str) -> str:
     normalized = path.replace("\\", "/")
-    source_index = normalized.lower().find("help/en/")
+    source_index = normalized.lower().find(DOC_SOURCE_PREFIX)
     if source_index < 0:
         return path
-    return "../en/" + normalized[source_index + len("help/en/") :]
+    return "../en/" + normalized[source_index + len(DOC_SOURCE_PREFIX) :]
 
 
 def filtered_doc_pot(potpath: Path):
