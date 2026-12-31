@@ -28,8 +28,14 @@ def fix_nulljob_in_sig(app, what, name, obj, options, signature, return_annotati
         signature = re.sub(r"<dupeguru.hscommon.jobprogress.job.NullJob object at 0x[\da-f]+>", "nulljob", signature)
     return signature, return_annotation
 
+def set_website_locale_baseurl(app, config):
+    if config.language != 'en':
+        config.html_baseurl += 'help/%s/' % config.language
+
 def setup(app):
     app.connect('autodoc-process-signature', fix_nulljob_in_sig)
+    if app.tags.has('website'):
+        app.connect('config-inited', set_website_locale_baseurl)
 
 autodoc_member_order = 'groupwise'
 autodoc_mock_imports = ["dupeguru.core.pe._block", "dupeguru.core.pe._cache", "dupeguru.qt.pe._block"]
@@ -121,6 +127,9 @@ pygments_style = 'sphinx'
 # a list of builtin themes.
 html_theme = 'furo'
 
+if tags.has('website'):
+    html_baseurl = 'https://dupeguru.voltaicideas.net/'
+
 # Theme options are theme-specific and customize the look and feel of a theme
 # further.  For a list of options available for each theme, see the
 # documentation.
@@ -138,12 +147,12 @@ html_theme = 'furo'
 
 # The name of an image file (relative to this directory) to place at the top
 # of the sidebar.
-#html_logo = None
+html_logo = '../../images/dgse_logo_128.png'
 
 # The name of an image file (within the static path) to use as favicon of the
 # docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32
 # pixels large.
-#html_favicon = None
+html_favicon = '../../images/dgse_logo.ico'
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
