@@ -5,7 +5,8 @@
 msgid ""
 msgstr ""
 "Last-Translator: Fuan <jcfrt@posteo.net>, 2021\n"
-"Language-Team: Greek (https://app.transifex.com/voltaicideas/teams/116153/el/)\n"
+"Language-Team: Greek <https://hosted.weblate.org/projects/dupeguru/core/el/"
+">\n"
 "Language: el\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
@@ -18,6 +19,12 @@ msgstr "Δεν υπάρχουν μαρκαρισμένα διπλότυπα. Δ�
 #: dupeguru/core/app.py:46
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "Δεν υπάρχουν επιλεγμένα διπλότυπα. Δεν έγινε τίποτα."
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
 
 #: dupeguru/core/app.py:48
 msgid ""
@@ -84,6 +91,12 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του αρχείου: {}
 msgid "'{}' already is in the list."
 msgstr "'{}' υπάρχει ήδη στη λίστα."
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr "'{}' δεν υπάρχει."
@@ -114,6 +127,10 @@ msgstr "Δεν ήταν δυνατή η εγγραφή στο αρχείο: {}"
 #: dupeguru/core/app.py:675
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "Δεν έχετε ορίσει ειδική εντολή. Ρυθμίστε τη στις προτιμήσεις σας. "
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -224,6 +241,14 @@ msgstr "Μεγαλύτερο"
 msgid "Shortest"
 msgstr "Μικρότερο"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Υψηλότερη"
@@ -259,27 +284,3 @@ msgstr "Σχεδόν τελείωσα! Παιχνίδι με αποτελέσμ�
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "ντοσιέ"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

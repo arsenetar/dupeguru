@@ -6,11 +6,13 @@
 msgid ""
 msgstr ""
 "Last-Translator: IlluminatiWave, 2022\n"
-"Language-Team: Spanish (https://app.transifex.com/voltaicideas/teams/116153/es/)\n"
+"Language-Team: Spanish <https://hosted.weblate.org/projects/dupeguru/core/es/"
+">\n"
 "Language: es\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
 
 #: dupeguru/core/app.py:45
 msgid "There are no marked duplicates. Nothing has been done."
@@ -19,6 +21,12 @@ msgstr "No hay duplicados marcados. No se ha hecho nada."
 #: dupeguru/core/app.py:46
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "No hay duplicados seleccionados. No se ha hecho nada."
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
 
 #: dupeguru/core/app.py:48
 msgid ""
@@ -62,8 +70,7 @@ msgstr "No se han encontrado duplicados."
 
 #: dupeguru/core/app.py:432
 msgid "All marked files were copied successfully."
-msgstr ""
-"Todos los ficheros seleccionados han sido copiados satisfactoriamente."
+msgstr "Todos los ficheros seleccionados han sido copiados satisfactoriamente."
 
 #: dupeguru/core/app.py:434
 msgid "All marked files were moved successfully."
@@ -84,6 +91,12 @@ msgstr "No se pudo cargar el archivo: {}"
 #: dupeguru/core/app.py:507
 msgid "'{}' already is in the list."
 msgstr "'{}' ya está en la lista."
+
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
 
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
@@ -116,6 +129,10 @@ msgstr "No se pudo escribir en el archivo: {}"
 #: dupeguru/core/app.py:675
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "No hay comandos configurados. Establézcalos en sus preferencias."
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -227,6 +244,14 @@ msgstr "El más largo"
 msgid "Shortest"
 msgstr "El más corto"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "El más alto"
@@ -262,27 +287,3 @@ msgstr "¡Casi termino! Jugando con los resultados..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Carpetas"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

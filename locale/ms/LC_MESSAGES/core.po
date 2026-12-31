@@ -3,8 +3,10 @@
 #
 msgid ""
 msgstr ""
-"Last-Translator: Yaya - Nurul Azeera Hidayah @ Muhammad Nur Hidayat Yasuyoshi (MNH48) <admin@mnh48.moe>, 2021\n"
-"Language-Team: Malay (https://app.transifex.com/voltaicideas/teams/116153/ms/)\n"
+"Last-Translator: Yaya - Nurul Azeera Hidayah @ Muhammad Nur Hidayat "
+"Yasuyoshi (MNH48) <admin@mnh48.moe>, 2021\n"
+"Language-Team: Malay <https://hosted.weblate.org/projects/dupeguru/core/ms/"
+">\n"
 "Language: ms\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
@@ -17,6 +19,12 @@ msgstr "Tiada duplikasi yang ditandai. Tiada apa yang dilakukan."
 #: dupeguru/core/app.py:46
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "Tiada duplikasi yang dipilih. Tiada apa yang dilakukan."
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
 
 #: dupeguru/core/app.py:48
 msgid ""
@@ -83,6 +91,12 @@ msgstr "Tidak mampu memuatkan fail: {}"
 msgid "'{}' already is in the list."
 msgstr "'{}' sudah ada dalam senarai."
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr "'{}' tidak wujud."
@@ -116,6 +130,10 @@ msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Anda tidak ada perintah tersuai ditetapkan. Tetapkannya melalui menu "
 "keutamaan anda."
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -227,6 +245,14 @@ msgstr "Terpanjang"
 msgid "Shortest"
 msgstr "Terpendek"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Tertinggi"
@@ -262,27 +288,3 @@ msgstr "Hampir selesai! Menyusun keputusan..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Folder"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

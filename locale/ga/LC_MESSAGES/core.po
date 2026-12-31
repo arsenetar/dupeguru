@@ -4,11 +4,13 @@
 msgid ""
 msgstr ""
 "Last-Translator: Iarfhlaith Ó'Riada, 2022\n"
-"Language-Team: Irish (https://app.transifex.com/voltaicideas/teams/116153/ga/)\n"
+"Language-Team: Irish <https://hosted.weblate.org/projects/dupeguru/core/ga/"
+">\n"
 "Language: ga\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);\n"
+"Plural-Forms: nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : "
+"4);\n"
 
 #: dupeguru/core/app.py:45
 msgid "There are no marked duplicates. Nothing has been done."
@@ -16,6 +18,12 @@ msgstr "Níl aon cóipeanna marcáilte. Níl rud ar bith déanta."
 
 #: dupeguru/core/app.py:46
 msgid "There are no selected duplicates. Nothing has been done."
+msgstr ""
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
 msgstr ""
 
 #: dupeguru/core/app.py:48
@@ -78,6 +86,12 @@ msgstr ""
 msgid "'{}' already is in the list."
 msgstr ""
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr ""
@@ -106,6 +120,10 @@ msgstr ""
 
 #: dupeguru/core/app.py:675
 msgid "You have no custom command set up. Set it up in your preferences."
+msgstr ""
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
 msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
@@ -217,6 +235,14 @@ msgstr "Is faide"
 msgid "Shortest"
 msgstr "Is giorra"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Is airde"
@@ -252,27 +278,3 @@ msgstr "Beagnach déanta! Ag pleidhcíocht leis na torthaí..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Fillteáin"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

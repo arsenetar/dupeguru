@@ -5,11 +5,13 @@
 msgid ""
 msgstr ""
 "Last-Translator: Fuan <jcfrt@posteo.net>, 2021\n"
-"Language-Team: Portuguese (Brazil) (https://app.transifex.com/voltaicideas/teams/116153/pt_BR/)\n"
+"Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
+"dupeguru/core/pt_BR/>\n"
 "Language: pt_BR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % "
+"1000000 == 0 ? 1 : 2;\n"
 
 #: dupeguru/core/app.py:45
 msgid "There are no marked duplicates. Nothing has been done."
@@ -19,13 +21,19 @@ msgstr "Não há duplicatas marcadas. Nada foi feito."
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "Não há duplicatas selecionadas. Nada foi feito."
 
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
 #: dupeguru/core/app.py:48
 msgid ""
 "You're about to open many files at once. Depending on what those files are "
 "opened with, doing so can create quite a mess. Continue?"
 msgstr ""
-"Você está prestes a abrir muitos arquivos de uma vez. Problemas podem surgir"
-" dependendo de qual app seja usado para abri-los. Deseja continuar?"
+"Você está prestes a abrir muitos arquivos de uma vez. Problemas podem surgir "
+"dependendo de qual app seja usado para abri-los. Deseja continuar?"
 
 #: dupeguru/core/app.py:75
 msgid "Scanning for duplicates"
@@ -83,6 +91,12 @@ msgstr "Não foi possível carregar o arquivo: {}"
 msgid "'{}' already is in the list."
 msgstr "‘{}’ já está na lista."
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr "‘{}’ não existe."
@@ -113,6 +127,10 @@ msgstr "Não foi possível gravar no arquivo: {}"
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Você não possui nenhum comando personalizado. Crie um nas preferências."
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -223,6 +241,14 @@ msgstr "Mais longo"
 msgid "Shortest"
 msgstr "Mais curto"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Maior"
@@ -258,27 +284,3 @@ msgstr "Quase pronto! Mexendo nos resultados ..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Pastas"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

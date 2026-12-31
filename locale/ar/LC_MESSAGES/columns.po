@@ -4,11 +4,13 @@
 msgid ""
 msgstr ""
 "Last-Translator: Andrew Senetar <arsenetar@gmail.com>, 2022\n"
-"Language-Team: Arabic (https://app.transifex.com/voltaicideas/teams/116153/ar/)\n"
+"Language-Team: Arabic <https://hosted.weblate.org/projects/dupeguru/columns/"
+"ar/>\n"
 "Language: ar\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #: dupeguru/core/gui/ignore_list_table.py:19
 #: dupeguru/core/gui/ignore_list_table.py:20

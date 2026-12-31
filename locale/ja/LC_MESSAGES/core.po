@@ -5,7 +5,8 @@
 msgid ""
 msgstr ""
 "Last-Translator: Fuan <jcfrt@posteo.net>, 2022\n"
-"Language-Team: Japanese (https://app.transifex.com/voltaicideas/teams/116153/ja/)\n"
+"Language-Team: Japanese <https://hosted.weblate.org/projects/dupeguru/core/"
+"ja/>\n"
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
@@ -19,11 +20,19 @@ msgstr "チェックを入れた重複はありません。 何も行われま�
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "選択された重複はありません。 何も行われていません。"
 
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
 #: dupeguru/core/app.py:48
 msgid ""
 "You're about to open many files at once. Depending on what those files are "
 "opened with, doing so can create quite a mess. Continue?"
-msgstr "一度に多くのファイルを開こうとしています。 これらのファイルを開く対象によっては、これを行うとかなり混乱する可能性があります。 継続する？"
+msgstr ""
+"一度に多くのファイルを開こうとしています。 これらのファイルを開く対象によって"
+"は、これを行うとかなり混乱する可能性があります。 継続する？"
 
 #: dupeguru/core/app.py:75
 msgid "Scanning for duplicates"
@@ -49,7 +58,9 @@ msgstr "ごみ箱に送信します"
 msgid ""
 "A previous action is still hanging in there. You can't start a new one yet. "
 "Wait a few seconds, then try again."
-msgstr "前のアクションはまだそこにぶら下がっています。 まだ新しいものを始めることはできません。 数秒待ってから、再試行してください。"
+msgstr ""
+"前のアクションはまだそこにぶら下がっています。 まだ新しいものを始めることはで"
+"きません。 数秒待ってから、再試行してください。"
 
 #: dupeguru/core/app.py:417
 msgid "No duplicates found."
@@ -79,6 +90,12 @@ msgstr "ファイルを読み込めませんでした：{}"
 msgid "'{}' already is in the list."
 msgstr "「{}」既にリストに含まれています。"
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr "'{}' 存在しません。"
@@ -87,7 +104,8 @@ msgstr "'{}' 存在しません。"
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
-msgstr "選択した%d個の一致は、以降のすべてのスキャンで無視されます。 継続する？"
+msgstr ""
+"選択した%d個の一致は、以降のすべてのスキャンで無視されます。 継続する？"
 
 #: dupeguru/core/app.py:605
 msgid "Select a directory to copy marked files to"
@@ -108,6 +126,10 @@ msgstr "ファイルに書き込めませんでした：{}"
 #: dupeguru/core/app.py:675
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "カスタムコマンドは設定されていません。 お好みで設定してください。"
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -218,6 +240,14 @@ msgstr "最長"
 msgid "Shortest"
 msgstr "最短"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "最高"
@@ -253,27 +283,3 @@ msgstr "ほぼ完了しました！ 結果をいじっています..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "フォルダー"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

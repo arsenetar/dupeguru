@@ -4,9 +4,10 @@
 msgid ""
 msgstr ""
 "Last-Translator: trulsbekk, 2024\n"
-"Language-Team: Norwegian Bokmål (https://app.transifex.com/voltaicideas/teams/116153/nb/)\n"
+"Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
+"dupeguru/core/nb/>\n"
 "Language: nb\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
@@ -18,13 +19,19 @@ msgstr "Ingen duplikater er markert. Ingenting er utført."
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "Ingen duplikater er valgt. Ingenting er utført."
 
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
 #: dupeguru/core/app.py:48
 msgid ""
 "You're about to open many files at once. Depending on what those files are "
 "opened with, doing so can create quite a mess. Continue?"
 msgstr ""
-"Du åpner mange filer på en gang. Avhengig av hva slags filer der er, kan det"
-" oppstå rot. Fortsette?"
+"Du åpner mange filer på en gang. Avhengig av hva slags filer der er, kan det "
+"oppstå rot. Fortsette?"
 
 #: dupeguru/core/app.py:75
 msgid "Scanning for duplicates"
@@ -82,6 +89,12 @@ msgstr "Kan ikke laste fil: {}"
 msgid "'{}' already is in the list."
 msgstr "'{}' er allerede i listen."
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr "'{}' finnes ikke."
@@ -114,6 +127,10 @@ msgstr "Kunne ikke skrive til fil: {}"
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Du har ingen egendefinert kommando satt. Konfigurer det i innstillingene."
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 #, fuzzy
@@ -231,6 +248,14 @@ msgstr "Lengst"
 msgid "Shortest"
 msgstr "Kortest"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "Høyest"
@@ -269,27 +294,3 @@ msgstr "Nesten ferdig! Fikler med resultatene ..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "Mapper"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

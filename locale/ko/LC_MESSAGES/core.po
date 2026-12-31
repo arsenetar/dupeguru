@@ -6,7 +6,8 @@
 msgid ""
 msgstr ""
 "Last-Translator: Andrew Senetar <arsenetar@gmail.com>, 2023\n"
-"Language-Team: Korean (https://app.transifex.com/voltaicideas/teams/116153/ko/)\n"
+"Language-Team: Korean <https://hosted.weblate.org/projects/dupeguru/core/ko/"
+">\n"
 "Language: ko\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
@@ -20,11 +21,19 @@ msgstr "아무 파일도 마크되지 않아 작업을 수행하지 않았습니
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "아무 파일도 선택되지 않아 작업을 수행하지 않았습니다."
 
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
 #: dupeguru/core/app.py:48
 msgid ""
 "You're about to open many files at once. Depending on what those files are "
 "opened with, doing so can create quite a mess. Continue?"
-msgstr "한 번에 많은 파일을 열려고 합니다. 시스템 설정에 따라 너무 많은 프로그램이 실행될 수도 있습니다. 진행할까요?"
+msgstr ""
+"한 번에 많은 파일을 열려고 합니다. 시스템 설정에 따라 너무 많은 프로그램이 실"
+"행될 수도 있습니다. 진행할까요?"
 
 #: dupeguru/core/app.py:75
 msgid "Scanning for duplicates"
@@ -50,7 +59,9 @@ msgstr "휴지통으로 보내기"
 msgid ""
 "A previous action is still hanging in there. You can't start a new one yet. "
 "Wait a few seconds, then try again."
-msgstr "이전 작업이 아직 진행 중이어서 새 작업을 시작할 수 없습니다. 몇 초 후에 다시 시도해 보세요."
+msgstr ""
+"이전 작업이 아직 진행 중이어서 새 작업을 시작할 수 없습니다. 몇 초 후에 다시 "
+"시도해 보세요."
 
 #: dupeguru/core/app.py:417
 msgid "No duplicates found."
@@ -79,6 +90,12 @@ msgstr "파일을 불러올 수 없습니다: {}"
 #: dupeguru/core/app.py:507
 msgid "'{}' already is in the list."
 msgstr "'{}' 는 이미 목록에 있습니다."
+
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
 
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
@@ -109,6 +126,10 @@ msgstr "파일에 쓸 수 없습니다 : {}"
 #: dupeguru/core/app.py:675
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "사용자 지정 명령을 설정하지 않았습니다. 기본 설정에서 설정하십시오."
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -219,6 +240,14 @@ msgstr "최장"
 msgid "Shortest"
 msgstr "최단"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "최고"
@@ -254,27 +283,3 @@ msgstr "거의 완료되었습니다! 결과를 취합하고 있습니다."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "폴더"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""

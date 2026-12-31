@@ -7,7 +7,8 @@
 msgid ""
 msgstr ""
 "Last-Translator: Chris Ocelot, 2022\n"
-"Language-Team: Chinese (Taiwan) (https://app.transifex.com/voltaicideas/teams/116153/zh_TW/)\n"
+"Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
+"projects/dupeguru/core/zh_Hant/>\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: utf-8\n"
@@ -21,11 +22,19 @@ msgstr "沒有已標記的重複項。無需任何操作。"
 msgid "There are no selected duplicates. Nothing has been done."
 msgstr "沒有已選定的重複項。無需任何操作。"
 
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
 #: dupeguru/core/app.py:48
 msgid ""
 "You're about to open many files at once. Depending on what those files are "
 "opened with, doing so can create quite a mess. Continue?"
-msgstr "您即將一次性開啟多個檔案。取決於這些檔案的預設開啟方式，此項操作可能導致非常混亂的狀況。是否繼續？"
+msgstr ""
+"您即將一次性開啟多個檔案。取決於這些檔案的預設開啟方式，此項操作可能導致非常"
+"混亂的狀況。是否繼續？"
 
 #: dupeguru/core/app.py:75
 msgid "Scanning for duplicates"
@@ -81,6 +90,12 @@ msgstr "無法載入檔案: {}"
 msgid "'{}' already is in the list."
 msgstr "'{}' 已在列表中。"
 
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
 #: dupeguru/core/app.py:516
 msgid "'{}' does not exist."
 msgstr "'{}' 不存在。"
@@ -110,6 +125,10 @@ msgstr "不能寫入檔案: {}"
 #: dupeguru/core/app.py:675
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "您沒有設定自定義命令。請在設定中進行設定。"
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
 msgid "You are about to remove %d files from results. Continue?"
@@ -221,6 +240,14 @@ msgstr "最長"
 msgid "Shortest"
 msgstr "最短"
 
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
+
 #: dupeguru/core/prioritize.py:164
 msgid "Highest"
 msgstr "最高"
@@ -256,27 +283,3 @@ msgstr "即將完成！整理結果中..."
 #: dupeguru/core/se/scanner.py:18
 msgid "Folders"
 msgstr "資料夾"
-
-#: dupeguru/core/app.py:47
-msgid ""
-"The file is not under any folder in the Directories panel. Can't recreate "
-"relative path."
-msgstr ""
-
-#: dupeguru/core/app.py:510
-msgid ""
-"'{}' could not be read. It might be on a disconnected network share, or you "
-"might not have the permission to access it."
-msgstr ""
-
-#: dupeguru/core/app.py:687
-msgid "Could not run custom command: {}"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:120
-msgid "Longest Path"
-msgstr ""
-
-#: dupeguru/core/prioritize.py:121
-msgid "Shortest Path"
-msgstr ""
