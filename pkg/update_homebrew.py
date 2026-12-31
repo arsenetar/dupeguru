@@ -40,9 +40,27 @@ TEMPLATE_PATH = ROOT / "pkg" / "homebrew" / "dupeguru.rb"
 
 # Dependencies provided by Homebrew itself (pyqt@5) or irrelevant on macOS
 # (pywin32) are excluded. Build-only packages are added because the formula
-# builds locale and help files during installation.
+# builds locale and help files during installation. Homebrew installs resources
+# with --no-deps, so include the complete non-Sphinx transitive closure here.
 BREW_PROVIDED = {"pyqt5", "pywin32"}
-EXTRA_PACKAGES = ["furo", "myst-parser", "polib"]
+EXTRA_PACKAGES = [
+    "accessible-pygments",
+    "beautifulsoup4",
+    "docutils",
+    "furo",
+    "jinja2",
+    "markdown-it-py",
+    "markupsafe",
+    "mdit-py-plugins",
+    "mdurl",
+    "myst-parser",
+    "polib",
+    "pygments",
+    "pyyaml",
+    "soupsieve",
+    "sphinx-basic-ng",
+    "typing-extensions",
+]
 
 
 def normalize(name: str) -> str:
