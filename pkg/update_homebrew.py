@@ -37,6 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_PATH = ROOT / "pkg" / "homebrew" / "dupeguru.rb"
+CASK_TEMPLATE_PATH = ROOT / "pkg" / "homebrew" / "dupeguru.cask.rb"
 
 # Dependencies provided by Homebrew itself (pyqt@5) or irrelevant on macOS
 # (pywin32) are excluded; polib is added because build.py --loc needs it.
@@ -142,6 +143,28 @@ def render(version: str, local_tarball: str | None) -> str:
     return "".join(lines)
 
 
+def render_cask(version: str, sha256_arm64: str | None, sha256_x86_64: str | None) -> str:
+    shas = {}
+    for arch, given in (("arm64", sha256_arm64), ("x86_64", sha256_x86_64)):
+        if given is None:
+            url = f"https://github.com/arsenetar/dupeguru/releases/download/{version}/dupeguru_macOS_Qt_{arch}_{version}.zip"
+            given = sha256_of_url(url)
+        elif not re.fullmatch(r"[0-9a-f]{64}", given):
+            raise SystemExit(f"Invalid sha256 for {arch}: {given!r}")
+        shas[arch] = given
+    text = CASK_TEMPLATE_PATH.read_text()
+    for token, value in (
+        ("__VERSION__", version),
+        ("__SHA256_ARM64__", shas["arm64"]),
+        ("__SHA256_X86_64__", shas["x86_64"]),
+    ):
+        quoted = f'"{token}"'
+        if text.count(quoted) != 1:
+            raise SystemExit(f"Expected exactly one quoted {token} token in {CASK_TEMPLATE_PATH}")
+        text = text.replace(quoted, f'"{value}"')
+    return text
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", default=None, help="Release version (default: dupeguru.core.__version__)")
@@ -150,10 +173,16 @@ def main() -> None:
         default=None,
         help="Render against a local checkout tarball (file://) for testing instead of the release tarball",
     )
+    parser.add_argument("--cask", action="store_true", help="Render the cask instead of the formula")
+    parser.add_argument("--cask-sha256-arm64", default=None, help="Override the arm64 release zip sha256")
+    parser.add_argument("--cask-sha256-x86-64", default=None, help="Override the x86_64 release zip sha256")
     args = parser.parse_args()
 
     version = args.version or project_version()
-    print(render(version, args.local_tarball), end="")
+    if args.cask:
+        print(render_cask(version, args.cask_sha256_arm64, args.cask_sha256_x86_64), end="")
+    else:
+        print(render(version, args.local_tarball), end="")
 
 
 if __name__ == "__main__":

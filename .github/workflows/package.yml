@@ -348,11 +348,16 @@ jobs:
             echo "No signed release files were produced"
             exit 1
           fi
-      - name: Render Homebrew formula
+      - name: Render Homebrew formula and cask
         shell: bash
         run: |
           set -euo pipefail
+          sha_arm64=$(sha256sum release-artifacts/macos-arm64/dupeguru_macOS_Qt_arm64_*.zip | awk '{print $1}')
+          sha_x86_64=$(sha256sum release-artifacts/macos-x86_64/dupeguru_macOS_Qt_x86_64_*.zip | awk '{print $1}')
           python3 pkg/update_homebrew.py --version "$GITHUB_REF_NAME" > release-artifacts/dupeguru.rb
+          python3 pkg/update_homebrew.py --cask --version "$GITHUB_REF_NAME" \
+            --cask-sha256-arm64 "$sha_arm64" --cask-sha256-x86-64 "$sha_x86_64" \
+            > release-artifacts/dupeguru.cask.rb
       - name: Upload release files
         shell: bash
         env:
