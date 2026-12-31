@@ -450,8 +450,8 @@ msgstr ""
 
 #: ../en/faq.md:157
 msgid ""
-"Mac OS X: In the built-in `defaults` system, as `com.hardcoded-software."
-"dupeguru`"
+"Mac OS X: In the built-in `defaults` system, as `com.hardcoded-"
+"software.dupeguru`"
 msgstr ""
 
 #: ../en/folders.md:1
