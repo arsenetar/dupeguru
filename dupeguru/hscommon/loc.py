@@ -8,8 +8,10 @@ import os.path as op
 import shutil
 import subprocess
 import tempfile
+import tokenize
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
+from io import BytesIO
 from pathlib import Path
 from typing import List
 
@@ -28,8 +30,22 @@ def files_with_ext(folder: str, ext: str) -> List[str]:
     return [op.join(folder, fn) for fn in os.listdir(folder) if fn.endswith(ext)]
 
 
-def _python_format_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dict[str, set[str]]:
-    def mark(node: ast.expr, flag: str) -> None:
+def _annotated_flags(node: ast.Call, comments: dict[int, tuple[bool, str]]) -> Iterable[str]:
+    def parse(value: str) -> Iterable[str]:
+        if value.startswith("# xgettext:"):
+            yield from (flag.strip() for flag in value.removeprefix("# xgettext:").split(",") if flag.strip())
+
+    for line in {node.lineno, node.end_lineno or node.lineno}:
+        if line in comments:
+            yield from parse(comments[line][1])
+    line = node.lineno - 1
+    while line in comments and comments[line][0]:
+        yield from parse(comments[line][1])
+        line -= 1
+
+
+def _source_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dict[str, set[str]]:
+    def msgid(node: ast.expr) -> str | None:
         if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
@@ -38,11 +54,22 @@ def _python_format_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dic
             and isinstance(node.args[0], ast.Constant)
             and isinstance(node.args[0].value, str)
         ):
-            flags[node.args[0].value].add(flag)
+            return node.args[0].value
+        return None
+
+    def mark(node: ast.expr, flag: str) -> None:
+        if (message := msgid(node)) is not None:
+            flags[message].add(flag)
 
     flags: dict[str, set[str]] = defaultdict(set)
     for filename in pyfiles:
-        for node in ast.walk(ast.parse(Path(filename).read_bytes(), filename)):
+        source = Path(filename).read_bytes()
+        comments = {
+            token.start[0]: (not token.line[: token.start[1]].strip(), token.string)
+            for token in tokenize.tokenize(BytesIO(source).readline)
+            if token.type == tokenize.COMMENT
+        }
+        for node in ast.walk(ast.parse(source, filename)):
             if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod):
                 mark(node.left, "python-format")
             elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
@@ -50,16 +77,20 @@ def _python_format_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dic
                     mark(node.func.value, "python-brace-format")
                 elif node.func.attr == "iter_with_progress" and len(node.args) > 1:
                     mark(node.args[1], "python-format")
+            elif isinstance(node, ast.Call) and (message := msgid(node)) is not None:
+                flags[message].update(_annotated_flags(node, comments))
     return flags
 
 
-def generate_pot(
-    folders: List[str],
-    outpath: str | Path,
-    keywords: List[str],
-    merge: bool = False,
-    extra_flags: Callable[[str], Iterable[str]] | None = None,
-) -> None:
+def generate_pot(folders: List[str], outpath: str | Path, keywords: List[str], merge: bool = False) -> None:
+    def extract(path: str | Path) -> None:
+        pygettext.main(pyfiles, outpath=path, keywords=keywords)
+        formatting = _source_flags(pyfiles, keywords)
+        catalog = polib.pofile(str(path))
+        for entry in catalog:
+            entry.flags = sorted(set(entry.flags).union(formatting.get(entry.msgid, ())))
+        catalog.save()
+
     pyfiles = []
     for folder in folders:
         for root, _dirs, filenames in os.walk(folder):
@@ -68,20 +99,10 @@ def generate_pot(
     if merge and op.exists(outpath):
         with tempfile.TemporaryDirectory() as workdir:
             genpath = op.join(workdir, "messages.pot")
-            pygettext.main(pyfiles, outpath=genpath, keywords=keywords)
+            extract(genpath)
             merge_po_and_preserve(genpath, str(outpath))
     else:
-        pygettext.main(pyfiles, outpath=outpath, keywords=keywords)
-
-    formatting = _python_format_flags(pyfiles, keywords)
-    catalog = polib.pofile(str(outpath))
-    for entry in catalog:
-        added = sorted(set(formatting.get(entry.msgid, ())).union(extra_flags(entry.msgid) if extra_flags else ()))
-        flags = [
-            flag for flag in entry.flags if flag not in {"python-format", "python-brace-format"} and flag not in added
-        ]
-        entry.flags = flags + added
-    catalog.save()
+        extract(outpath)
 
 
 def compile_all_po(base_folder: str) -> None:
@@ -124,10 +145,11 @@ def merge_po_and_preserve(source: str, dest: str) -> None:
     sourcepo = polib.pofile(source)
     destpo = polib.pofile(dest)
     for entry in sourcepo:
-        if destpo.find(entry.msgid) is not None:
-            # The entry is already there
-            continue
-        destpo.append(entry)
+        existing = destpo.find(entry.msgid)
+        if existing is None:
+            destpo.append(entry)
+        else:
+            existing.flags = entry.flags
     destpo.save()
 
 

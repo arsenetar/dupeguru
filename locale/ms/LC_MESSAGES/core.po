@@ -105,7 +105,7 @@ msgstr ""
 msgid "'{}' does not exist."
 msgstr "'{}' tidak wujud."
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
 #, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
@@ -114,53 +114,53 @@ msgstr ""
 "Kesemua %d padanan yang dipilih akan diabaikan dalam semua imbasan "
 "terkemudian. Ingin teruskan?"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "Pilih direktori dituju untuk salin fail yang ditandai"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "Pilih direktori dituju untuk pindah fail yang ditandai"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "Pilih tempat tujuan untuk eksport CSV anda"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
 #, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "Tidak mampu menulis ke fail: {}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Anda tidak ada perintah tersuai ditetapkan. Tetapkannya melalui menu "
 "keutamaan anda."
 
-#: dupeguru/core/app.py:687
+#: dupeguru/core/app.py:688
 #, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
 #, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Anda bakal mengalih keluar %d fail dari keputusan. Ingin teruskan?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
 #, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} kumpulan duplikasi telah diubah oleh pengutamaan semula."
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "Direktori yang dipilih tidak mempunyai fail yang boleh diimbas."
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "Mengumpulkan fail untuk diimbas"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
 #, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d dibuang)"

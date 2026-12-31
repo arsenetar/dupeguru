@@ -521,6 +521,7 @@ class DupeGuru(Broadcaster):
         if not dupes:
             self.view.show_message(MSG_NO_SELECTED_DUPES)
             return
+        # xgettext: python-format
         msg = tr("All selected %d matches are going to be ignored in all subsequent scans. Continue?")
         if not self.view.ask_yes_no(msg % len(dupes)):
             return
@@ -821,7 +822,7 @@ class DupeGuru(Broadcaster):
         if not self.results.mark_count:
             self.view.show_message(MSG_NO_MARKED_DUPES)
             return
-        msg = tr("You are about to remove %d files from results. Continue?")
+        msg = tr("You are about to remove %d files from results. Continue?")  # xgettext: python-format
         if not self.view.ask_yes_no(msg % self.results.mark_count):
             return
         self.results.perform_on_marked(lambda x: None, True)
@@ -833,7 +834,7 @@ class DupeGuru(Broadcaster):
         if not dupes:
             self.view.show_message(MSG_NO_SELECTED_DUPES)
             return
-        msg = tr("You are about to remove %d files from results. Continue?")
+        msg = tr("You are about to remove %d files from results. Continue?")  # xgettext: python-format
         if not self.view.ask_yes_no(msg % len(dupes)):
             return
         self.remove_duplicates(dupes)

@@ -65,18 +65,13 @@ def test_generate_pot_flags_follow_formatting_calls(tmp_path):
         'tr("Count: %d") % count\n'
         'tr("Name: {}").format(name)\n'
         'job.iter_with_progress(items, tr("Read %d/%d"))\n'
+        "# xgettext: placeholders:%d:%r\n"
         'tr("Type %d or %r")\n'
         'tr("Literal {}")\n',
         encoding="utf-8",
     )
     pot = tmp_path / "ui.pot"
-    loc.generate_pot(
-        [str(tmp_path)],
-        pot,
-        ["tr"],
-        merge=True,
-        extra_flags=lambda msgid: ("placeholders:%d:%r",) if msgid == "Type %d or %r" else (),
-    )
+    loc.generate_pot([str(tmp_path)], pot, ["tr"], merge=True)
 
     assert {entry.msgid: entry.flags for entry in polib.pofile(str(pot))} == {
         "Count: %d": ["python-format"],
@@ -85,6 +80,34 @@ def test_generate_pot_flags_follow_formatting_calls(tmp_path):
         "Type %d or %r": ["placeholders:%d:%r"],
         "Literal {}": [],
     }
+
+
+def test_generate_pot_reads_source_annotations(tmp_path):
+    labels = tmp_path / "labels.py"
+    labels.write_text(
+        "# xgettext: python-format\n"
+        "# xgettext: safe-html, placeholders:%d:%r\n"
+        "tr(\n"
+        '    "<a>Type %d or %r</a>"\n'
+        ")\n"
+        'tr("Inline")  # xgettext: safe-html\n'
+        'tr("Unflagged")\n'
+        'tr("# xgettext: not-a-comment")\n',
+        encoding="utf-8",
+    )
+    pot = tmp_path / "ui.pot"
+    loc.generate_pot([str(tmp_path)], pot, ["tr"], merge=True)
+
+    assert {entry.msgid: entry.flags for entry in polib.pofile(str(pot))} == {
+        "<a>Type %d or %r</a>": ["placeholders:%d:%r", "python-format", "safe-html"],
+        "Inline": ["safe-html"],
+        "Unflagged": [],
+        "# xgettext: not-a-comment": [],
+    }
+
+    labels.write_text('tr("Inline")\n', encoding="utf-8")
+    loc.generate_pot([str(tmp_path)], pot, ["tr"], merge=True)
+    assert polib.pofile(str(pot)).find("Inline").flags == []
 
 
 @pytest.mark.skipif(not all(shutil.which(tool) for tool in ("msgmerge", "msgattrib")), reason="GNU gettext required")

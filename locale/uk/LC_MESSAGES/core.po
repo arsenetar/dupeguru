@@ -108,7 +108,7 @@ msgstr ""
 msgid "'{}' does not exist."
 msgstr "'{}' не існує."
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
 #, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
@@ -117,52 +117,52 @@ msgstr ""
 "Усі обрані %d результатів будуть ігноруватися під час усіх наступних "
 "пошуків. Продовжити?"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "Виберіть каталог для копіювання позначених файлів"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "Виберіть каталог, куди ви хочете перемістити позначені файли"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "Виберіть каталог, куди потрібно скопіювати позначені файли"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
 #, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "Не вдалося записати у файл: {}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "Власна команда не встановлена. Встановіть її у налаштуваннях."
 
-#: dupeguru/core/app.py:687
+#: dupeguru/core/app.py:688
 #, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
 #, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Ви збираєтеся видалити %d файлів з результату пошуку. Продовжити?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
 #, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr ""
 "{} повторюваних груп було змінено шляхом повторного встановлення пріоритетів."
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "Обрані папки не містять файлів придатних для пошуку."
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "Збір файлів для пошуку"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
 #, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d відкинуто)"

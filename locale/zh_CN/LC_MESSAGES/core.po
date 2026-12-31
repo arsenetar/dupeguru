@@ -105,58 +105,58 @@ msgstr ""
 msgid "'{}' does not exist."
 msgstr "“{}”不存在。"
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
 #, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
 msgstr "目前已选的 %d 个匹配项将在后续的扫描中被忽略。是否继续？"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "请选择要将标记文件复制到的目录"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "请选择要将标记文件移动到的目录"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "选择您导出 CSV 的目标文件夹"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
 #, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "不能写入文件：{}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "您没有设定自定义命令。请在设置中进行设定。"
 
-#: dupeguru/core/app.py:687
+#: dupeguru/core/app.py:688
 #, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
 #, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "您将从结果中移除 %d 个文件。是否继续?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
 #, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} 个重复的组已被重新排列。"
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "所选目录中不包含可供扫描的文件。"
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "收集文件以供扫描"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
 #, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d 项已丢弃)"

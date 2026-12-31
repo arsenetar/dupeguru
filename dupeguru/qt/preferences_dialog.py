@@ -115,6 +115,7 @@ class PreferencesDialogBase(QDialog):
         self.copyMoveDestinationComboBox.addItem(tr("Recreate absolute path"))
         self.widgetsVLayout.addWidget(self.copyMoveDestinationComboBox)
         self.customCommandLabel = QLabel(self)
+        # xgettext: placeholders:%d:%r
         self.customCommandLabel.setText(tr("Custom Command (arguments: %d for dupe, %r for ref):"))
         self.widgetsVLayout.addWidget(self.customCommandLabel)
         self.customCommandEdit = QLineEdit(self)
@@ -235,6 +236,7 @@ most users should not have to modify these."
         self.debugVLayout.addWidget(self.debugModeBox)
         self.debugVLayout.addWidget(self.profile_scan_box)
         self.debug_location_label = QLabel(
+            # xgettext: safe-html
             tr('Logs located in: <a href="{}">{}</a>').format(self.app.model.appdata, self.app.model.appdata),
             wordWrap=True,
         )

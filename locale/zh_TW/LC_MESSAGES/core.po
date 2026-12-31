@@ -104,58 +104,58 @@ msgstr ""
 msgid "'{}' does not exist."
 msgstr "'{}' 不存在。"
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
 #, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
 msgstr "目前已選的 %d 個匹配項將在後續的掃描中被忽略。是否繼續？"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "請選擇要將標記檔案複製到的目錄"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "請選擇要將標記檔案移動到的目錄"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "選擇您匯出 CSV 的目標資料夾"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
 #, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "不能寫入檔案: {}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "您沒有設定自定義命令。請在設定中進行設定。"
 
-#: dupeguru/core/app.py:687
+#: dupeguru/core/app.py:688
 #, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
 #, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "您將從結果中移除 %d 個檔案。是否繼續?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
 #, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{}個重複的組已被重新排列。"
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "所選目錄中不包含可供掃描的檔案。"
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "收集檔案以供掃描"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
 #, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d 項已丟棄)"

@@ -103,7 +103,7 @@ msgstr ""
 msgid "'{}' does not exist."
 msgstr "'{}' finnes ikke."
 
-#: dupeguru/core/app.py:524
+#: dupeguru/core/app.py:525
 #, fuzzy, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
@@ -111,52 +111,52 @@ msgid ""
 msgstr ""
 "Alle valgte %d matcher vil bli ignorert i alle senere skanninger. Fortsette?"
 
-#: dupeguru/core/app.py:605
+#: dupeguru/core/app.py:606
 msgid "Select a directory to copy marked files to"
 msgstr "Velg en mappe å kopiere markerte filer til"
 
-#: dupeguru/core/app.py:607
+#: dupeguru/core/app.py:608
 msgid "Select a directory to move marked files to"
 msgstr "Velg en mappe å flytte markerte filer til"
 
-#: dupeguru/core/app.py:646
+#: dupeguru/core/app.py:647
 msgid "Select a destination for your exported CSV"
 msgstr "Velg en destinasjon for din eksporterte CSV"
 
-#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#: dupeguru/core/app.py:653 dupeguru/core/app.py:901 dupeguru/core/app.py:911
 #, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "Kunne ikke skrive til fil: {}"
 
-#: dupeguru/core/app.py:675
+#: dupeguru/core/app.py:676
 msgid "You have no custom command set up. Set it up in your preferences."
 msgstr ""
 "Du har ingen egendefinert kommando satt. Konfigurer det i innstillingene."
 
-#: dupeguru/core/app.py:687
+#: dupeguru/core/app.py:688
 #, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
-#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#: dupeguru/core/app.py:825 dupeguru/core/app.py:837
 #, fuzzy, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Du er i ferd med å fjerne %d filer fra resultatene. Fortsette?"
 
-#: dupeguru/core/app.py:872
+#: dupeguru/core/app.py:873
 #, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} duplikatgrupper ble endret i omprioriseringen."
 
-#: dupeguru/core/app.py:920
+#: dupeguru/core/app.py:921
 msgid "The selected directories contain no scannable file."
 msgstr "De valgte mappene inneholder ingen skannbare filer."
 
-#: dupeguru/core/app.py:936
+#: dupeguru/core/app.py:937
 msgid "Collecting files to scan"
 msgstr "Samler inn filer til skanning"
 
-#: dupeguru/core/app.py:989
+#: dupeguru/core/app.py:990
 #, fuzzy, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d forkastet)"
