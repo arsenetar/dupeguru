@@ -1,0 +1,253 @@
+# Translators:
+# Iarfhlaith Ó'Riada, 2022
+#
+msgid ""
+msgstr ""
+"Last-Translator: Iarfhlaith Ó'Riada, 2022\n"
+"Language-Team: Irish (https://app.transifex.com/voltaicideas/teams/116153/ga/)\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: utf-8\n"
+"Language: ga\n"
+"Plural-Forms: nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);\n"
+
+#: core\app.py:44
+msgid "There are no marked duplicates. Nothing has been done."
+msgstr "Níl aon cóipeanna marcáilte. Níl rud ar bith déanta."
+
+#: core\app.py:45
+msgid "There are no selected duplicates. Nothing has been done."
+msgstr ""
+
+#: core\app.py:46
+msgid ""
+"You're about to open many files at once. Depending on what those files are "
+"opened with, doing so can create quite a mess. Continue?"
+msgstr ""
+
+#: core\app.py:73
+msgid "Scanning for duplicates"
+msgstr ""
+
+#: core\app.py:74
+msgid "Loading"
+msgstr "Lódáil"
+
+#: core\app.py:75
+msgid "Moving"
+msgstr "Ag bogadh"
+
+#: core\app.py:76
+msgid "Copying"
+msgstr "Ag cóipeáil"
+
+#: core\app.py:77
+msgid "Sending to Trash"
+msgstr "Ag bogadh Bruscar"
+
+#: core\app.py:289
+msgid ""
+"A previous action is still hanging in there. You can't start a new one yet. "
+"Wait a few seconds, then try again."
+msgstr ""
+
+#: core\app.py:300
+msgid "No duplicates found."
+msgstr ""
+
+#: core\app.py:315
+msgid "All marked files were copied successfully."
+msgstr ""
+
+#: core\app.py:317
+msgid "All marked files were moved successfully."
+msgstr ""
+
+#: core\app.py:319
+msgid "All marked files were deleted successfully."
+msgstr ""
+
+#: core\app.py:321
+msgid "All marked files were successfully sent to Trash."
+msgstr ""
+
+#: core\app.py:326
+msgid "Could not load file: {}"
+msgstr ""
+
+#: core\app.py:382
+msgid "'{}' already is in the list."
+msgstr ""
+
+#: core\app.py:384
+msgid "'{}' does not exist."
+msgstr ""
+
+#: core\app.py:392
+msgid ""
+"All selected %d matches are going to be ignored in all subsequent scans. "
+"Continue?"
+msgstr ""
+
+#: core\app.py:469
+msgid "Select a directory to copy marked files to"
+msgstr ""
+
+#: core\app.py:471
+msgid "Select a directory to move marked files to"
+msgstr ""
+
+#: core\app.py:510
+msgid "Select a destination for your exported CSV"
+msgstr ""
+
+#: core\app.py:516 core\app.py:777 core\app.py:787
+msgid "Couldn't write to file: {}"
+msgstr ""
+
+#: core\app.py:539
+msgid "You have no custom command set up. Set it up in your preferences."
+msgstr ""
+
+#: core\app.py:701 core\app.py:713
+msgid "You are about to remove %d files from results. Continue?"
+msgstr ""
+
+#: core\app.py:749
+msgid "{} duplicate groups were changed by the re-prioritization."
+msgstr ""
+
+#: core\app.py:797
+msgid "The selected directories contain no scannable file."
+msgstr ""
+
+#: core\app.py:813
+msgid "Collecting files to scan"
+msgstr "Ag bailiú comhaid a scanadh"
+
+#: core\app.py:863
+msgid "%s (%d discarded)"
+msgstr "%s (%d caite)"
+
+#: core\directories.py:191
+msgid "Collected {} files to scan"
+msgstr "Bailíodh {} comhaid a scanadh"
+
+#: core\directories.py:207
+msgid "Collected {} folders to scan"
+msgstr "Bailíodh {} fillteáin a scanadh"
+
+#: core\engine.py:27
+msgid "%d matches found from %d groups"
+msgstr ""
+
+#: core\gui\deletion_options.py:71
+msgid "You are sending {} file(s) to the Trash."
+msgstr "Tá tú ag bogadh {} comha(i)d go Bruscar."
+
+#: core\gui\exclude_list_table.py:14
+msgid "Regular Expressions"
+msgstr "Sloinn rialta"
+
+#: core\gui\ignore_list_dialog.py:25
+msgid "Do you really want to remove all %d items from the ignore list?"
+msgstr ""
+
+#: core\me\scanner.py:20 core\se\scanner.py:16
+msgid "Filename"
+msgstr "Comhadainm"
+
+#: core\me\scanner.py:21
+msgid "Filename - Fields"
+msgstr "Comhadainm - Réimsí"
+
+#: core\me\scanner.py:22
+msgid "Filename - Fields (No Order)"
+msgstr "Comhadainm - Réimsí (Gan Ord)"
+
+#: core\me\scanner.py:23
+msgid "Tags"
+msgstr "Clibeanna"
+
+#: core\me\scanner.py:24 core\pe\scanner.py:22 core\se\scanner.py:17
+msgid "Contents"
+msgstr "Ábhar"
+
+#: core\pe\matchblock.py:66
+msgid "Analyzed %d/%d pictures"
+msgstr "Anailís déanta ar %d/%d pictiúir "
+
+#: core\pe\matchblock.py:183
+msgid "Performed %d/%d chunk matches"
+msgstr ""
+
+#: core\pe\matchblock.py:191
+msgid "Preparing for matching"
+msgstr ""
+
+#: core\pe\matchblock.py:240
+msgid "Verified %d/%d matches"
+msgstr ""
+
+#: core\pe\matchexif.py:19
+msgid "Read EXIF of %d/%d pictures"
+msgstr "EXIF as %d/%d léite"
+
+#: core\pe\scanner.py:23
+msgid "EXIF Timestamp"
+msgstr "Stampa Ama EXIF"
+
+#: core\prioritize.py:70
+msgid "None"
+msgstr "Ceann ar bith"
+
+#: core\prioritize.py:102
+msgid "Ends with number"
+msgstr ""
+
+#: core\prioritize.py:103
+msgid "Doesn't end with number"
+msgstr ""
+
+#: core\prioritize.py:104
+msgid "Longest"
+msgstr "Is faide"
+
+#: core\prioritize.py:105
+msgid "Shortest"
+msgstr "Is giorra"
+
+#: core\prioritize.py:142
+msgid "Highest"
+msgstr "Is airde"
+
+#: core\prioritize.py:142
+msgid "Lowest"
+msgstr "Is ísle"
+
+#: core\prioritize.py:171
+msgid "Newest"
+msgstr "Is nua"
+
+#: core\prioritize.py:171
+msgid "Oldest"
+msgstr "Is sine"
+
+#: core\results.py:135
+msgid "%d / %d (%s / %s) duplicates marked."
+msgstr "%d/%d (%s/%s)  cóipeanna marcáilte"
+
+#: core\results.py:142
+msgid " filter: %s"
+msgstr "scagaire: %s"
+
+#: core\scanner.py:114
+msgid "Read metadata of %d/%d files"
+msgstr "Meiteashonraí léite as %d/%d comhaid"
+
+#: core\scanner.py:152
+msgid "Almost done! Fiddling with results..."
+msgstr "Beagnach déanta! Ag pleidhcíocht leis na torthaí..."
+
+#: core\se\scanner.py:18
+msgid "Folders"
+msgstr "Fillteáin"

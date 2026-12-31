@@ -69,7 +69,7 @@ msgstr "Todos os arquivos marcados foram relocados corretamente."
 
 #: core\app.py:319
 msgid "All marked files were deleted successfully."
-msgstr ""
+msgstr "Todos os arquivos marcados foram deletados com sucesso."
 
 #: core\app.py:321
 msgid "All marked files were successfully sent to Trash."
@@ -144,7 +144,7 @@ msgstr ""
 
 #: core\engine.py:27
 msgid "%d matches found from %d groups"
-msgstr ""
+msgstr "%d duplicata(s) encontradas em %d grupos"
 
 #: core\gui\deletion_options.py:71
 msgid "You are sending {} file(s) to the Trash."
