@@ -78,7 +78,7 @@ def main():
     result = app.exec()
     # I was getting weird crashes when quitting under Windows, and manually deleting main app
     # references with gc.collect() in between seems to fix the problem.
-    del dgapp
+    dgapp = None
     gc.collect()
     del app
     gc.collect()
