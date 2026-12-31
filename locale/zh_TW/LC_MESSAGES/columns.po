@@ -15,33 +15,33 @@ msgstr ""
 #: dupeguru/core/gui/ignore_list_table.py:20
 #: dupeguru/core/gui/problem_table.py:18
 msgid "File Path"
-msgstr "文件路径"
+msgstr "檔案路徑"
 
 #: dupeguru/core/gui/problem_table.py:19
 msgid "Error Message"
-msgstr "错误信息"
+msgstr "錯誤資訊"
 
 #: dupeguru/core/me/prioritize.py:22
 msgid "Duration"
-msgstr "持续时间"
+msgstr "持續時間"
 
 #: dupeguru/core/me/prioritize.py:29 dupeguru/core/me/result_table.py:22
 msgid "Bitrate"
-msgstr "比特率"
+msgstr "位元率"
 
 #: dupeguru/core/me/prioritize.py:36
 msgid "Samplerate"
-msgstr "采样率"
+msgstr "取樣率"
 
 #: dupeguru/core/me/result_table.py:18 dupeguru/core/pe/result_table.py:18
 #: dupeguru/core/prioritize.py:106 dupeguru/core/se/result_table.py:18
 msgid "Filename"
-msgstr "文件名"
+msgstr "檔名"
 
 #: dupeguru/core/me/result_table.py:19 dupeguru/core/pe/result_table.py:19
 #: dupeguru/core/prioritize.py:77 dupeguru/core/se/result_table.py:19
 msgid "Folder"
-msgstr "文件夹"
+msgstr "資料夾"
 
 #: dupeguru/core/me/result_table.py:20
 msgid "Size (MB)"
@@ -49,21 +49,21 @@ msgstr "大小 (MB)"
 
 #: dupeguru/core/me/result_table.py:21
 msgid "Time"
-msgstr "时间"
+msgstr "時間"
 
 #: dupeguru/core/me/result_table.py:23
 msgid "Sample Rate"
-msgstr "采样率"
+msgstr "取樣率"
 
 #: dupeguru/core/me/result_table.py:24 dupeguru/core/pe/result_table.py:21
 #: dupeguru/core/prioritize.py:67 dupeguru/core/se/result_table.py:21
 msgid "Kind"
-msgstr "类型"
+msgstr "型別"
 
 #: dupeguru/core/me/result_table.py:25 dupeguru/core/pe/result_table.py:24
 #: dupeguru/core/prioritize.py:187 dupeguru/core/se/result_table.py:22
 msgid "Modification"
-msgstr "编辑日期"
+msgstr "編輯日期"
 
 #: dupeguru/core/me/result_table.py:26
 msgid "Title"
@@ -75,11 +75,11 @@ msgstr "作者"
 
 #: dupeguru/core/me/result_table.py:28
 msgid "Album"
-msgstr "专辑"
+msgstr "專輯"
 
 #: dupeguru/core/me/result_table.py:29
 msgid "Genre"
-msgstr "音乐类型"
+msgstr "音樂型別"
 
 #: dupeguru/core/me/result_table.py:30
 msgid "Year"
@@ -87,11 +87,11 @@ msgstr "年"
 
 #: dupeguru/core/me/result_table.py:31
 msgid "Track Number"
-msgstr "音轨号"
+msgstr "音軌號"
 
 #: dupeguru/core/me/result_table.py:32
 msgid "Comment"
-msgstr "注释"
+msgstr "註釋"
 
 #: dupeguru/core/me/result_table.py:33 dupeguru/core/pe/result_table.py:25
 #: dupeguru/core/se/result_table.py:23
@@ -100,16 +100,16 @@ msgstr "匹配度 %"
 
 #: dupeguru/core/me/result_table.py:34 dupeguru/core/se/result_table.py:24
 msgid "Words Used"
-msgstr "使用过的词语"
+msgstr "使用過的詞語"
 
 #: dupeguru/core/me/result_table.py:35 dupeguru/core/pe/result_table.py:26
 #: dupeguru/core/se/result_table.py:25
 msgid "Dupe Count"
-msgstr "重复文件数"
+msgstr "重複檔案數"
 
 #: dupeguru/core/pe/prioritize.py:22 dupeguru/core/pe/result_table.py:22
 msgid "Dimensions"
-msgstr "规格"
+msgstr "規格"
 
 #: dupeguru/core/pe/result_table.py:20 dupeguru/core/se/result_table.py:20
 msgid "Size (KB)"
@@ -117,7 +117,7 @@ msgstr "大小 (KB)"
 
 #: dupeguru/core/pe/result_table.py:23
 msgid "EXIF Timestamp"
-msgstr "EXIF 时间戳"
+msgstr "EXIF 時間戳"
 
 #: dupeguru/core/prioritize.py:180
 msgid "Size"

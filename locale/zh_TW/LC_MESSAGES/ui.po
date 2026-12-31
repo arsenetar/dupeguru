@@ -20,7 +20,7 @@ msgstr "退出"
 #: qt/app.py:82 qt/preferences_dialog.py:116
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Options"
-msgstr "选项"
+msgstr "選項"
 
 #: qt/app.py:83 qt/ignore_list_dialog.py:32
 #: cocoa/en.lproj/Localizable.strings:0
@@ -29,71 +29,71 @@ msgstr "忽略列表"
 
 #: qt/app.py:84 qt/app.py:179 cocoa/en.lproj/Localizable.strings:0
 msgid "Clear Picture Cache"
-msgstr "清空图片缓存"
+msgstr "清空圖片快取"
 
 #: qt/app.py:85 cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Help"
-msgstr "dupeGuru 帮助"
+msgstr "dupeGuru 幫助"
 
 #: qt/app.py:86 cocoa/en.lproj/Localizable.strings:0
 msgid "About dupeGuru"
-msgstr "关于 dupeGuru"
+msgstr "關於 dupeGuru"
 
 #: qt/app.py:87
 msgid "Open Debug Log"
-msgstr "打开调试记录"
+msgstr "開啟除錯記錄"
 
 #: qt/app.py:180 cocoa/en.lproj/Localizable.strings:0
 msgid "Do you really want to remove all your cached picture analysis?"
-msgstr "确定要移除所有缓存分析图片?"
+msgstr "確定要移除所有快取分析圖片?"
 
 #: qt/app.py:184
 msgid "Picture cache cleared."
-msgstr "图片缓存已清空。"
+msgstr "圖片快取已清空。"
 
 #: qt/app.py:251
 msgid "{} file (*.{})"
-msgstr "{} 文件 (*.{})"
+msgstr "{} 檔案 (*.{})"
 
 #: qt/deletion_options.py:30 cocoa/en.lproj/Localizable.strings:0
 msgid "Deletion Options"
-msgstr "删除选项"
+msgstr "刪除選項"
 
 #: qt/deletion_options.py:35 cocoa/en.lproj/Localizable.strings:0
 msgid "Link deleted files"
-msgstr "链接已删除的文件"
+msgstr "連結已刪除的檔案"
 
 #: qt/deletion_options.py:37 cocoa/en.lproj/Localizable.strings:0
 msgid ""
 "After having deleted a duplicate, place a link targeting the reference file "
 "to replace the deleted file."
-msgstr "在删除重复文件后，以源文件的链接来替代已删除的文件。"
+msgstr "在刪除重複檔案後，以參考檔案的連結來替代已刪除的檔案。"
 
 #: qt/deletion_options.py:44
 msgid "Hardlink"
-msgstr "硬链接"
+msgstr "硬連結"
 
 #: qt/deletion_options.py:44
 msgid "Symlink"
-msgstr "符号链接"
+msgstr "符號連結"
 
 #: qt/deletion_options.py:48
 msgid " (unsupported)"
-msgstr " (不支持)"
+msgstr " (不支援)"
 
 #: qt/deletion_options.py:49 cocoa/en.lproj/Localizable.strings:0
 msgid "Directly delete files"
-msgstr "直接删除文件"
+msgstr "直接刪除檔案"
 
 #: qt/deletion_options.py:51 cocoa/en.lproj/Localizable.strings:0
 msgid ""
 "Instead of sending files to trash, delete them directly. This option is "
 "usually used as a workaround when the normal deletion method doesn't work."
-msgstr "直接将文件删除，而不是将其移至回收站。此选项通常作为普通删除方法不能正常使用时替代方案。"
+msgstr "直接將檔案刪除，而不是將其移至回收站。此選項通常作為普通刪除方法不能正常使用時替代方案。"
 
 #: qt/deletion_options.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Proceed"
-msgstr "继续"
+msgstr "繼續"
 
 #: qt/deletion_options.py:60 cocoa/en.lproj/Localizable.strings:0
 msgid "Cancel"
@@ -101,122 +101,122 @@ msgstr "取消"
 
 #: qt/details_table.py:16 cocoa/en.lproj/Localizable.strings:0
 msgid "Attribute"
-msgstr "属性"
+msgstr "屬性"
 
 #: qt/details_table.py:16 cocoa/en.lproj/Localizable.strings:0
 msgid "Selected"
-msgstr "已选择"
+msgstr "已選擇"
 
 #: qt/details_table.py:16 qt/directories_model.py:24
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reference"
-msgstr "源文件"
+msgstr "參考檔案"
 
 #: qt/directories_dialog.py:64 cocoa/en.lproj/Localizable.strings:0
 msgid "Load Results..."
-msgstr "载入结果..."
+msgstr "載入結果..."
 
 #: qt/directories_dialog.py:65 cocoa/en.lproj/Localizable.strings:0
 msgid "Results Window"
-msgstr "结果窗口"
+msgstr "結果視窗"
 
 #: qt/directories_dialog.py:66
 msgid "Add Folder..."
-msgstr "添加文件夹..."
+msgstr "新增資料夾..."
 
 #: qt/directories_dialog.py:74 qt/result_window.py:100
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "File"
-msgstr "文件"
+msgstr "檔案"
 
 #: qt/directories_dialog.py:76 qt/result_window.py:108
 msgid "View"
-msgstr "视图"
+msgstr "檢視"
 
 #: qt/directories_dialog.py:78 qt/result_window.py:110
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Help"
-msgstr "帮助"
+msgstr "幫助"
 
 #: qt/directories_dialog.py:80 cocoa/en.lproj/Localizable.strings:0
 msgid "Load Recent Results"
-msgstr "载入最近的结果"
+msgstr "載入最近的結果"
 
 #: qt/directories_dialog.py:116 cocoa/en.lproj/Localizable.strings:0
 msgid "Application Mode:"
-msgstr "程序模式："
+msgstr "程式模式："
 
 #: qt/directories_dialog.py:121 cocoa/en.lproj/Localizable.strings:0
 msgid "Music"
-msgstr "音乐"
+msgstr "音樂"
 
 #: qt/directories_dialog.py:121 cocoa/en.lproj/Localizable.strings:0
 msgid "Picture"
-msgstr "图片"
+msgstr "圖片"
 
 #: qt/directories_dialog.py:121 cocoa/en.lproj/Localizable.strings:0
 msgid "Standard"
-msgstr "标准"
+msgstr "標準"
 
 #: qt/directories_dialog.py:128 cocoa/en.lproj/Localizable.strings:0
 msgid "Scan Type:"
-msgstr "扫描类型:"
+msgstr "掃描型別:"
 
 #: qt/directories_dialog.py:135
 msgid "More Options"
-msgstr "更多选项"
+msgstr "更多選項"
 
 #: qt/directories_dialog.py:139 cocoa/en.lproj/Localizable.strings:0
 msgid "Select folders to scan and press \"Scan\"."
-msgstr "请选择要扫描的文件夹，然后点击 \"扫描\"。"
+msgstr "請選擇要掃描的資料夾，然後點選 \"掃描\"。"
 
 #: qt/directories_dialog.py:163 cocoa/en.lproj/Localizable.strings:0
 msgid "Load Results"
-msgstr "载入结果"
+msgstr "載入結果"
 
 #: qt/directories_dialog.py:166 cocoa/en.lproj/Localizable.strings:0
 msgid "Scan"
-msgstr "扫描"
+msgstr "掃描"
 
 #: qt/directories_dialog.py:230
 msgid "Unsaved results"
-msgstr "未保存的结果"
+msgstr "未儲存的結果"
 
 #: qt/directories_dialog.py:231 cocoa/en.lproj/Localizable.strings:0
 msgid "You have unsaved results, do you really want to quit?"
-msgstr "您还没有保存扫描结果，确定要退出吗?"
+msgstr "您還沒有儲存掃描結果，確定要退出嗎?"
 
 #: qt/directories_dialog.py:239 cocoa/en.lproj/Localizable.strings:0
 msgid "Select a folder to add to the scanning list"
-msgstr "请选择一个文件夹以加入到扫描列表中"
+msgstr "請選擇一個資料夾以加入到掃描列表中"
 
 #: qt/directories_dialog.py:266 cocoa/en.lproj/Localizable.strings:0
 msgid "Select a results file to load"
-msgstr "选择一个结果文件以载入"
+msgstr "選擇一個結果檔案以載入"
 
 #: qt/directories_dialog.py:267
 msgid "All Files (*.*)"
-msgstr "所有文件 (*.*)"
+msgstr "所有檔案 (*.*)"
 
 #: qt/directories_dialog.py:267 qt/result_window.py:311
 msgid "dupeGuru Results (*.dupeguru)"
-msgstr "dupeGuru 结果 (*.dupeguru)"
+msgstr "dupeGuru 結果 (*.dupeguru)"
 
 #: qt/directories_dialog.py:278
 msgid "Start a new scan"
-msgstr "开始新的扫描"
+msgstr "開始新的掃描"
 
 #: qt/directories_dialog.py:279 cocoa/en.lproj/Localizable.strings:0
 msgid "You have unsaved results, do you really want to continue?"
-msgstr "您还没有保存扫描结果，确定要继续吗？"
+msgstr "您還沒有儲存掃描結果，確定要繼續嗎？"
 
 #: qt/directories_model.py:23 cocoa/en.lproj/Localizable.strings:0
 msgid "Name"
-msgstr "名称"
+msgstr "名稱"
 
 #: qt/directories_model.py:23 cocoa/en.lproj/Localizable.strings:0
 msgid "State"
-msgstr "状态"
+msgstr "狀態"
 
 #: qt/directories_model.py:24 cocoa/en.lproj/Localizable.strings:0
 msgid "Excluded"
@@ -228,7 +228,7 @@ msgstr "正常"
 
 #: qt/ignore_list_dialog.py:45 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove Selected"
-msgstr "移除已选择的文件"
+msgstr "移除已選擇的檔案"
 
 #: qt/ignore_list_dialog.py:46 cocoa/en.lproj/Localizable.strings:0
 msgid "Clear"
@@ -237,21 +237,21 @@ msgstr "清除"
 #: qt/ignore_list_dialog.py:47 qt/problem_dialog.py:61
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Close"
-msgstr "关闭"
+msgstr "關閉"
 
 #: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24
 #: qt/result_window.py:56 qt/result_window.py:192 qt/se/details_dialog.py:18
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details"
-msgstr "详细信息"
+msgstr "詳細資訊"
 
 #: qt/me/preferences_dialog.py:30 cocoa/en.lproj/Localizable.strings:0
 msgid "Tags to scan:"
-msgstr "扫描标签:"
+msgstr "掃描標籤:"
 
 #: qt/me/preferences_dialog.py:36 cocoa/en.lproj/Localizable.strings:0
 msgid "Track"
-msgstr "音轨"
+msgstr "音軌"
 
 #: qt/me/preferences_dialog.py:38 cocoa/en.lproj/Localizable.strings:0
 msgid "Artist"
@@ -259,7 +259,7 @@ msgstr "作者"
 
 #: qt/me/preferences_dialog.py:40 cocoa/en.lproj/Localizable.strings:0
 msgid "Album"
-msgstr "专辑"
+msgstr "專輯"
 
 #: qt/me/preferences_dialog.py:42 cocoa/en.lproj/Localizable.strings:0
 msgid "Title"
@@ -267,7 +267,7 @@ msgstr "歌曲名"
 
 #: qt/me/preferences_dialog.py:44 cocoa/en.lproj/Localizable.strings:0
 msgid "Genre"
-msgstr "音乐类型"
+msgstr "音樂型別"
 
 #: qt/me/preferences_dialog.py:46 cocoa/en.lproj/Localizable.strings:0
 msgid "Year"
@@ -276,111 +276,111 @@ msgstr "年"
 #: qt/me/preferences_dialog.py:50 qt/se/preferences_dialog.py:30
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Word weighting"
-msgstr "根据词语长度不同赋予不同权重"
+msgstr "根據詞語長度不同賦予不同權重"
 
 #: qt/me/preferences_dialog.py:52 qt/se/preferences_dialog.py:32
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Match similar words"
-msgstr "匹配近似词语"
+msgstr "匹配近似詞語"
 
 #: qt/me/preferences_dialog.py:54 qt/pe/preferences_dialog.py:21
 #: qt/se/preferences_dialog.py:34 cocoa/en.lproj/Localizable.strings:0
 msgid "Can mix file kind"
-msgstr "允许混合文件类型"
+msgstr "允許混合檔案型別"
 
 #: qt/me/preferences_dialog.py:56 qt/pe/preferences_dialog.py:23
 #: qt/se/preferences_dialog.py:36 cocoa/en.lproj/Localizable.strings:0
 msgid "Use regular expressions when filtering"
-msgstr "过滤时使用正则表达式"
+msgstr "過濾時使用正規表示式"
 
 #: qt/me/preferences_dialog.py:58 qt/pe/preferences_dialog.py:25
 #: qt/se/preferences_dialog.py:38 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove empty folders on delete or move"
-msgstr "删除或移动时一并移除空文件夹"
+msgstr "刪除或移動時一併移除空資料夾"
 
 #: qt/me/preferences_dialog.py:60 qt/pe/preferences_dialog.py:27
 #: qt/se/preferences_dialog.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Ignore duplicates hardlinking to the same file"
-msgstr "忽略硬链接到相同文件的重复文件"
+msgstr "忽略硬連結到相同檔案的重複檔案"
 
 #: qt/me/preferences_dialog.py:62 qt/pe/preferences_dialog.py:29
 #: qt/se/preferences_dialog.py:62 cocoa/en.lproj/Localizable.strings:0
 msgid "Debug mode (restart required)"
-msgstr "调试模式 (需要重新启动)"
+msgstr "除錯模式 (需要重新啟動)"
 
 #: qt/pe/preferences_dialog.py:19 cocoa/en.lproj/Localizable.strings:0
 msgid "Match pictures of different dimensions"
-msgstr "匹配不同尺寸的图像"
+msgstr "匹配不同尺寸的影像"
 
 #: qt/preferences_dialog.py:43
 msgid "Filter Hardness:"
-msgstr "过滤强度:"
+msgstr "過濾強度:"
 
 #: qt/preferences_dialog.py:69
 msgid "More Results"
-msgstr "较多结果"
+msgstr "較多結果"
 
 #: qt/preferences_dialog.py:74
 msgid "Fewer Results"
-msgstr "较少结果"
+msgstr "較少結果"
 
 #: qt/preferences_dialog.py:81
 msgid "Font size:"
-msgstr "字体大小:"
+msgstr "字型大小:"
 
 #: qt/preferences_dialog.py:85
 msgid "Language:"
-msgstr "语言:"
+msgstr "語言:"
 
 #: qt/preferences_dialog.py:91 cocoa/en.lproj/Localizable.strings:0
 msgid "Copy and Move:"
-msgstr "复制并移动:"
+msgstr "複製並移動:"
 
 #: qt/preferences_dialog.py:94 cocoa/en.lproj/Localizable.strings:0
 msgid "Right in destination"
-msgstr "直接至目标文件夹"
+msgstr "直接至目標資料夾"
 
 #: qt/preferences_dialog.py:95 cocoa/en.lproj/Localizable.strings:0
 msgid "Recreate relative path"
-msgstr "重建相对路径"
+msgstr "重建相對路徑"
 
 #: qt/preferences_dialog.py:96 cocoa/en.lproj/Localizable.strings:0
 msgid "Recreate absolute path"
-msgstr "重建绝对路径"
+msgstr "重建絕對路徑"
 
 #: qt/preferences_dialog.py:99
 msgid "Custom Command (arguments: %d for dupe, %r for ref):"
-msgstr "自定义命令 (参数: %d 指重复文件, %r 指源文件):"
+msgstr "自定義命令 (引數: %d 指重複檔案, %r 指參考檔案):"
 
 #: qt/preferences_dialog.py:174
 msgid "dupeGuru has to restart for language changes to take effect."
-msgstr "dupeGuru需要重新启动以使语言修改生效。"
+msgstr "dupeGuru需要重新啟動以使語言修改生效。"
 
 #: qt/prioritize_dialog.py:75 cocoa/en.lproj/Localizable.strings:0
 msgid "Re-Prioritize duplicates"
-msgstr "重新排列重复文件"
+msgstr "重新排列重複檔案"
 
 #: qt/prioritize_dialog.py:79 cocoa/en.lproj/Localizable.strings:0
 msgid ""
 "Add criteria to the right box and click OK to send the dupes that correspond"
 " the best to these criteria to their respective group's reference position. "
 "Read the help file for more information."
-msgstr "在右侧的框内添加规则然后点击确定，以将最符合规则的文件置于组内源文件的位置。阅读帮助文件获取更多信息。"
+msgstr "在右側的框內新增規則然後點選確定，以將最符合規則的檔案置於組內參考檔案的位置。閱讀幫助檔案獲取更多資訊。"
 
 #: qt/problem_dialog.py:33 cocoa/en.lproj/Localizable.strings:0
 msgid "Problems!"
-msgstr "有问题!"
+msgstr "有問題!"
 
 #: qt/problem_dialog.py:37 cocoa/en.lproj/Localizable.strings:0
 msgid ""
 "There were problems processing some (or all) of the files. The cause of "
 "these problems are described in the table below. Those files were not "
 "removed from your results."
-msgstr "在处理部分（或全部）文件时出现问题。产生问题的原因如下。这些文件没有从结果中移除。"
+msgstr "在處理部分（或全部）檔案時出現問題。產生問題的原因如下。這些檔案沒有從結果中移除。"
 
 #: qt/problem_dialog.py:56
 msgid "Reveal Selected"
-msgstr "显示已选择的文件"
+msgstr "顯示已選擇的檔案"
 
 #: qt/result_window.py:57 qt/result_window.py:104 qt/result_window.py:167
 #: qt/result_window.py:191 cocoa/en.lproj/Localizable.strings:0
@@ -389,107 +389,107 @@ msgstr "操作"
 
 #: qt/result_window.py:58 cocoa/en.lproj/Localizable.strings:0
 msgid "Show Dupes Only"
-msgstr "仅显示重复文件"
+msgstr "僅顯示重複檔案"
 
 #: qt/result_window.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Show Delta Values"
-msgstr "显示 Delta 值"
+msgstr "顯示 Delta 值"
 
 #: qt/result_window.py:60
 msgid "Send Marked to Recycle Bin..."
-msgstr "将已标记的文件移至回收站..."
+msgstr "將已標記的檔案移至回收站..."
 
 #: qt/result_window.py:61 cocoa/en.lproj/Localizable.strings:0
 msgid "Move Marked to..."
-msgstr "将已标记的文件移动到..."
+msgstr "將已標記的檔案移動到..."
 
 #: qt/result_window.py:62 cocoa/en.lproj/Localizable.strings:0
 msgid "Copy Marked to..."
-msgstr "将已标记的文件复制到..."
+msgstr "將已標記的檔案複製到..."
 
 #: qt/result_window.py:63 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove Marked from Results"
-msgstr "从结果中移除已标记的文件"
+msgstr "從結果中移除已標記的檔案"
 
 #: qt/result_window.py:64 cocoa/en.lproj/Localizable.strings:0
 msgid "Re-Prioritize Results..."
-msgstr "重新排列结果..."
+msgstr "重新排列結果..."
 
 #: qt/result_window.py:67 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove Selected from Results"
-msgstr "从结果中移除所选文件"
+msgstr "從結果中移除所選檔案"
 
 #: qt/result_window.py:71 cocoa/en.lproj/Localizable.strings:0
 msgid "Add Selected to Ignore List"
-msgstr "将所选文件添加到忽略列表中"
+msgstr "將所選檔案新增到忽略列表中"
 
 #: qt/result_window.py:75 cocoa/en.lproj/Localizable.strings:0
 msgid "Make Selected into Reference"
-msgstr "将所选文件作为源文件"
+msgstr "將所選檔案作為參考檔案"
 
 #: qt/result_window.py:77 cocoa/en.lproj/Localizable.strings:0
 msgid "Open Selected with Default Application"
-msgstr "使用默认程序打开所选文件"
+msgstr "使用預設程式開啟所選檔案"
 
 #: qt/result_window.py:80
 msgid "Open Containing Folder of Selected"
-msgstr "打开所选文件所在的文件夹"
+msgstr "開啟所選檔案所在的資料夾"
 
 #: qt/result_window.py:82 cocoa/en.lproj/Localizable.strings:0
 msgid "Rename Selected"
-msgstr "重命名所选文件"
+msgstr "重新命名所選檔案"
 
 #: qt/result_window.py:83 cocoa/en.lproj/Localizable.strings:0
 msgid "Mark All"
-msgstr "全部标记"
+msgstr "全部標記"
 
 #: qt/result_window.py:84 cocoa/en.lproj/Localizable.strings:0
 msgid "Mark None"
-msgstr "全部取消标记"
+msgstr "全部取消標記"
 
 #: qt/result_window.py:85 cocoa/en.lproj/Localizable.strings:0
 msgid "Invert Marking"
-msgstr "反转文件标记"
+msgstr "反轉檔案標記"
 
 #: qt/result_window.py:86 cocoa/en.lproj/Localizable.strings:0
 msgid "Mark Selected"
-msgstr "标记所选文件"
+msgstr "標記所選檔案"
 
 #: qt/result_window.py:87
 msgid "Export To HTML"
-msgstr "导出为 HTML"
+msgstr "匯出為 HTML"
 
 #: qt/result_window.py:88
 msgid "Export To CSV"
-msgstr "导出为 CSV"
+msgstr "匯出為 CSV"
 
 #: qt/result_window.py:89 cocoa/en.lproj/Localizable.strings:0
 msgid "Save Results..."
-msgstr "保存结果..."
+msgstr "儲存結果..."
 
 #: qt/result_window.py:90 cocoa/en.lproj/Localizable.strings:0
 msgid "Invoke Custom Command"
-msgstr "调用自定义命令"
+msgstr "呼叫自定義命令"
 
 #: qt/result_window.py:102
 msgid "Mark"
-msgstr "标记"
+msgstr "標記"
 
 #: qt/result_window.py:106 cocoa/en.lproj/Localizable.strings:0
 msgid "Columns"
-msgstr "显示列"
+msgstr "顯示列"
 
 #: qt/result_window.py:163
 msgid "Reset to Defaults"
-msgstr "重置为默认值"
+msgstr "重置為預設值"
 
 #: qt/result_window.py:185
 msgid "{} Results"
-msgstr "{} 个结果"
+msgstr "{} 個結果"
 
 #: qt/result_window.py:193 cocoa/en.lproj/Localizable.strings:0
 msgid "Dupes Only"
-msgstr "仅 Dupes"
+msgstr "僅 Dupes"
 
 #: qt/result_window.py:194
 msgid "Delta Values"
@@ -497,11 +497,11 @@ msgstr "Delta 值"
 
 #: qt/result_window.py:310 cocoa/en.lproj/Localizable.strings:0
 msgid "Select a file to save your results to"
-msgstr "选择一个文件来保存您的结果"
+msgstr "選擇一個檔案來儲存您的結果"
 
 #: qt/se/preferences_dialog.py:41
 msgid "Ignore files smaller than"
-msgstr "忽略文件当其小于"
+msgstr "忽略檔案當其小於"
 
 #: qt/se/preferences_dialog.py:52 cocoa/en.lproj/Localizable.strings:0
 msgid "KB"
@@ -509,7 +509,7 @@ msgstr "KB"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "%@ Results"
-msgstr "%@ 结果"
+msgstr "%@ 結果"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Action"
@@ -517,15 +517,15 @@ msgstr "操作"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Add New Folder..."
-msgstr "添加新文件夹..."
+msgstr "新增新資料夾..."
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Advanced"
-msgstr "高级"
+msgstr "高階"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Automatically check for updates"
-msgstr "自动检查更新"
+msgstr "自動檢查更新"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Basic"
@@ -537,23 +537,23 @@ msgstr "全部前置"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Check for update..."
-msgstr "检查更新..."
+msgstr "檢查更新..."
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Close Window"
-msgstr "关闭窗口"
+msgstr "關閉視窗"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Copy"
-msgstr "复制"
+msgstr "複製"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Custom command (arguments: %d for dupe, %r for ref):"
-msgstr "自定义命令 (参数: %d 指重复文件, %r 指源文件):"
+msgstr "自定義命令 (引數: %d 指重複檔案, %r 指參考檔案):"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Cut"
-msgstr "剪切"
+msgstr "剪下"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Delta"
@@ -561,15 +561,15 @@ msgstr "Delta"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details of Selected File"
-msgstr "所选文件的详细信息"
+msgstr "所選檔案的詳細資訊"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details Panel"
-msgstr "详细信息面板"
+msgstr "詳細資訊面板"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Directories"
-msgstr "目录"
+msgstr "目錄"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru"
@@ -577,67 +577,67 @@ msgstr "dupeGuru"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Preferences"
-msgstr "dupeGuru 设置"
+msgstr "dupeGuru 設定"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Results"
-msgstr "dupeGuru 结果"
+msgstr "dupeGuru 結果"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Website"
-msgstr "dupeGuru 网站"
+msgstr "dupeGuru 網站"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Edit"
-msgstr "编辑"
+msgstr "編輯"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Export Results to CSV"
-msgstr "导出结果到 CSV"
+msgstr "匯出結果到 CSV"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Export Results to XHTML"
-msgstr "导出结果到 XHTML"
+msgstr "匯出結果到 XHTML"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Fewer results"
-msgstr "较少结果"
+msgstr "較少結果"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Filter"
-msgstr "过滤器"
+msgstr "過濾器"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Filter hardness:"
-msgstr "过滤强度:"
+msgstr "過濾強度:"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Filter Results..."
-msgstr "过滤结果..."
+msgstr "過濾結果..."
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Folder Selection Window"
-msgstr "文件夹选择窗口"
+msgstr "資料夾選擇視窗"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Font Size:"
-msgstr "字体大小:"
+msgstr "字型大小:"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Hide dupeGuru"
-msgstr "隐藏 dupeGuru"
+msgstr "隱藏 dupeGuru"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Hide Others"
-msgstr "隐藏其他"
+msgstr "隱藏其他"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Ignore files smaller than:"
-msgstr "忽略文件当其小于:"
+msgstr "忽略檔案當其小於:"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Load from file..."
-msgstr "从文件载入..."
+msgstr "從檔案載入..."
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Minimize"
@@ -649,23 +649,23 @@ msgstr "模式"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "More results"
-msgstr "更多结果"
+msgstr "更多結果"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Ok"
-msgstr "确定"
+msgstr "確定"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Paste"
-msgstr "粘贴"
+msgstr "貼上"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Preferences..."
-msgstr "设置..."
+msgstr "設定..."
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Quick Look"
-msgstr "快速查找"
+msgstr "快速查詢"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Quit dupeGuru"
@@ -673,103 +673,103 @@ msgstr "退出 dupeGuru"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reset to Default"
-msgstr "重置为默认值"
+msgstr "重置為預設值"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reset To Defaults"
-msgstr "重置为默认值"
+msgstr "重置為預設值"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reveal"
-msgstr "显示"
+msgstr "顯示"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reveal Selected in Finder"
-msgstr "在 Finder 中显示所选项"
+msgstr "在 Finder 中顯示所選項"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Select All"
-msgstr "全选"
+msgstr "全選"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Send Marked to Trash..."
-msgstr "将已标记的文件移至回收站..."
+msgstr "將已標記的檔案移至回收站..."
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Services"
-msgstr "服务"
+msgstr "服務"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Show All"
-msgstr "全部显示"
+msgstr "全部顯示"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Start Duplicate Scan"
-msgstr "开始重复内容扫描"
+msgstr "開始重複內容掃描"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "The name '%@' already exists."
-msgstr "名称 '%@' 已存在。"
+msgstr "名稱 '%@' 已存在。"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Window"
-msgstr "窗口"
+msgstr "視窗"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Zoom"
-msgstr "缩放"
+msgstr "縮放"
 
 #: qt\app.py:158
 msgid "Exclusion Filters"
-msgstr "排除过滤器"
+msgstr "排除過濾器"
 
 #: qt\directories_dialog.py:91
 msgid "Scan Results"
-msgstr "扫描结果"
+msgstr "掃描結果"
 
 #: qt\directories_dialog.py:95
 msgid "Load Directories..."
-msgstr "载入目录..."
+msgstr "載入目錄..."
 
 #: qt\directories_dialog.py:96
 msgid "Save Directories..."
-msgstr "保存目录..."
+msgstr "儲存目錄..."
 
 #: qt\directories_dialog.py:337
 msgid "Select a directories file to load"
-msgstr "选择一个目录文件以载入"
+msgstr "選擇一個目錄檔案以載入"
 
 #: qt\directories_dialog.py:338
 msgid "dupeGuru Results (*.dupegurudirs)"
-msgstr "dupeGuru 结果 （*.dupegurudirs）"
+msgstr "dupeGuru 結果 （*.dupegurudirs）"
 
 #: qt\directories_dialog.py:347
 msgid "Select a file to save your directories to"
-msgstr "选择一个文件来保存您的目录"
+msgstr "選擇一個檔案來儲存您的目錄"
 
 #: qt\directories_dialog.py:348
 msgid "dupeGuru Directories (*.dupegurudirs)"
-msgstr "dupeGuru 目录 （*.dupegurudirs）"
+msgstr "dupeGuru 目錄 （*.dupegurudirs）"
 
 #: qt\exclude_list_dialog.py:44
 msgid "Add"
-msgstr "添加"
+msgstr "新增"
 
 #: qt\exclude_list_dialog.py:46
 msgid "Restore defaults"
-msgstr "还原至默认值"
+msgstr "還原至預設值"
 
 #: qt\exclude_list_dialog.py:47
 msgid "Test string"
-msgstr "测试字符串"
+msgstr "測試字串"
 
 #: qt\exclude_list_dialog.py:83
 msgid "Type a python regular expression here..."
-msgstr "在此输入一个python正则表达式..."
+msgstr "在此輸入一個python正規表示式..."
 
 #: qt\exclude_list_dialog.py:85
 msgid "Type a file system path or filename here..."
-msgstr "在此输入一个系统路径或者文件名..."
+msgstr "在此輸入一個系統路徑或者檔名..."
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
@@ -778,14 +778,14 @@ msgid ""
 "Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the test string feature by pasting a fake path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
 msgstr ""
-"这些（大小写敏感）的python正则表达式会在扫描过程中筛选文件。<br>如果目录的名称和某一个正则表达式匹配的话，它们的<strong>默认状态</strong>将为被设为排除状态。<br>每一个被采集的文件都会被进行两种不同的测试来决定它是否会被排除掉：<br><li>1. 没有路径分隔符的正则表达式只会和文件名作比较。</li>\n"
-"<li>2. 有路径分隔符的正则表达式，会和文件的完整路径作比较。</li><br>\n"
-"如：假如您想要仅从“我的图片”目录排除掉 .PNG 文件的话：<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>您可以使用测试字符串功能来测试正则表达式，只需要在其中粘贴一个假的路径：<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"匹配的正则表达式会被高亮。<br>假如至少有一个高亮的话，在扫描中这个路径将会被忽略。<br><br>以“.”开头的目录和文件默认就会被忽略。<br><br>"
+"這些（大小寫敏感）的python正規表示式會在掃描過程中篩選檔案。<br>如果目錄的名稱和某一個正規表示式匹配的話，它們的<strong>預設狀態</strong>將為被設為排除狀態。<br>每一個被採集的檔案都會被進行兩種不同的測試來決定它是否會被排除掉：<br><li>1. 沒有路徑分隔符的正規表示式只會和檔名作比較。</li>\n"
+"<li>2. 有路徑分隔符的正規表示式，會和檔案的完整路徑作比較。</li><br>\n"
+"如：假如您想要僅從“我的圖片”目錄排除掉 .PNG 檔案的話：<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>您可以使用測試字串功能來測試正規表示式，只需要在其中貼上一個假的路徑：<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"匹配的正規表示式會被高亮。<br>假如至少有一個高亮的話，在掃描中這個路徑將會被忽略。<br><br>以“.”開頭的目錄和檔案預設就會被忽略。<br><br>"
 
 #: qt\exclude_list_table.py:36
 msgid "Compilation error: "
-msgstr "编译错误："
+msgstr "編譯錯誤："
 
 #: qt\pe\image_viewer.py:56
 msgid "Increase zoom"
@@ -793,7 +793,7 @@ msgstr "放大"
 
 #: qt\pe\image_viewer.py:66
 msgid "Decrease zoom"
-msgstr "缩小"
+msgstr "縮小"
 
 #: qt\pe\image_viewer.py:71
 msgid "Ctrl+/"
@@ -809,54 +809,54 @@ msgstr "Ctrl+*"
 
 #: qt\pe\image_viewer.py:86
 msgid "Best fit"
-msgstr "最佳结果"
+msgstr "最佳結果"
 
 #: qt\pe\preferences_dialog.py:49
 msgid "Picture cache mode:"
-msgstr "图片缓存模式："
+msgstr "圖片快取模式："
 
 #: qt\pe\preferences_dialog.py:56
 msgid "Override theme icons in viewer toolbar"
-msgstr "在图片浏览器的工具栏里，覆盖默认图标设置"
+msgstr "在圖片瀏覽器的工具欄裡，覆蓋預設圖示設定"
 
 #: qt\pe\preferences_dialog.py:58
 msgid ""
 "Use our own internal icons instead of those provided by the theme engine"
-msgstr "使用程序自带的图标来替代系统默认图标。"
+msgstr "使用程式自帶的圖示來替代系統預設圖示。"
 
 #: qt\pe\preferences_dialog.py:66
 msgid "Show scrollbars in image viewers"
-msgstr "在图片浏览器里显示滚动条"
+msgstr "在圖片瀏覽器裡顯示捲軸"
 
 #: qt\pe\preferences_dialog.py:68
 msgid ""
 "When the image displayed doesn't fit the viewport, show scrollbars to span "
 "the view around"
-msgstr "当图片尺寸大于显示窗口时，显示滚动条来移动图片。"
+msgstr "當圖片尺寸大於顯示視窗時，顯示捲軸來移動圖片。"
 
 #: qt\preferences_dialog.py:156
 msgid "Use default position for tab bar (requires restart)"
-msgstr "在默认位置显示Tab Bar（需要重启）"
+msgstr "在預設位置顯示Tab Bar（需要重啟）"
 
 #: qt\preferences_dialog.py:158
 msgid ""
 "Place the tab bar below the main menu instead of next to it\n"
 "On MacOS, the tab bar will fill up the window's width instead."
 msgstr ""
-"把Tab Bar放在主菜单下面而不是旁边\n"
-"在MacOS上，Tab Bar会填充满整个窗口的宽度。"
+"把Tab Bar放在主選單下面而不是旁邊\n"
+"在MacOS上，Tab Bar會填充滿整個視窗的寬度。"
 
 #: qt\preferences_dialog.py:172
 msgid "Use bold font for references"
-msgstr "源文件使用粗体"
+msgstr "參考檔案使用粗體"
 
 #: qt\preferences_dialog.py:176
 msgid "Reference foreground color:"
-msgstr "源文件前景色："
+msgstr "參考檔案前景色："
 
 #: qt\preferences_dialog.py:179
 msgid "Reference background color:"
-msgstr "源文件背景色："
+msgstr "參考檔案背景色："
 
 #: qt\preferences_dialog.py:182 qt\preferences_dialog.py:216
 msgid "Delta foreground color:"
@@ -864,30 +864,30 @@ msgstr "Delta 前景色："
 
 #: qt\preferences_dialog.py:195
 msgid "Show the title bar and can be docked"
-msgstr "显示标题栏，并使其可被停靠"
+msgstr "顯示標題欄，並使其可被停靠"
 
 #: qt\preferences_dialog.py:197
 msgid ""
 "While the title bar is hidden, use the modifier key to drag the floating "
 "window around"
-msgstr "标题栏隐藏时，使用修饰键来移动浮动窗口。"
+msgstr "標題欄隱藏時，使用修飾鍵來移動浮動視窗。"
 
 #: qt\preferences_dialog.py:199
 msgid "The title bar can only be disabled while the window is docked"
-msgstr "仅当窗口被停靠时，标题栏可被隐藏"
+msgstr "僅當視窗被停靠時，標題欄可被隱藏"
 
 #: qt\preferences_dialog.py:202
 msgid "Vertical title bar"
-msgstr "竖直标题栏"
+msgstr "豎直標題欄"
 
 #: qt\preferences_dialog.py:204
 msgid ""
 "Change the title bar from horizontal on top, to vertical on the left side"
-msgstr "把标题栏从顶部横向改为左侧竖直"
+msgstr "把標題欄從頂部橫向改為左側豎直"
 
 #: qt\tabbed_window.py:44
 msgid "Show tab bar"
-msgstr "显示 Tab Bar"
+msgstr "顯示 Tab Bar"
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
@@ -896,14 +896,14 @@ msgid ""
 "Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
 msgstr ""
-"这些（大小写敏感）的python正则表达式会在扫描过程中对结果进行过滤。<br>除非目录名称和正则表达式匹配，它们的<strong>默认状态</strong>会被设成从目录标签排除。<br>每一个文件都会经过两种测试，以确定它是否会被完全忽略：<br><li>1. 没有路径分隔符的正则表达式，仅用于和文件名进行比较。</li>\n"
-"<li>2. 至少有一个路径分隔符的正则表达式，会被用于和文件的完整路径进行比较。</li><br>\n"
-"例如：如果你想要仅在“图片”目录中排除所有.PNG文件：<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>你可以使用“测试字符串”按钮来测试你的正则表达式，只需要将虚拟的路径输入测试框即可：<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"匹配的正则表达式会被高亮。<br>假如有至少一个高亮，测试文件的文件名或者路径就会在扫描中被忽略。<br><br>以“.”开头的目录或文件默认会被忽略。<br><br>"
+"這些（大小寫敏感）的python正規表示式會在掃描過程中對結果進行過濾。<br>除非目錄名稱和正規表示式匹配，它們的<strong>預設狀態</strong>會被設成從目錄標籤排除。<br>每一個檔案都會經過兩種測試，以確定它是否會被完全忽略：<br><li>1. 沒有路徑分隔符的正規表示式，僅用於和檔名進行比較。</li>\n"
+"<li>2. 至少有一個路徑分隔符的正規表示式，會被用於和檔案的完整路徑進行比較。</li><br>\n"
+"例如：如果你想要僅在“圖片”目錄中排除所有.PNG檔案：<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>你可以使用“測試字串”按鈕來測試你的正規表示式，只需要將虛擬的路徑輸入測試框即可：<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"匹配的正規表示式會被高亮。<br>假如有至少一個高亮，測試檔案的檔名或者路徑就會在掃描中被忽略。<br><br>以“.”開頭的目錄或檔案預設會被忽略。<br><br>"
 
 #: qt\app.py:256
 msgid "Results"
-msgstr "结果"
+msgstr "結果"
 
 #: qt\preferences_dialog.py:150
 msgid "General Interface"
@@ -911,11 +911,11 @@ msgstr "通用介面"
 
 #: qt\preferences_dialog.py:176
 msgid "Result Table"
-msgstr "结果表"
+msgstr "結果表"
 
 #: qt\preferences_dialog.py:205
 msgid "Details Window"
-msgstr "详细信息窗口"
+msgstr "詳細資訊視窗"
 
 #: qt\preferences_dialog.py:285
 msgid "General"
@@ -927,7 +927,7 @@ msgstr "展示"
 
 #: qt\se\preferences_dialog.py:70
 msgid "Partially hash files bigger than"
-msgstr "只哈希部分如果文件大于"
+msgstr "只雜湊部分如果檔案大於"
 
 #: qt\se\preferences_dialog.py:80
 msgid "MB"
@@ -935,55 +935,55 @@ msgstr "MB"
 
 #: qt\preferences_dialog.py:163
 msgid "Use native OS dialogs"
-msgstr "使用操作系统原生对话窗口"
+msgstr "使用作業系統原生對話視窗"
 
 #: qt\preferences_dialog.py:166
 msgid ""
 "For actions such as file/folder selection use the OS native dialogs.\n"
 "Some native dialogs have limited functionality."
-msgstr "使用操作系统原生对话窗口选择文件、文件夹。部分系统的原生对话窗口功能可能有限制。"
+msgstr "使用作業系統原生對話視窗選擇檔案、資料夾。部分系統的原生對話視窗功能可能有限制。"
 
 #: qt\se\preferences_dialog.py:68
 msgid "Ignore files larger than"
-msgstr "忽略文件，如果大于"
+msgstr "忽略檔案，如果大於"
 
 #: qt\app.py:135 qt\app.py:293
 msgid "Clear Cache"
-msgstr "清除缓存"
+msgstr "清除快取"
 
 #: qt\app.py:294
 msgid ""
 "Do you really want to clear the cache? This will remove all cached file "
 "hashes and picture analysis."
-msgstr "你确定要清除缓存吗？所有缓存的文件hash和图片分析都会被移除。"
+msgstr "你確定要清除快取嗎？所有快取的檔案hash和圖片分析都會被移除。"
 
 #: qt\app.py:299
 msgid "Cache cleared."
-msgstr "缓存已清除。"
+msgstr "快取已清除。"
 
 #: qt\preferences_dialog.py:173
 msgid "Use dark style"
-msgstr "使用暗色主题"
+msgstr "使用暗色主題"
 
 #: qt\preferences_dialog.py:241
 msgid "Profile scan operation"
-msgstr "将扫描操作保存为配置"
+msgstr "將掃描操作儲存為配置"
 
 #: qt\preferences_dialog.py:242
 msgid "Profile the scan operation and save logs for optimization."
-msgstr "将扫描操作保存为配置，并保存日志用于优化。"
+msgstr "將掃描操作儲存為配置，並儲存日誌用於最佳化。"
 
 #: qt\preferences_dialog.py:246
 msgid "Logs located in: <a href=\"{}\">{}</a>"
-msgstr "日志位于：<a href=\"{}\">{}"
+msgstr "日誌位於：<a href=\"{}\">{}"
 
 #: qt\preferences_dialog.py:291
 msgid "Debug"
-msgstr "调试"
+msgstr "除錯"
 
 #: qt\about_box.py:31
 msgid "About {}"
-msgstr "关于 {}"
+msgstr "關於 {}"
 
 #: qt\about_box.py:47
 msgid "Version {}"
@@ -991,27 +991,27 @@ msgstr "版本 {}"
 
 #: qt\about_box.py:49 qt\about_box.py:75
 msgid "Checking for updates..."
-msgstr "检查更新..."
+msgstr "檢查更新..."
 
 #: qt\about_box.py:54
 msgid "Licensed under GPLv3"
-msgstr "本项目基于GPLv3开源协议发布"
+msgstr "本專案基於GPLv3開源協議釋出"
 
 #: qt\about_box.py:68
 msgid "No update available."
-msgstr "没有新版本。"
+msgstr "沒有新版本。"
 
 #: qt\about_box.py:71
 msgid "New version {} available, download <a href=\"{}\">here</a>."
-msgstr "有新版本{}可用，在<a href=\"{}\">这里</a>下载。"
+msgstr "有新版本{}可用，在<a href=\"{}\">這裡</a>下載。"
 
 #: qt\error_report_dialog.py:50
 msgid "Error Report"
-msgstr "错误报告"
+msgstr "錯誤報告"
 
 #: qt\error_report_dialog.py:54
 msgid "Something went wrong. How about reporting the error?"
-msgstr "发生错误，是否要报告错误？"
+msgstr "發生錯誤，是否要報告錯誤？"
 
 #: qt\error_report_dialog.py:60
 msgid ""
@@ -1023,13 +1023,13 @@ msgid ""
 "\n"
 "Although the application should continue to run after this error, it may be in an unstable state, so it is recommended that you restart the application."
 msgstr ""
-"错误报告应该以GitHub issue的形式进行提交。您可以把错误信息复制粘贴到新的issue中\n"
+"錯誤報告應該以GitHub issue的形式進行提交。您可以把錯誤資訊複製貼上到新的issue中\n"
 "\n"
-"在提交新issue前，请搜索已经存在的issue，以确保没有其他人已经报告了相同的错误。同时请确保使用仓库中的最新版进行测试，因为您所遇到的bug可能已经被最新版修复。\n"
+"在提交新issue前，請搜尋已經存在的issue，以確保沒有其他人已經報告了相同的錯誤。同時請確保使用倉庫中的最新版進行測試，因為您所遇到的bug可能已經被最新版修復。\n"
 "\n"
-"如果您能详细描述一下错误发生时的具体情况，将会更好的帮助我们解决问题，谢谢！\n"
+"如果您能詳細描述一下錯誤發生時的具體情況，將會更好的幫助我們解決問題，謝謝！\n"
 "\n"
-"虽然本程序在此错误后依然会继续运行，但是可能处于不稳定的状态，因此推荐重启本程序。"
+"雖然本程式在此錯誤後依然會繼續執行，但是可能處於不穩定的狀態，因此推薦重啟本程式。"
 
 #: qt\error_report_dialog.py:80
 msgid "Go to GitHub"
@@ -1037,63 +1037,63 @@ msgstr "前往GitHub"
 
 #: qt\preferences.py:24
 msgid "Czech"
-msgstr "捷克语"
+msgstr "捷克語"
 
 #: qt\preferences.py:25
 msgid "German"
-msgstr "德语"
+msgstr "德語"
 
 #: qt\preferences.py:26
 msgid "Greek"
-msgstr "希腊语"
+msgstr "希臘語"
 
 #: qt\preferences.py:27
 msgid "English"
-msgstr "英语"
+msgstr "英語"
 
 #: qt\preferences.py:28
 msgid "Spanish"
-msgstr "西班牙语"
+msgstr "西班牙語"
 
 #: qt\preferences.py:29
 msgid "French"
-msgstr "法语"
+msgstr "法語"
 
 #: qt\preferences.py:30
 msgid "Armenian"
-msgstr "亚美尼亚语"
+msgstr "亞美尼亞語"
 
 #: qt\preferences.py:31
 msgid "Italian"
-msgstr "意大利语"
+msgstr "義大利語"
 
 #: qt\preferences.py:32
 msgid "Japanese"
-msgstr "日语"
+msgstr "日語"
 
 #: qt\preferences.py:33
 msgid "Korean"
-msgstr "韩语"
+msgstr "韓語"
 
 #: qt\preferences.py:34
 msgid "Malay"
-msgstr "马来语"
+msgstr "馬來語"
 
 #: qt\preferences.py:35
 msgid "Dutch"
-msgstr "荷兰语"
+msgstr "荷蘭語"
 
 #: qt\preferences.py:36
 msgid "Polish"
-msgstr "波兰语"
+msgstr "波蘭語"
 
 #: qt\preferences.py:37
 msgid "Brazilian"
-msgstr "巴西葡萄牙语"
+msgstr "巴西葡萄牙語"
 
 #: qt\preferences.py:38
 msgid "Russian"
-msgstr "俄语"
+msgstr "俄語"
 
 #: qt\preferences.py:39
 msgid "Turkish"
@@ -1101,15 +1101,15 @@ msgstr "土耳其"
 
 #: qt\preferences.py:40
 msgid "Ukrainian"
-msgstr "乌克兰语"
+msgstr "烏克蘭語"
 
 #: qt\preferences.py:41
 msgid "Vietnamese"
-msgstr "越南语"
+msgstr "越南語"
 
 #: qt\preferences.py:42
 msgid "Chinese (Simplified)"
-msgstr "中文（简体）"
+msgstr "中文（簡體）"
 
 #: qt\recent.py:54
 msgid "Clear List"
@@ -1117,21 +1117,21 @@ msgstr "清空列表"
 
 #: qt\search_edit.py:78
 msgid "Search..."
-msgstr "搜索..."
+msgstr "搜尋..."
 
 #: qt\preferences_dialog.py:219
 msgid ""
 "These options are for advanced users or for very specific situations, most "
 "users should not have to modify these."
-msgstr "这些选项是供高级用户或者特定情况下使用，大多数用户不该修改它们。"
+msgstr "這些選項是供高階使用者或者特定情況下使用，大多數使用者不該修改它們。"
 
 #: qt\preferences_dialog.py:225
 msgid "Include existence check after scan completion"
-msgstr "在扫描结束后检查文件是否存在"
+msgstr "在掃描結束後檢查檔案是否存在"
 
 #: qt\preferences_dialog.py:227
 msgid "Ignore difference in mtime when loading cached digests"
-msgstr "载入缓存摘要时忽略mtime的不同"
+msgstr "載入快取摘要時忽略mtime的不同"
 
 #: qt\progress_window.py:64
 msgid "Cancel?"
