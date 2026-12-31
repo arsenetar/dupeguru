@@ -29,7 +29,8 @@ The following is a set of guidelines and information for contributing to dupeGur
 ### Suggesting Enhancements
 **TODO**
 ### Localization
-**TODO**
+See the [translation guide](help/en/translating.md) for the application translation workflow,
+catalog layout, placeholder rules, preview steps, and documentation-translation guidance.
 ### Code Contribution
 **TODO**
 ### Pull Requests

@@ -7,7 +7,7 @@ a system. It is written mostly in Python 3 and uses [qt](https://www.qt.io/) for
 Still looking for additional help especially with regards to:
 * OSX maintenance: reproducing bugs, packaging verification.
 * Linux maintenance: reproducing bugs, maintaining PPA repository, Debian package, rpm package.
-* Translations: updating missing strings, transifex project at https://www.transifex.com/voltaicideas/dupeguru-1
+* Translations: updating missing strings; see the [translation guide](help/en/translating.md)
 * Documentation: keeping it up-to-date.
 
 ## Contents of this folder

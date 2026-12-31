@@ -1,20 +1,13 @@
 # Contribute to dupeGuru
 
-dupeGuru was started as shareware (thus proprietary) so it doesn't have a legacy of
-community-building. It's [been open source] for a while now and, although I've ("I" being Virgil
-Dupras, author of the software) always wanted to have people other than me working on dupeGuru, I've
-failed at attracting them.
+dupeGuru is an open-source project maintained by volunteers. Contributions are welcome whether
+you write code, report issues, improve documentation, translate the application, test packages, or
+help other users.
 
-Since the end of 2013, I've been putting a lot of efforts into dupeGuru's
-{doc}`developer documentation </developer/index>` and I'm more serious about my commitment to create
-a community around this project.
-
-So, whatever your skills, if you're interested in contributing to dupeGuru, please do so. Normally,
-this documentation should be enough to get you started, but if it isn't, then **please**,
-open a discussion at <https://github.com/arsenetar/dupeguru/discussions>. If there's any situation where you'd
-wish to contribute but some doubt you're having prevent you from going forward, please contact me.
-I'd much prefer to spend the time figuring out with you whether (and how) you can contribute than
-taking the chance of missing that opportunity.
+Normally, this documentation should be enough to get you started, but if it isn't, please open a
+discussion at <https://github.com/arsenetar/dupeguru/discussions>. If you are unsure whether an idea
+fits the project, asking first is encouraged; it is much easier to coordinate before you spend time
+on a large change.
 
 ## Development process
 
@@ -26,7 +19,7 @@ dupeGuru's source code is on GitHub and thus managed in a Git repository. At all
 be able to build from source a fresh checkout of the `master` branch using instructions from the
 `README.md` file at the root of this project. If you can't, it's a bug. Please report it.
 
-`master` is the main development branch, and thus represents what going to be included in the
+`master` is the main development branch, and thus represents what is going to be included in the
 next feature release. When needed, we create maintenance branches for bugfixes of the current
 feature release.
 
@@ -42,8 +35,8 @@ be enough to get you started with actual development. Then again, proper documen
 difficult task and, in the case of dupeGuru, this documentation was practically nonexistent until
 late in the project, so it's still lacking.
 
-However, I'm committed to fix this situation, so if you're in a situation where you lack proper
-documentation to figure something out about this code, please contact me.
+If the documentation does not give you enough information to figure something out, please open an
+issue or discussion so the gap can be fixed for the next contributor as well.
 
 ## Tasks for non-developers
 
@@ -65,22 +58,15 @@ Your contribution will be much appreciated.
 developer and API pages still use [reST]. Both formats are built with [Sphinx]. Contributing to the
 user manual does not require much more than basic Markdown knowledge.
 
-That being said, if it's a minor modification to the documentation, nothing stops you from opening
-an issue (there's a label for documentation issues, so this kind of issue is relevant to the
-tracker) describing the change you propose to make and I'll be happy to make the change myself (if
-relevant, of course).
-
-Even if it's a bigger contribution to the documentation you want to make, I probably wouldn't mind
-doing the formatting myself. But in that case, it's better to contact me first to make sure that we
-agree on what should be added to the documentation.
+For a minor documentation correction, open an issue or pull request directly; documentation issues
+are relevant to the tracker. For a larger addition, start a discussion first so the scope and
+placement can be agreed before you spend time formatting it.
 
 **Translation**. Creating or improving an existing translation is a very good way to contribute to
-dupeGuru. For more information about how to do that, you can refer to the [translator guide].
+dupeGuru. For more information about how to do that, see the {doc}`translator guide <translating>`.
 
-[been open source]: https://www.hardcoded.net/articles/free-as-in-speech-fair-as-in-trade
 [issue labels meaning]: https://github.com/arsenetar/dupeguru/blob/master/CONTRIBUTING.md#issue-and-pull-request-labels
 [issue tracker]: https://github.com/arsenetar/dupeguru/issues
 [rest]: http://en.wikipedia.org/wiki/ReStructuredText
 [source code repository]: https://github.com/arsenetar/dupeguru
 [sphinx]: http://sphinx-doc.org/
-[translator guide]: https://github.com/arsenetar/dupeguru/wiki/Translator-Guide

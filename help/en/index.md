@@ -23,8 +23,8 @@ Contents:
 
 ```{toctree}
 :maxdepth: 2
+:caption: User manual
 
-contribute
 quick_start
 folders
 preferences
@@ -32,6 +32,20 @@ scan
 results
 reprioritize
 faq
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Contributing
+
+contribute
+translating
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Reference
+
 developer/index
 changelog
 ```
