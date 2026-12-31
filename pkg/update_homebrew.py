@@ -39,9 +39,10 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_PATH = ROOT / "pkg" / "homebrew" / "dupeguru.rb"
 
 # Dependencies provided by Homebrew itself (pyqt@5) or irrelevant on macOS
-# (pywin32) are excluded; polib is added because build.py --loc needs it.
+# (pywin32) are excluded. Build-only packages are added because the formula
+# builds locale and help files during installation.
 BREW_PROVIDED = {"pyqt5", "pywin32"}
-EXTRA_PACKAGES = ["polib"]
+EXTRA_PACKAGES = ["furo", "myst-parser", "polib"]
 
 
 def normalize(name: str) -> str:
