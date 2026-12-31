@@ -131,14 +131,16 @@ jobs:
         include:
           - architecture: x86
             bits: "32"
+            # PyYAML does not publish 32-bit Windows wheels for Python 3.14+.
+            python-version: "3.13"
           - architecture: x64
             bits: "64"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Python ${{ env.PACKAGE_PYTHON_VERSION }} (${{ matrix.architecture }})
+      - name: Set up Python ${{ matrix.python-version || env.PACKAGE_PYTHON_VERSION }} (${{ matrix.architecture }})
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ env.PACKAGE_PYTHON_VERSION }}
+          python-version: ${{ matrix.python-version || env.PACKAGE_PYTHON_VERSION }}
           architecture: ${{ matrix.architecture }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:

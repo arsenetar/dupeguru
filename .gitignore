@@ -102,6 +102,7 @@ cython_debug/
 /dupeguru/qt/*_rc.py
 /help/*/conf.py
 /help/*/changelog.rst
+/help/*/changelog.md
 cocoa/autogen
 /cocoa/*/Info.plist
 /cocoa/*/build

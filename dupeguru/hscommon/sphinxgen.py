@@ -1,8 +1,6 @@
-# Copyright 2018 Virgil Dupras
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2018 Virgil Dupras
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 import re
 from pathlib import Path
@@ -13,8 +11,7 @@ from sphinx.cmd.build import build_main as sphinx_build
 from dupeguru.hscommon.build import filereplace, read_changelog_file
 
 CHANGELOG_FORMAT = """
-{version} ({date})
-----------------------
+## {version} ({date})
 
 {description}
 """
@@ -25,9 +22,13 @@ def tixgen(tixurl: str) -> Callable[[str], str]:
     for the tix #
     """
     urlpattern = tixurl.format("\\1")  # will be replaced buy the content of the first group in re
-    R = re.compile(r"#(\d+)")
-    repl = f"`#\\1 <{urlpattern}>`__"
+    R = re.compile(r"(?<![\w/])#(\d+)")
+    repl = f"[#\\1]({urlpattern})"
     return lambda text: R.sub(repl, text)
+
+
+def convert_rst_links(text: str) -> str:
+    return re.sub(r"`([^`<]+)<([^<>]+)>`_", lambda match: f"[{match[1].rstrip()}]({match[2]})", text)
 
 
 def gen(
@@ -43,7 +44,7 @@ def gen(
 
     basepath: The base sphinx source path.
     destpath: The final path of html files
-    changelogpath: The path to the changelog file to insert in changelog.rst.
+    changelogpath: The path to the changelog file to insert in changelog.md.
     tixurl: The URL (with one formattable argument for the tix number) to the ticket system.
     confrepl: Dictionary containing replacements that have to be made in conf.py. {name: replacement}
     """
@@ -57,20 +58,16 @@ def gen(
     tix = tixgen(tixurl)
     rendered_logs = []
     for log in changelog:
-        description = tix(log["description"])
-        # The format of the changelog descriptions is in markdown, but since we only use bulled list
-        # and links, it's not worth depending on the markdown package. A simple regexp suffice.
-        description = re.sub(r"\[(.*?)\]\((.*?)\)", "`\\1 <\\2>`__", description)
+        description = convert_rst_links(log["description"])
+        description = tix(description)
         rendered = CHANGELOG_FORMAT.format(version=log["version"], date=log["date_str"], description=description)
         rendered_logs.append(rendered)
     confrepl["version"] = changelog[0]["version"]
-    changelog_out = Path(basepath, "changelog.rst")
+    changelog_out = Path(basepath, "changelog.md")
     filereplace(changelogtmpl, changelog_out, changelog="\n".join(rendered_logs))
     if Path(confpath).exists():
         conf_out = Path(basepath, "conf.py")
         filereplace(confpath, conf_out, **confrepl)
     # Call the sphinx_build function, which is the same as doing sphinx-build from cli
-    try:
-        sphinx_build([str(basepath), str(destpath)])
-    except SystemExit:
-        print("Sphinx called sys.exit(), but we're cancelling it because we don't actually want to exit")
+    if sphinx_build([str(basepath), str(destpath)]):
+        raise RuntimeError("Sphinx documentation build failed")
