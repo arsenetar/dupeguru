@@ -9,7 +9,7 @@ on:
     paths:
       - "help/**"
       - "build.py"
-      - "dupeguru/hscommon/sphinxgen.py"
+      - "dupeguru/**"
       - "pyproject.toml"
       - "pylock.toml"
       - ".github/workflows/pages.yml"
