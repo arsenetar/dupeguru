@@ -28,7 +28,7 @@ def tixgen(tixurl: str) -> Callable[[str], str]:
 
 
 def convert_rst_links(text: str) -> str:
-    return re.sub(r"`([^`<]+?)\s*<([^<>]+)>`_", r"[\1](\2)", text)
+    return re.sub(r"`([^`<]+)<([^<>]+)>`_", lambda match: f"[{match[1].rstrip()}]({match[2]})", text)
 
 
 def gen(

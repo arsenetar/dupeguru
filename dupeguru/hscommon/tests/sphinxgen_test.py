@@ -23,3 +23,4 @@ def test_tixgen_ignores_url_fragments():
 
 def test_convert_rst_links():
     assert convert_rst_links("`Details <https://example.com/details>`_") == "[Details](https://example.com/details)"
+    assert convert_rst_links("`Details  <https://example.com/details>`_") == "[Details](https://example.com/details)"
