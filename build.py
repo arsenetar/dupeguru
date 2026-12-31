@@ -238,8 +238,9 @@ def new_doc_po(language: str, pot):
 
 
 def build_updatedocpot():
-    import polib
     from sphinx.cmd.build import build_main as sphinx_build
+
+    from dupeguru.hscommon import loc
 
     prepare_help()
     extraction_path = Path("build", "help-pot")
@@ -274,12 +275,9 @@ def build_updatedocpot():
         language_dir = locale_root.joinpath(language, "LC_MESSAGES")
         language_dir.mkdir(parents=True, exist_ok=True)
         po_path = language_dir.joinpath(f"{DOC_GETTEXT_DOMAIN}.po")
-        if po_path.exists():
-            po = polib.pofile(str(po_path))
-        else:
-            po = new_doc_po(language, pot)
-        po.merge(pot)
-        po.save(str(po_path))
+        if not po_path.exists():
+            new_doc_po(language, pot).save(str(po_path))
+    loc.merge_pots_into_pos(str(locale_root))
     print(f"Updated {final_pot_path} and {len(languages)} help translation catalogs")
 
 
