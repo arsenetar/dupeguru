@@ -105,7 +105,9 @@ def doc_languages() -> list[str]:
     locale_root = Path("help", "locale")
     if not locale_root.exists():
         return DOC_LANGUAGES
-    localized = sorted(path.name for path in locale_root.iterdir() if path.is_dir())
+    localized = sorted(
+        path.name for path in locale_root.iterdir() if path.joinpath("LC_MESSAGES", f"{DOC_GETTEXT_DOMAIN}.po").exists()
+    )
     return ["en", *localized]
 
 
@@ -238,7 +240,9 @@ def build_updatedocpot():
     final_pot_path = locale_root.joinpath(f"{DOC_GETTEXT_DOMAIN}.pot")
     pot.save(str(final_pot_path))
 
-    existing_languages = {path.name for path in locale_root.iterdir() if path.is_dir()}
+    existing_languages = {
+        path.name for path in locale_root.iterdir() if path.joinpath("LC_MESSAGES", f"{DOC_GETTEXT_DOMAIN}.po").exists()
+    }
     languages = sorted(set(DOC_LANGUAGES[1:]) | existing_languages)
     for language in languages:
         language_dir = locale_root.joinpath(language, "LC_MESSAGES")
