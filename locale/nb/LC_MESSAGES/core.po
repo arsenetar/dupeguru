@@ -1,0 +1,295 @@
+# Translators:
+# trulsbekk, 2024
+#
+msgid ""
+msgstr ""
+"Last-Translator: trulsbekk, 2024\n"
+"Language-Team: Norwegian Bokmål (https://app.transifex.com/voltaicideas/teams/116153/nb/)\n"
+"Language: nb\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: utf-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: dupeguru/core/app.py:45
+msgid "There are no marked duplicates. Nothing has been done."
+msgstr "Ingen duplikater er markert. Ingenting er utført."
+
+#: dupeguru/core/app.py:46
+msgid "There are no selected duplicates. Nothing has been done."
+msgstr "Ingen duplikater er valgt. Ingenting er utført."
+
+#: dupeguru/core/app.py:48
+msgid ""
+"You're about to open many files at once. Depending on what those files are "
+"opened with, doing so can create quite a mess. Continue?"
+msgstr ""
+"Du åpner mange filer på en gang. Avhengig av hva slags filer der er, kan det"
+" oppstå rot. Fortsette?"
+
+#: dupeguru/core/app.py:75
+msgid "Scanning for duplicates"
+msgstr "Søker etter duplikater"
+
+#: dupeguru/core/app.py:76
+msgid "Loading"
+msgstr "Laster"
+
+#: dupeguru/core/app.py:77
+msgid "Moving"
+msgstr "Flytter"
+
+#: dupeguru/core/app.py:78
+msgid "Copying"
+msgstr "Kopierer"
+
+#: dupeguru/core/app.py:79
+msgid "Sending to Trash"
+msgstr "Flytter til papirkurven"
+
+#: dupeguru/core/app.py:406
+msgid ""
+"A previous action is still hanging in there. You can't start a new one yet. "
+"Wait a few seconds, then try again."
+msgstr ""
+"En tidligere handlig pågår fortsatt. Du kan ikke starte en ny en ennå. Vent "
+"et øyeblikk, og prøv igjen."
+
+#: dupeguru/core/app.py:417
+msgid "No duplicates found."
+msgstr "Ingen duplikater funnet."
+
+#: dupeguru/core/app.py:432
+msgid "All marked files were copied successfully."
+msgstr "Alle markerte filer ble kopiert vellykket."
+
+#: dupeguru/core/app.py:434
+msgid "All marked files were moved successfully."
+msgstr "Alle markerte filer ble flyttet vellykket."
+
+#: dupeguru/core/app.py:436
+msgid "All marked files were deleted successfully."
+msgstr "Alle markerte filer ble slettet vellykket."
+
+#: dupeguru/core/app.py:438
+msgid "All marked files were successfully sent to Trash."
+msgstr "Alle markerte filer ble vellykket flyttet til papirkurven."
+
+#: dupeguru/core/app.py:450
+msgid "Could not load file: {}"
+msgstr "Kan ikke laste fil: {}"
+
+#: dupeguru/core/app.py:507
+msgid "'{}' already is in the list."
+msgstr "'{}' er allerede i listen."
+
+#: dupeguru/core/app.py:516
+msgid "'{}' does not exist."
+msgstr "'{}' finnes ikke."
+
+#: dupeguru/core/app.py:524
+#, fuzzy
+msgid ""
+"All selected %d matches are going to be ignored in all subsequent scans. "
+"Continue?"
+msgstr ""
+"Alle valgte %d matcher vil bli ignorert i alle senere skanninger. Fortsette?"
+
+#: dupeguru/core/app.py:605
+msgid "Select a directory to copy marked files to"
+msgstr "Velg en mappe å kopiere markerte filer til"
+
+#: dupeguru/core/app.py:607
+msgid "Select a directory to move marked files to"
+msgstr "Velg en mappe å flytte markerte filer til"
+
+#: dupeguru/core/app.py:646
+msgid "Select a destination for your exported CSV"
+msgstr "Velg en destinasjon for din eksporterte CSV"
+
+#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+msgid "Couldn't write to file: {}"
+msgstr "Kunne ikke skrive til fil: {}"
+
+#: dupeguru/core/app.py:675
+msgid "You have no custom command set up. Set it up in your preferences."
+msgstr ""
+"Du har ingen egendefinert kommando satt. Konfigurer det i innstillingene."
+
+#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#, fuzzy
+msgid "You are about to remove %d files from results. Continue?"
+msgstr "Du er i ferd med å fjerne %d filer fra resultatene. Fortsette?"
+
+#: dupeguru/core/app.py:872
+msgid "{} duplicate groups were changed by the re-prioritization."
+msgstr "{} duplikatgrupper ble endret i omprioriseringen."
+
+#: dupeguru/core/app.py:920
+msgid "The selected directories contain no scannable file."
+msgstr "De valgte mappene inneholder ingen skannbare filer."
+
+#: dupeguru/core/app.py:936
+msgid "Collecting files to scan"
+msgstr "Samler inn filer til skanning"
+
+#: dupeguru/core/app.py:989
+#, fuzzy
+msgid "%s (%d discarded)"
+msgstr "%s (%d forkastet)"
+
+#: dupeguru/core/directories.py:263
+msgid "Collected {} files to scan"
+msgstr "Samlet {} filer til skanning"
+
+#: dupeguru/core/directories.py:279
+msgid "Collected {} folders to scan"
+msgstr "Samlet {} mapper til skanning"
+
+#: dupeguru/core/engine.py:24
+#, fuzzy
+msgid "%d matches found from %d groups"
+msgstr "%d matcher funnet fra %d grupper"
+
+#: dupeguru/core/gui/deletion_options.py:71
+msgid "You are sending {} file(s) to the Trash."
+msgstr "Du kaster {} fil(er) i papirkurven."
+
+#: dupeguru/core/gui/exclude_list_table.py:13
+msgid "Regular Expressions"
+msgstr ""
+
+#: dupeguru/core/gui/ignore_list_dialog.py:25
+#, fuzzy
+msgid "Do you really want to remove all %d items from the ignore list?"
+msgstr "Vil du virkelig fjerne alle %d elementer fra ignoreringslisten?"
+
+#: dupeguru/core/me/scanner.py:20 dupeguru/core/se/scanner.py:16
+msgid "Filename"
+msgstr "Filnavn"
+
+#: dupeguru/core/me/scanner.py:21
+msgid "Filename - Fields"
+msgstr "Filnavn - Felt"
+
+#: dupeguru/core/me/scanner.py:22
+msgid "Filename - Fields (No Order)"
+msgstr "Filnavn - Felt (ingen rekkefølge)"
+
+#: dupeguru/core/me/scanner.py:23
+msgid "Tags"
+msgstr "Etiketter"
+
+#: dupeguru/core/me/scanner.py:24 dupeguru/core/pe/scanner.py:20
+#: dupeguru/core/se/scanner.py:17
+msgid "Contents"
+msgstr "Innhold"
+
+#: dupeguru/core/pe/matchblock.py:62
+#, fuzzy
+msgid "Analyzed %d/%d pictures"
+msgstr "Analysert %d/%d bilder"
+
+#: dupeguru/core/pe/matchblock.py:185
+msgid "Performed %d/%d chunk matches"
+msgstr ""
+
+#: dupeguru/core/pe/matchblock.py:193
+msgid "Preparing for matching"
+msgstr "Forbereder til matching"
+
+#: dupeguru/core/pe/matchblock.py:251
+#, fuzzy
+msgid "Verified %d/%d matches"
+msgstr "Verifisert %d/%d matcher"
+
+#: dupeguru/core/pe/matchexif.py:18
+#, fuzzy
+msgid "Read EXIF of %d/%d pictures"
+msgstr "Lest EXIF fra %d/%d bilder"
+
+#: dupeguru/core/pe/scanner.py:21
+msgid "EXIF Timestamp"
+msgstr "EXIF-tidsstempel"
+
+#: dupeguru/core/prioritize.py:72
+msgid "None"
+msgstr "Ingen"
+
+#: dupeguru/core/prioritize.py:116
+msgid "Ends with number"
+msgstr "Slutter på tall"
+
+#: dupeguru/core/prioritize.py:117
+msgid "Doesn't end with number"
+msgstr "Slutter ikke på tall"
+
+#: dupeguru/core/prioritize.py:118
+msgid "Longest"
+msgstr "Lengst"
+
+#: dupeguru/core/prioritize.py:119
+msgid "Shortest"
+msgstr "Kortest"
+
+#: dupeguru/core/prioritize.py:164
+msgid "Highest"
+msgstr "Høyest"
+
+#: dupeguru/core/prioritize.py:164
+msgid "Lowest"
+msgstr "Lavest"
+
+#: dupeguru/core/prioritize.py:193
+msgid "Newest"
+msgstr "Nyest"
+
+#: dupeguru/core/prioritize.py:193
+msgid "Oldest"
+msgstr "Eldst"
+
+#: dupeguru/core/results.py:143
+#, fuzzy
+msgid "%d / %d (%s / %s) duplicates marked."
+msgstr "%d/%d (%s/%s) duplikater markert."
+
+#: dupeguru/core/results.py:150
+#, fuzzy
+msgid " filter: %s"
+msgstr "filter: %s"
+
+#: dupeguru/core/scanner.py:111
+#, fuzzy
+msgid "Read metadata of %d/%d files"
+msgstr "Les metadata fra %d/%d filer"
+
+#: dupeguru/core/scanner.py:314 dupeguru/core/scanner.py:321
+msgid "Almost done! Fiddling with results..."
+msgstr "Nesten ferdig! Fikler med resultatene ..."
+
+#: dupeguru/core/se/scanner.py:18
+msgid "Folders"
+msgstr "Mapper"
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""

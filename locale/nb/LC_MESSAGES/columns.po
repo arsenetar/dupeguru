@@ -1,0 +1,123 @@
+# Translators:
+# trulsbekk, 2024
+#
+msgid ""
+msgstr ""
+"Last-Translator: trulsbekk, 2024\n"
+"Language-Team: Norwegian Bokmål (https://app.transifex.com/voltaicideas/teams/116153/nb/)\n"
+"Language: nb\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: utf-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: dupeguru/core/gui/ignore_list_table.py:19
+#: dupeguru/core/gui/ignore_list_table.py:20
+#: dupeguru/core/gui/problem_table.py:18
+msgid "File Path"
+msgstr "Filbane"
+
+#: dupeguru/core/gui/problem_table.py:19
+msgid "Error Message"
+msgstr "Feilmelding"
+
+#: dupeguru/core/me/prioritize.py:22
+msgid "Duration"
+msgstr "Varighet"
+
+#: dupeguru/core/me/prioritize.py:29 dupeguru/core/me/result_table.py:22
+msgid "Bitrate"
+msgstr "Bithastighet"
+
+#: dupeguru/core/me/prioritize.py:36
+msgid "Samplerate"
+msgstr ""
+
+#: dupeguru/core/me/result_table.py:18 dupeguru/core/pe/result_table.py:18
+#: dupeguru/core/prioritize.py:106 dupeguru/core/se/result_table.py:18
+msgid "Filename"
+msgstr "Filnavn"
+
+#: dupeguru/core/me/result_table.py:19 dupeguru/core/pe/result_table.py:19
+#: dupeguru/core/prioritize.py:77 dupeguru/core/se/result_table.py:19
+msgid "Folder"
+msgstr "Mappe"
+
+#: dupeguru/core/me/result_table.py:20
+msgid "Size (MB)"
+msgstr "Størrelse (MB)"
+
+#: dupeguru/core/me/result_table.py:21
+msgid "Time"
+msgstr "Tid"
+
+#: dupeguru/core/me/result_table.py:23
+msgid "Sample Rate"
+msgstr ""
+
+#: dupeguru/core/me/result_table.py:24 dupeguru/core/pe/result_table.py:21
+#: dupeguru/core/prioritize.py:67 dupeguru/core/se/result_table.py:21
+msgid "Kind"
+msgstr "Type"
+
+#: dupeguru/core/me/result_table.py:25 dupeguru/core/pe/result_table.py:24
+#: dupeguru/core/prioritize.py:187 dupeguru/core/se/result_table.py:22
+msgid "Modification"
+msgstr "Endring"
+
+#: dupeguru/core/me/result_table.py:26
+msgid "Title"
+msgstr "Tittel"
+
+#: dupeguru/core/me/result_table.py:27
+msgid "Artist"
+msgstr "Artist"
+
+#: dupeguru/core/me/result_table.py:28
+msgid "Album"
+msgstr "Album"
+
+#: dupeguru/core/me/result_table.py:29
+msgid "Genre"
+msgstr "Sjanger"
+
+#: dupeguru/core/me/result_table.py:30
+msgid "Year"
+msgstr "År"
+
+#: dupeguru/core/me/result_table.py:31
+msgid "Track Number"
+msgstr "Spornummer"
+
+#: dupeguru/core/me/result_table.py:32
+msgid "Comment"
+msgstr "Kommentar"
+
+#: dupeguru/core/me/result_table.py:33 dupeguru/core/pe/result_table.py:25
+#: dupeguru/core/se/result_table.py:23
+msgid "Match %"
+msgstr "Match %"
+
+#: dupeguru/core/me/result_table.py:34 dupeguru/core/se/result_table.py:24
+msgid "Words Used"
+msgstr ""
+
+#: dupeguru/core/me/result_table.py:35 dupeguru/core/pe/result_table.py:26
+#: dupeguru/core/se/result_table.py:25
+msgid "Dupe Count"
+msgstr ""
+
+#: dupeguru/core/pe/prioritize.py:22 dupeguru/core/pe/result_table.py:22
+msgid "Dimensions"
+msgstr "Dimensjoner"
+
+#: dupeguru/core/pe/result_table.py:20 dupeguru/core/se/result_table.py:20
+msgid "Size (KB)"
+msgstr "Størrelse (KB)"
+
+#: dupeguru/core/pe/result_table.py:23
+msgid "EXIF Timestamp"
+msgstr "EXIF-tidsstempel"
+
+#: dupeguru/core/prioritize.py:180
+msgid "Size"
+msgstr "Størrelse"

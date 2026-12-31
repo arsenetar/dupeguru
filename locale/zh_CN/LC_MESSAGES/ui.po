@@ -1157,4 +1157,20 @@ msgstr ""
 
 #: qt\pe\preferences_dialog.py:24
 msgid "Match pictures of different rotations"
-msgstr ""
+msgstr "匹配不同旋转角度的图片"
+
+#: dupeguru/qt/preferences.py:20
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+#: dupeguru/qt/preferences.py:27
+msgid "Irish"
+msgstr "爱尔兰语"
+
+#: dupeguru/qt/preferences.py:33
+msgid "Norwegian Bokmål"
+msgstr "书面挪威语"
+
+#: dupeguru/qt/preferences.py:42
+msgid "Chinese (Traditional)"
+msgstr "中文（繁体）"

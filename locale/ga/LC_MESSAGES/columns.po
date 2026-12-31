@@ -1,0 +1,123 @@
+# Translators:
+# Iarfhlaith Ó'Riada, 2022
+#
+msgid ""
+msgstr ""
+"Last-Translator: Iarfhlaith Ó'Riada, 2022\n"
+"Language-Team: Irish (https://app.transifex.com/voltaicideas/teams/116153/ga/)\n"
+"Language: ga\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: utf-8\n"
+"Plural-Forms: nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);\n"
+
+#: dupeguru/core/gui/ignore_list_table.py:19
+#: dupeguru/core/gui/ignore_list_table.py:20
+#: dupeguru/core/gui/problem_table.py:18
+msgid "File Path"
+msgstr "Cosán Comhaid"
+
+#: dupeguru/core/gui/problem_table.py:19
+msgid "Error Message"
+msgstr "Teachtaireacht Tarráide"
+
+#: dupeguru/core/me/prioritize.py:22
+msgid "Duration"
+msgstr "Fad"
+
+#: dupeguru/core/me/prioritize.py:29 dupeguru/core/me/result_table.py:22
+msgid "Bitrate"
+msgstr "Ráta Giotán"
+
+#: dupeguru/core/me/prioritize.py:36
+msgid "Samplerate"
+msgstr "Ráta Samplála"
+
+#: dupeguru/core/me/result_table.py:18 dupeguru/core/pe/result_table.py:18
+#: dupeguru/core/prioritize.py:106 dupeguru/core/se/result_table.py:18
+msgid "Filename"
+msgstr "Comhadainm"
+
+#: dupeguru/core/me/result_table.py:19 dupeguru/core/pe/result_table.py:19
+#: dupeguru/core/prioritize.py:77 dupeguru/core/se/result_table.py:19
+msgid "Folder"
+msgstr "Fillteán"
+
+#: dupeguru/core/me/result_table.py:20
+msgid "Size (MB)"
+msgstr "Méid (MB)"
+
+#: dupeguru/core/me/result_table.py:21
+msgid "Time"
+msgstr "Am"
+
+#: dupeguru/core/me/result_table.py:23
+msgid "Sample Rate"
+msgstr "Ráta Samplála"
+
+#: dupeguru/core/me/result_table.py:24 dupeguru/core/pe/result_table.py:21
+#: dupeguru/core/prioritize.py:67 dupeguru/core/se/result_table.py:21
+msgid "Kind"
+msgstr "Cineál"
+
+#: dupeguru/core/me/result_table.py:25 dupeguru/core/pe/result_table.py:24
+#: dupeguru/core/prioritize.py:187 dupeguru/core/se/result_table.py:22
+msgid "Modification"
+msgstr "Mionathrú"
+
+#: dupeguru/core/me/result_table.py:26
+msgid "Title"
+msgstr "Teideal"
+
+#: dupeguru/core/me/result_table.py:27
+msgid "Artist"
+msgstr "Ealaíontóir Ceoil"
+
+#: dupeguru/core/me/result_table.py:28
+msgid "Album"
+msgstr "Albam"
+
+#: dupeguru/core/me/result_table.py:29
+msgid "Genre"
+msgstr "Seánra"
+
+#: dupeguru/core/me/result_table.py:30
+msgid "Year"
+msgstr "Bliain"
+
+#: dupeguru/core/me/result_table.py:31
+msgid "Track Number"
+msgstr "Uimhir Traic"
+
+#: dupeguru/core/me/result_table.py:32
+msgid "Comment"
+msgstr "Trácht"
+
+#: dupeguru/core/me/result_table.py:33 dupeguru/core/pe/result_table.py:25
+#: dupeguru/core/se/result_table.py:23
+msgid "Match %"
+msgstr "Cosúlacht %"
+
+#: dupeguru/core/me/result_table.py:34 dupeguru/core/se/result_table.py:24
+msgid "Words Used"
+msgstr "Focail Úsáidte"
+
+#: dupeguru/core/me/result_table.py:35 dupeguru/core/pe/result_table.py:26
+#: dupeguru/core/se/result_table.py:25
+msgid "Dupe Count"
+msgstr "Líon Cóip"
+
+#: dupeguru/core/pe/prioritize.py:22 dupeguru/core/pe/result_table.py:22
+msgid "Dimensions"
+msgstr "Toisí"
+
+#: dupeguru/core/pe/result_table.py:20 dupeguru/core/se/result_table.py:20
+msgid "Size (KB)"
+msgstr "Méid (KB)"
+
+#: dupeguru/core/pe/result_table.py:23
+msgid "EXIF Timestamp"
+msgstr "Stampa Ama EXIF"
+
+#: dupeguru/core/prioritize.py:180
+msgid "Size"
+msgstr "Méid"

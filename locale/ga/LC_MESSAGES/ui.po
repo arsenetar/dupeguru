@@ -1,370 +1,361 @@
 # Translators:
-# Fuan <jcfrt@posteo.net>, 2022
-# Andrew Senetar <arsenetar@gmail.com>, 2023
+# Iarfhlaith Ó'Riada, 2022
 #
 msgid ""
 msgstr ""
-"Last-Translator: Andrew Senetar <arsenetar@gmail.com>, 2023\n"
-"Language-Team: Polish (Poland) (https://app.transifex.com/voltaicideas/teams/116153/pl_PL/)\n"
-"Language: pl_PL\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Last-Translator: Iarfhlaith Ó'Riada, 2022\n"
+"Language-Team: Irish (https://app.transifex.com/voltaicideas/teams/116153/ga/)\n"
+"Language: ga\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: utf-8\n"
-"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+"Plural-Forms: nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);\n"
 
 #: qt/app.py:81
 msgid "Quit"
-msgstr "Wyjdź"
+msgstr "Scoir"
 
 #: qt/app.py:82 qt/preferences_dialog.py:116
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Options"
-msgstr "Opcje"
+msgstr "Roghanna"
 
 #: qt/app.py:83 qt/ignore_list_dialog.py:32
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Ignore List"
-msgstr "Lista ignorowanych"
+msgstr ""
 
 #: qt/app.py:84 qt/app.py:179 cocoa/en.lproj/Localizable.strings:0
 msgid "Clear Picture Cache"
-msgstr "Wyczyść pamięć podręczną obrazów"
+msgstr ""
 
 #: qt/app.py:85 cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Help"
-msgstr "Pomoc dupeGuru"
+msgstr ""
 
 #: qt/app.py:86 cocoa/en.lproj/Localizable.strings:0
 msgid "About dupeGuru"
-msgstr "O dupeGuru"
+msgstr ""
 
 #: qt/app.py:87
 msgid "Open Debug Log"
-msgstr "Otwórz Log aplikacji"
+msgstr ""
 
 #: qt/app.py:180 cocoa/en.lproj/Localizable.strings:0
 msgid "Do you really want to remove all your cached picture analysis?"
-msgstr "Czy na pewno chcesz usunąć całą analizę obrazów z pamięci podręcznej?"
+msgstr ""
 
 #: qt/app.py:184
 msgid "Picture cache cleared."
-msgstr "Obraz cache wyczyszczone."
+msgstr ""
 
 #: qt/app.py:251
 msgid "{} file (*.{})"
-msgstr "Plik {} (*.{})"
+msgstr ""
 
 #: qt/deletion_options.py:30 cocoa/en.lproj/Localizable.strings:0
 msgid "Deletion Options"
-msgstr "Opcje usuwania"
+msgstr ""
 
 #: qt/deletion_options.py:35 cocoa/en.lproj/Localizable.strings:0
 msgid "Link deleted files"
-msgstr "Twórz dowiązania dla usuniętych plików"
+msgstr ""
 
 #: qt/deletion_options.py:37 cocoa/en.lproj/Localizable.strings:0
 msgid ""
 "After having deleted a duplicate, place a link targeting the reference file "
 "to replace the deleted file."
 msgstr ""
-"Po usunięciu duplikatu, utwórz link wskazujący na plik referencyjny w "
-"miejsce usuniętego pliku."
 
 #: qt/deletion_options.py:44
 msgid "Hardlink"
-msgstr "Twardy link"
+msgstr ""
 
 #: qt/deletion_options.py:44
 msgid "Symlink"
-msgstr "Symlink"
+msgstr ""
 
 #: qt/deletion_options.py:48
 msgid " (unsupported)"
-msgstr "(niepodparta)"
+msgstr ""
 
 #: qt/deletion_options.py:49 cocoa/en.lproj/Localizable.strings:0
 msgid "Directly delete files"
-msgstr "Usuwaj pliki zamiast przenosić do kosza"
+msgstr ""
 
 #: qt/deletion_options.py:51 cocoa/en.lproj/Localizable.strings:0
 msgid ""
 "Instead of sending files to trash, delete them directly. This option is "
 "usually used as a workaround when the normal deletion method doesn't work."
 msgstr ""
-"Zamiast przenosić pliki do kosza, usuwaj je. Ta opcja może służyć za "
-"obejście, jeśli przenoszenie do kosza nie działa."
 
 #: qt/deletion_options.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Proceed"
-msgstr "Kontynuuj"
+msgstr ""
 
 #: qt/deletion_options.py:60 cocoa/en.lproj/Localizable.strings:0
 msgid "Cancel"
-msgstr "Anuluj"
+msgstr "Cealaigh"
 
 #: qt/details_table.py:16 cocoa/en.lproj/Localizable.strings:0
 msgid "Attribute"
-msgstr "Właściwość"
+msgstr ""
 
 #: qt/details_table.py:16 cocoa/en.lproj/Localizable.strings:0
 msgid "Selected"
-msgstr "Zaznaczony"
+msgstr "Roghnaithe"
 
 #: qt/details_table.py:16 qt/directories_model.py:24
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reference"
-msgstr "Odwołanie"
+msgstr ""
 
 #: qt/directories_dialog.py:64 cocoa/en.lproj/Localizable.strings:0
 msgid "Load Results..."
-msgstr "Wczytaj wyniki..."
+msgstr ""
 
 #: qt/directories_dialog.py:65 cocoa/en.lproj/Localizable.strings:0
 msgid "Results Window"
-msgstr "Okno wyników"
+msgstr ""
 
 #: qt/directories_dialog.py:66
 msgid "Add Folder..."
-msgstr "Dodaj folder..."
+msgstr ""
 
 #: qt/directories_dialog.py:74 qt/result_window.py:100
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "File"
-msgstr "Plik"
+msgstr "Comhad"
 
 #: qt/directories_dialog.py:76 qt/result_window.py:108
 msgid "View"
-msgstr "Widok"
+msgstr "Féach ar"
 
 #: qt/directories_dialog.py:78 qt/result_window.py:110
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Help"
-msgstr "Pomoc"
+msgstr "Cabhair"
 
 #: qt/directories_dialog.py:80 cocoa/en.lproj/Localizable.strings:0
 msgid "Load Recent Results"
-msgstr "Wczytaj ostatnie wyniki"
+msgstr ""
 
 #: qt/directories_dialog.py:116 cocoa/en.lproj/Localizable.strings:0
 msgid "Application Mode:"
-msgstr "Tryb aplikacji"
+msgstr ""
 
 #: qt/directories_dialog.py:121 cocoa/en.lproj/Localizable.strings:0
 msgid "Music"
-msgstr "Muzyka"
+msgstr "Ceol"
 
 #: qt/directories_dialog.py:121 cocoa/en.lproj/Localizable.strings:0
 msgid "Picture"
-msgstr "Obrazek"
+msgstr "Pictiúr"
 
 #: qt/directories_dialog.py:121 cocoa/en.lproj/Localizable.strings:0
 msgid "Standard"
-msgstr "Standard"
+msgstr ""
 
 #: qt/directories_dialog.py:128 cocoa/en.lproj/Localizable.strings:0
 msgid "Scan Type:"
-msgstr "Rodzaj skanowania:"
+msgstr ""
 
 #: qt/directories_dialog.py:135
 msgid "More Options"
-msgstr "Więcej opcji"
+msgstr ""
 
 #: qt/directories_dialog.py:139 cocoa/en.lproj/Localizable.strings:0
 msgid "Select folders to scan and press \"Scan\"."
-msgstr "Wybierz foldery do przeskanowania i wciśnij \"Skanuj\"."
+msgstr ""
 
 #: qt/directories_dialog.py:163 cocoa/en.lproj/Localizable.strings:0
 msgid "Load Results"
-msgstr "Wczytaj wyniki"
+msgstr ""
 
 #: qt/directories_dialog.py:166 cocoa/en.lproj/Localizable.strings:0
 msgid "Scan"
-msgstr "Skanuj"
+msgstr "Scan"
 
 #: qt/directories_dialog.py:230
 msgid "Unsaved results"
-msgstr "Niezapisane wyniki"
+msgstr ""
 
 #: qt/directories_dialog.py:231 cocoa/en.lproj/Localizable.strings:0
 msgid "You have unsaved results, do you really want to quit?"
-msgstr "Masz niezapisane wyniki wyszukiwania, czy na pewno chcesz wyjść?"
+msgstr ""
 
 #: qt/directories_dialog.py:239 cocoa/en.lproj/Localizable.strings:0
 msgid "Select a folder to add to the scanning list"
-msgstr "Wybierz folder aby dodać go do listy do przeskanowania"
+msgstr ""
 
 #: qt/directories_dialog.py:266 cocoa/en.lproj/Localizable.strings:0
 msgid "Select a results file to load"
-msgstr "Wybierz plik wyniku skanowania do wczytania"
+msgstr ""
 
 #: qt/directories_dialog.py:267
 msgid "All Files (*.*)"
-msgstr "Wszystkie pliki (*.*)"
+msgstr ""
 
 #: qt/directories_dialog.py:267 qt/result_window.py:311
 msgid "dupeGuru Results (*.dupeguru)"
-msgstr "Wyniki dupeGuru (*.dupeguru)"
+msgstr ""
 
 #: qt/directories_dialog.py:278
 msgid "Start a new scan"
-msgstr "Rozpocznij nowe skanowanie"
+msgstr ""
 
 #: qt/directories_dialog.py:279 cocoa/en.lproj/Localizable.strings:0
 msgid "You have unsaved results, do you really want to continue?"
 msgstr ""
-"Masz niezapisane wyniki wyszukiwania, czy na pewno chcesz kontynuować?"
 
 #: qt/directories_model.py:23 cocoa/en.lproj/Localizable.strings:0
 msgid "Name"
-msgstr "Nazwa"
+msgstr "Ainm"
 
 #: qt/directories_model.py:23 cocoa/en.lproj/Localizable.strings:0
 msgid "State"
-msgstr "Stan"
+msgstr "Staid"
 
 #: qt/directories_model.py:24 cocoa/en.lproj/Localizable.strings:0
 msgid "Excluded"
-msgstr "Wykluczony"
+msgstr ""
 
 #: qt/directories_model.py:24 cocoa/en.lproj/Localizable.strings:0
 msgid "Normal"
-msgstr "Normalny"
+msgstr ""
 
 #: qt/ignore_list_dialog.py:45 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove Selected"
-msgstr "Usuń zaznaczone"
+msgstr ""
 
 #: qt/ignore_list_dialog.py:46 cocoa/en.lproj/Localizable.strings:0
 msgid "Clear"
-msgstr "Wyczyść"
+msgstr "Glan"
 
 #: qt/ignore_list_dialog.py:47 qt/problem_dialog.py:61
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Close"
-msgstr "Zamknij"
+msgstr "Dún"
 
 #: qt/me/details_dialog.py:18 qt/pe/details_dialog.py:24
 #: qt/result_window.py:56 qt/result_window.py:192 qt/se/details_dialog.py:18
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details"
-msgstr "Szczegóły"
+msgstr "Mioneolais"
 
 #: qt/me/preferences_dialog.py:30 cocoa/en.lproj/Localizable.strings:0
 msgid "Tags to scan:"
-msgstr "Tagi do skanowania"
+msgstr ""
 
 #: qt/me/preferences_dialog.py:36 cocoa/en.lproj/Localizable.strings:0
 msgid "Track"
-msgstr "ścieżka"
+msgstr "Traic"
 
 #: qt/me/preferences_dialog.py:38 cocoa/en.lproj/Localizable.strings:0
 msgid "Artist"
-msgstr "Artysta"
+msgstr "Ealaíontóir Ceoil"
 
 #: qt/me/preferences_dialog.py:40 cocoa/en.lproj/Localizable.strings:0
 msgid "Album"
-msgstr "Album"
+msgstr "Albam"
 
 #: qt/me/preferences_dialog.py:42 cocoa/en.lproj/Localizable.strings:0
 msgid "Title"
-msgstr "Tytuł"
+msgstr "Teideal"
 
 #: qt/me/preferences_dialog.py:44 cocoa/en.lproj/Localizable.strings:0
 msgid "Genre"
-msgstr "Gatunek"
+msgstr "Seánra"
 
 #: qt/me/preferences_dialog.py:46 cocoa/en.lproj/Localizable.strings:0
 msgid "Year"
-msgstr "Rok"
+msgstr "Bliain"
 
 #: qt/me/preferences_dialog.py:50 qt/se/preferences_dialog.py:30
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Word weighting"
-msgstr "Ważenie słów"
+msgstr ""
 
 #: qt/me/preferences_dialog.py:52 qt/se/preferences_dialog.py:32
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Match similar words"
-msgstr "Dopasuj podobne słowa"
+msgstr ""
 
 #: qt/me/preferences_dialog.py:54 qt/pe/preferences_dialog.py:21
 #: qt/se/preferences_dialog.py:34 cocoa/en.lproj/Localizable.strings:0
 msgid "Can mix file kind"
-msgstr "Może mieszać rodzaj pliku"
+msgstr ""
 
 #: qt/me/preferences_dialog.py:56 qt/pe/preferences_dialog.py:23
 #: qt/se/preferences_dialog.py:36 cocoa/en.lproj/Localizable.strings:0
 msgid "Use regular expressions when filtering"
-msgstr "Podczas filtrowania używaj wyrażeń regularnych"
+msgstr ""
 
 #: qt/me/preferences_dialog.py:58 qt/pe/preferences_dialog.py:25
 #: qt/se/preferences_dialog.py:38 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove empty folders on delete or move"
-msgstr "Usuń puste foldery podczas usuwania lub przenoszenia"
+msgstr ""
 
 #: qt/me/preferences_dialog.py:60 qt/pe/preferences_dialog.py:27
 #: qt/se/preferences_dialog.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Ignore duplicates hardlinking to the same file"
-msgstr "Ignoruj duplikaty dowiązujące do tego samego pliku"
+msgstr ""
 
 #: qt/me/preferences_dialog.py:62 qt/pe/preferences_dialog.py:29
 #: qt/se/preferences_dialog.py:62 cocoa/en.lproj/Localizable.strings:0
 msgid "Debug mode (restart required)"
-msgstr "tryb debugowania (wymaga restartu)"
+msgstr ""
 
 #: qt/pe/preferences_dialog.py:19 cocoa/en.lproj/Localizable.strings:0
 msgid "Match pictures of different dimensions"
-msgstr "Zgadzają zdjęć z różnych wymiarach"
+msgstr ""
 
 #: qt/preferences_dialog.py:43
 msgid "Filter Hardness:"
-msgstr "Siła filtru:"
+msgstr ""
 
 #: qt/preferences_dialog.py:69
 msgid "More Results"
-msgstr "Więcej wyników"
+msgstr ""
 
 #: qt/preferences_dialog.py:74
 msgid "Fewer Results"
-msgstr "Mniej wyników"
+msgstr ""
 
 #: qt/preferences_dialog.py:81
 msgid "Font size:"
-msgstr "Wielkość czcionki:"
+msgstr ""
 
 #: qt/preferences_dialog.py:85
 msgid "Language:"
-msgstr "Język:"
+msgstr "Teanga:"
 
 #: qt/preferences_dialog.py:91 cocoa/en.lproj/Localizable.strings:0
 msgid "Copy and Move:"
-msgstr "Kopiuj i przenieś:"
+msgstr "Cóipeáil agus Bog:"
 
 #: qt/preferences_dialog.py:94 cocoa/en.lproj/Localizable.strings:0
 msgid "Right in destination"
-msgstr "W miejscu przeznaczenia"
+msgstr ""
 
 #: qt/preferences_dialog.py:95 cocoa/en.lproj/Localizable.strings:0
 msgid "Recreate relative path"
-msgstr "Ponowne utworzenie ścieżki względnej"
+msgstr ""
 
 #: qt/preferences_dialog.py:96 cocoa/en.lproj/Localizable.strings:0
 msgid "Recreate absolute path"
-msgstr "Ponownie utworzyć ścieżkę bezwzględną"
+msgstr ""
 
 #: qt/preferences_dialog.py:99
 msgid "Custom Command (arguments: %d for dupe, %r for ref):"
 msgstr ""
-"Własne polecenie (argumenty: %d dla duplikatu, %r dla pliku referencyjnego):"
 
 #: qt/preferences_dialog.py:174
 msgid "dupeGuru has to restart for language changes to take effect."
 msgstr ""
-"dupeGuru musi zostać ponownie uruchomiona, aby zmiany języka zaczęły "
-"obowiązywać."
 
 #: qt/prioritize_dialog.py:75 cocoa/en.lproj/Localizable.strings:0
 msgid "Re-Prioritize duplicates"
-msgstr "Zmień priorytet duplikatów"
+msgstr ""
 
 #: qt/prioritize_dialog.py:79 cocoa/en.lproj/Localizable.strings:0
 msgid ""
@@ -372,13 +363,10 @@ msgid ""
 " the best to these criteria to their respective group's reference position. "
 "Read the help file for more information."
 msgstr ""
-"Dodaj kryteria w prawym polu i kliknij OK, aby wysłać duplikaty, które "
-"najlepiej odpowiadają tym kryteriom, do pozycji odniesienia ich odpowiedniej"
-" grupy. Przeczytaj plik pomocy, aby uzyskać więcej informacji."
 
 #: qt/problem_dialog.py:33 cocoa/en.lproj/Localizable.strings:0
 msgid "Problems!"
-msgstr "Problemy!"
+msgstr "Fadhbanna"
 
 #: qt/problem_dialog.py:37 cocoa/en.lproj/Localizable.strings:0
 msgid ""
@@ -386,134 +374,131 @@ msgid ""
 "these problems are described in the table below. Those files were not "
 "removed from your results."
 msgstr ""
-"Wystąpiły problemy podczas przetwarzania niektórych (lub wszystkich) plików."
-" Przyczyny tych problemów opisano w poniższej tabeli. Te pliki nie zostały "
-"usunięte z wyników."
 
 #: qt/problem_dialog.py:56
 msgid "Reveal Selected"
-msgstr "Pokaż wybrane"
+msgstr ""
 
 #: qt/result_window.py:57 qt/result_window.py:104 qt/result_window.py:167
 #: qt/result_window.py:191 cocoa/en.lproj/Localizable.strings:0
 msgid "Actions"
-msgstr "Działania"
+msgstr ""
 
 #: qt/result_window.py:58 cocoa/en.lproj/Localizable.strings:0
 msgid "Show Dupes Only"
-msgstr "Tylko pokaż Duplikaty"
+msgstr ""
 
 #: qt/result_window.py:59 cocoa/en.lproj/Localizable.strings:0
 msgid "Show Delta Values"
-msgstr "Pokaż wartości delta"
+msgstr ""
 
 #: qt/result_window.py:60
 msgid "Send Marked to Recycle Bin..."
-msgstr "Wyślij Oznaczono do Kosza..."
+msgstr ""
 
 #: qt/result_window.py:61 cocoa/en.lproj/Localizable.strings:0
 msgid "Move Marked to..."
-msgstr "Przenieś zaznaczone do ..."
+msgstr ""
 
 #: qt/result_window.py:62 cocoa/en.lproj/Localizable.strings:0
 msgid "Copy Marked to..."
-msgstr "Kopiuj zaznaczone do ..."
+msgstr ""
 
 #: qt/result_window.py:63 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove Marked from Results"
-msgstr "Usuń Oznaczono z wyników"
+msgstr ""
 
 #: qt/result_window.py:64 cocoa/en.lproj/Localizable.strings:0
 msgid "Re-Prioritize Results..."
-msgstr "Zmień priorytety wyników..."
+msgstr ""
 
 #: qt/result_window.py:67 cocoa/en.lproj/Localizable.strings:0
 msgid "Remove Selected from Results"
-msgstr "Usuń wybrane z wyników"
+msgstr ""
 
 #: qt/result_window.py:71 cocoa/en.lproj/Localizable.strings:0
 msgid "Add Selected to Ignore List"
-msgstr "Dodaj wybrane do listy ignorowanych"
+msgstr ""
 
 #: qt/result_window.py:75 cocoa/en.lproj/Localizable.strings:0
 msgid "Make Selected into Reference"
-msgstr "Zmień wybrany element w element referencyjny"
+msgstr ""
 
 #: qt/result_window.py:77 cocoa/en.lproj/Localizable.strings:0
 msgid "Open Selected with Default Application"
-msgstr "Otwórz wybrane z domyślną aplikacją"
+msgstr ""
 
 #: qt/result_window.py:80
 msgid "Open Containing Folder of Selected"
-msgstr "Otwórz folder zawierający wybrany element"
+msgstr ""
 
 #: qt/result_window.py:82 cocoa/en.lproj/Localizable.strings:0
 msgid "Rename Selected"
-msgstr "Zmień nazwę wybranych"
+msgstr ""
 
 #: qt/result_window.py:83 cocoa/en.lproj/Localizable.strings:0
 msgid "Mark All"
-msgstr "Zaznacz wszystko"
+msgstr ""
 
 #: qt/result_window.py:84 cocoa/en.lproj/Localizable.strings:0
 msgid "Mark None"
-msgstr "Zaznacz brak"
+msgstr ""
 
 #: qt/result_window.py:85 cocoa/en.lproj/Localizable.strings:0
 msgid "Invert Marking"
-msgstr "Odwróć znakowanie"
+msgstr ""
 
 #: qt/result_window.py:86 cocoa/en.lproj/Localizable.strings:0
 msgid "Mark Selected"
-msgstr "Zaznacz wybrane"
+msgstr ""
 
 #: qt/result_window.py:87
 msgid "Export To HTML"
-msgstr "Eksportuj do HTML"
+msgstr ""
 
 #: qt/result_window.py:88
 msgid "Export To CSV"
-msgstr "Eksportuj do CSV"
+msgstr ""
 
 #: qt/result_window.py:89 cocoa/en.lproj/Localizable.strings:0
 msgid "Save Results..."
-msgstr "Zapisz wyniki..."
+msgstr ""
 
 #: qt/result_window.py:90 cocoa/en.lproj/Localizable.strings:0
 msgid "Invoke Custom Command"
-msgstr "Wywołaj polecenie niestandardowe"
+msgstr ""
 
 #: qt/result_window.py:102
 msgid "Mark"
-msgstr "Zaznacz"
+msgstr "Rian"
 
 #: qt/result_window.py:106 cocoa/en.lproj/Localizable.strings:0
 msgid "Columns"
-msgstr "Kolumny"
+msgstr ""
 
 #: qt/result_window.py:163
 msgid "Reset to Defaults"
-msgstr "Przywróć domyślne"
+msgstr ""
 
 #: qt/result_window.py:185
 msgid "{} Results"
-msgstr "{} Wyniki"
+msgstr "{} Torthaí"
 
 #: qt/result_window.py:193 cocoa/en.lproj/Localizable.strings:0
 msgid "Dupes Only"
-msgstr "Tylko duplikaty"
+msgstr ""
 
 #: qt/result_window.py:194
 msgid "Delta Values"
-msgstr "Wartości delta"
+msgstr ""
 
 #: qt/result_window.py:310 cocoa/en.lproj/Localizable.strings:0
 msgid "Select a file to save your results to"
-msgstr "Wybierz plik, aby zapisać wyniki do"
+msgstr ""
 
 #: qt/se/preferences_dialog.py:41
 msgid "Ignore files smaller than"
-msgstr "Ignoruj pliki mniejsze niż"
+msgstr ""
 
 #: qt/se/preferences_dialog.py:52 cocoa/en.lproj/Localizable.strings:0
 msgid "KB"
@@ -521,68 +506,67 @@ msgstr "KB"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "%@ Results"
-msgstr "%@ Wyniki"
+msgstr "%@ Torthaí"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Action"
-msgstr "Akcję"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Add New Folder..."
-msgstr "Dodaj nowy folder..."
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Advanced"
-msgstr "Zaawansowane"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Automatically check for updates"
-msgstr "Automatycznie sprawdzać aktualizacje"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Basic"
-msgstr "Podstawowe"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Bring All to Front"
-msgstr "Przenieś wszystko na wierzch"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Check for update..."
-msgstr "Sprawdź aktualizacje..."
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Close Window"
-msgstr "Zamknij okno"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Copy"
-msgstr "Kopia"
+msgstr "Cóipeáil"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Custom command (arguments: %d for dupe, %r for ref):"
 msgstr ""
-"Własne polecenie (argumenty: %d dla duplikatu, %r dla pliku referencyjnego):"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Cut"
-msgstr "Wytnij"
+msgstr "Gearr"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Delta"
-msgstr "Delta"
+msgstr "Deilte"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details of Selected File"
-msgstr "Szczegóły wybranego pliku"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Details Panel"
-msgstr "Panel szczegółów"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Directories"
-msgstr "Katalogi"
+msgstr "Comhadlanna"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru"
@@ -590,199 +574,199 @@ msgstr "dupeGuru"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Preferences"
-msgstr "dupeGuru Preferencje"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Results"
-msgstr "dupeGuru Wyniki"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "dupeGuru Website"
-msgstr "dupeGuru Witryna"
+msgstr "Suíomh Gréasáin dupeGuru"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Edit"
-msgstr "Edytuj"
+msgstr "Cuir in Eagar"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Export Results to CSV"
-msgstr "Eksportuj wyniki do CSV"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Export Results to XHTML"
-msgstr "Eksportuj wyniki do XHTML"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Fewer results"
-msgstr "Mniej wyników"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Filter"
-msgstr "Filtr"
+msgstr "Scagaire"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Filter hardness:"
-msgstr "Twardość filtra:"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Filter Results..."
-msgstr "Filtruj wyniki..."
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Folder Selection Window"
-msgstr "Okno wyboru folderu"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Font Size:"
-msgstr "Rozmiar czcionki:"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Hide dupeGuru"
-msgstr "Ukryj dupeGuru"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Hide Others"
-msgstr "Ukryj inne"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Ignore files smaller than:"
-msgstr "Ignoruj pliki mniejsze niż:"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Load from file..."
-msgstr "Wczytaj z pliku..."
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Minimize"
-msgstr "Zminimalizować"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Mode"
-msgstr "Tryb"
+msgstr "Mód"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "More results"
-msgstr "Więcej wyników"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Ok"
-msgstr "Ok"
+msgstr "Togha"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Paste"
-msgstr "Wklej"
+msgstr "Greamaigh"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Preferences..."
-msgstr "Preferencje..."
+msgstr "Socruithe..."
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Quick Look"
-msgstr "Szybkie spojrzenie"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Quit dupeGuru"
-msgstr "Zamknij dupeGuru"
+msgstr "Scor de dupeGuru"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reset to Default"
-msgstr "Przywróć domyślne"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reset To Defaults"
-msgstr "Przywróć domyślne"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reveal"
-msgstr "Odsłonić"
+msgstr "Nocht"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Reveal Selected in Finder"
-msgstr "Pokaż wybrane w Finderze"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Select All"
-msgstr "Zaznacz wszystko"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Send Marked to Trash..."
-msgstr "Wyślij Oznaczono do Kosza..."
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Services"
-msgstr "Usługi"
+msgstr "Seirbhísí"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Show All"
-msgstr "Pokaż wszystkie"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Start Duplicate Scan"
-msgstr "Rozpocznij skanowanie duplikatów"
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "The name '%@' already exists."
-msgstr "Nazwa '%@' już istnieje."
+msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Window"
-msgstr "Okno"
+msgstr "Fuinneog"
 
 #: cocoa/en.lproj/Localizable.strings:0
 msgid "Zoom"
-msgstr "Powiększenie"
+msgstr "Zúmáil"
 
 #: qt\app.py:158
 msgid "Exclusion Filters"
-msgstr "Filtry wykluczenia"
+msgstr ""
 
 #: qt\directories_dialog.py:91
 msgid "Scan Results"
-msgstr "Wyniki skanowania"
+msgstr ""
 
 #: qt\directories_dialog.py:95
 msgid "Load Directories..."
-msgstr "Wczytaj katalogi..."
+msgstr ""
 
 #: qt\directories_dialog.py:96
 msgid "Save Directories..."
-msgstr "Zapisz katalogi..."
+msgstr ""
 
 #: qt\directories_dialog.py:337
 msgid "Select a directories file to load"
-msgstr "Wybierz plik katalogów do załadowania"
+msgstr ""
 
 #: qt\directories_dialog.py:338
 msgid "dupeGuru Results (*.dupegurudirs)"
-msgstr "dupeGuru Katalogi (*.dupegurudirs)"
+msgstr ""
 
 #: qt\directories_dialog.py:347
 msgid "Select a file to save your directories to"
-msgstr "Wybierz plik, w którym chcesz zapisać swoje katalogi"
+msgstr ""
 
 #: qt\directories_dialog.py:348
 msgid "dupeGuru Directories (*.dupegurudirs)"
-msgstr "dupeGuru Katalogi (*.dupegurudirs)"
+msgstr ""
 
 #: qt\exclude_list_dialog.py:44
 msgid "Add"
-msgstr "Dodaj"
+msgstr "Cuir leis"
 
 #: qt\exclude_list_dialog.py:46
 msgid "Restore defaults"
-msgstr "Przywróć domyślne"
+msgstr ""
 
 #: qt\exclude_list_dialog.py:47
 msgid "Test string"
-msgstr "Ciąg testowy"
+msgstr ""
 
 #: qt\exclude_list_dialog.py:83
 msgid "Type a python regular expression here..."
-msgstr "Wpisz python wyrażenie regularne tutaj..."
+msgstr ""
 
 #: qt\exclude_list_dialog.py:85
 msgid "Type a file system path or filename here..."
-msgstr "Wpisz ścieżkę systemu plików lub nazwę pliku tutaj..."
+msgstr ""
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
@@ -791,22 +775,18 @@ msgid ""
 "Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the test string feature by pasting a fake path in it:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
 msgstr ""
-"Te wyrażenia regularne Pythona (uwzględniające wielkość liter) odfiltrują pliki podczas skanowania.<br>Katalogi będą miały również <strong>domyślny stan</strong> ustawiony na Wykluczone na karcie Katalogi, jeśli ich nazwa będzie pasować do jednego z wybranych wyrażeń regularnych.<br>Dla każdego zebranego pliku wykonywane są dwa testy, aby określić, czy należy go całkowicie zignorować:<br><li>1. Wyrażenia regularne bez separatora ścieżek będą porównywane tylko z nazwą pliku.</li>\n"
-"<li>2. Wyrażenia regularne zawierające przynajmniej jeden separator ścieżki zostaną porównane z pełną ścieżką do pliku.</li><br>\n"
-"Przykład: jeśli chcesz odfiltrować pliki PNG tylko z katalogu \"My Pictures\":<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>Możesz przetestować wyrażenie regularne przyciskiem „ciąg testowy” po wklejeniu fałszywej ścieżki w polu testowym:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Pasujące wyrażenia regularne zostaną podświetlone.<br>Jeśli istnieje co najmniej jedno podświetlenie, testowana ścieżka lub nazwa pliku zostanie zignorowana podczas skanowania.<br><br>Katalogi i pliki zaczynające się od kropki \".\" są domyślnie odfiltrowywane.<br><br>"
 
 #: qt\exclude_list_table.py:36
 msgid "Compilation error: "
-msgstr "Błąd kompilacji:"
+msgstr ""
 
 #: qt\pe\image_viewer.py:56
 msgid "Increase zoom"
-msgstr "Zwiększ zoom"
+msgstr ""
 
 #: qt\pe\image_viewer.py:66
 msgid "Decrease zoom"
-msgstr "Zmniejsz zoom"
+msgstr ""
 
 #: qt\pe\image_viewer.py:71
 msgid "Ctrl+/"
@@ -814,7 +794,7 @@ msgstr "Ctrl+/"
 
 #: qt\pe\image_viewer.py:76
 msgid "Normal size"
-msgstr "Normalny rozmiar"
+msgstr ""
 
 #: qt\pe\image_viewer.py:81
 msgid "Ctrl+*"
@@ -822,91 +802,83 @@ msgstr "Ctrl+*"
 
 #: qt\pe\image_viewer.py:86
 msgid "Best fit"
-msgstr "Najlepiej dopasowana"
+msgstr ""
 
 #: qt\pe\preferences_dialog.py:49
 msgid "Picture cache mode:"
-msgstr "Tryb pamięci podręcznej obrazów:"
+msgstr ""
 
 #: qt\pe\preferences_dialog.py:56
 msgid "Override theme icons in viewer toolbar"
-msgstr "Zastąp ikony motywów na pasku narzędzi przeglądarki."
+msgstr ""
 
 #: qt\pe\preferences_dialog.py:58
 msgid ""
 "Use our own internal icons instead of those provided by the theme engine"
 msgstr ""
-"Użyj naszych własnych wewnętrznych ikon zamiast ikon dostarczonych przez "
-"silnik motywu."
 
 #: qt\pe\preferences_dialog.py:66
 msgid "Show scrollbars in image viewers"
-msgstr "Pokaż paski przewijania w widzów obrazu"
+msgstr ""
 
 #: qt\pe\preferences_dialog.py:68
 msgid ""
 "When the image displayed doesn't fit the viewport, show scrollbars to span "
 "the view around"
 msgstr ""
-"Jeśli wyświetlany obraz nie mieści się w rzutni, pokaż paski przewijania, "
-"aby przesunąć widok"
 
 #: qt\preferences_dialog.py:156
 msgid "Use default position for tab bar (requires restart)"
-msgstr "Użyj domyślnej pozycji paska kart (wymaga ponownego uruchomienia)"
+msgstr ""
 
 #: qt\preferences_dialog.py:158
 msgid ""
 "Place the tab bar below the main menu instead of next to it\n"
 "On MacOS, the tab bar will fill up the window's width instead."
 msgstr ""
-"Umieść pasek kart poniżej menu głównego zamiast obok.\n"
-"W systemie MacOS pasek kart będzie zamiast tego wypełniał szerokość okna."
 
 #: qt\preferences_dialog.py:172
 msgid "Use bold font for references"
-msgstr "Użyj pogrubioną czcionką o referencje"
+msgstr ""
 
 #: qt\preferences_dialog.py:176
 msgid "Reference foreground color:"
-msgstr "Kolor pierwszego planu dla referencyjnego:"
+msgstr ""
 
 #: qt\preferences_dialog.py:179
 msgid "Reference background color:"
-msgstr "Kolor tła dla referencyjnego:"
+msgstr ""
 
 #: qt\preferences_dialog.py:182 qt\preferences_dialog.py:216
 msgid "Delta foreground color:"
-msgstr "Kolor pierwszego planu delta:"
+msgstr ""
 
 #: qt\preferences_dialog.py:195
 msgid "Show the title bar and can be docked"
-msgstr "Pokaż pasek tytułu i można go zadokować"
+msgstr ""
 
 #: qt\preferences_dialog.py:197
 msgid ""
 "While the title bar is hidden, use the modifier key to drag the floating "
 "window around"
 msgstr ""
-"Gdy pasek tytułu jest ukryty, użyj klawisza modyfikującego, aby przeciągnąć "
-"pływające okno"
 
 #: qt\preferences_dialog.py:199
 msgid "The title bar can only be disabled while the window is docked"
-msgstr "Pasek tytułu można wyłączyć tylko wtedy, gdy okno jest zadokowane"
+msgstr ""
 
 #: qt\preferences_dialog.py:202
 msgid "Vertical title bar"
-msgstr "Pionowy pasek tytułu"
+msgstr ""
 
 #: qt\preferences_dialog.py:204
 msgid ""
 "Change the title bar from horizontal on top, to vertical on the left side"
-msgstr "Zmień pasek tytułu z poziomego u góry na pionowy po lewej stronie"
+msgstr ""
 
 #: qt\tabbed_window.py:44
 msgid "Show tab bar"
-msgstr "Pokaż pasek kart"
+msgstr ""
 
 #: qt\exclude_list_dialog.py:152
 msgid ""
@@ -915,34 +887,30 @@ msgid ""
 "Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
 msgstr ""
-"Te wyrażenia regularne Pythona (uwzględniające wielkość liter) odfiltrują pliki podczas skanowania.<br>Katalogi będą miały również <strong>domyślny stan</strong> ustawiony na Wykluczone na karcie Katalogi, jeśli ich nazwa będzie pasować do jednego z wybranych wyrażeń regularnych.<br>Dla każdego zebranego pliku wykonywane są dwa testy, aby określić, czy należy go całkowicie zignorować:<br><li>1. Wyrażenia regularne bez separatora ścieżek będą porównywane tylko z nazwą pliku.</li>\n"
-"<li>2. Wyrażenia regularne zawierające przynajmniej jeden separator ścieżki zostaną porównane z pełną ścieżką do pliku.</li><br>\n"
-"Przykład: jeśli chcesz odfiltrować pliki PNG tylko z katalogu \"My Pictures\":<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>Możesz przetestować wyrażenie regularne przyciskiem „ciąg testowy” po wklejeniu fałszywej ścieżki w polu testowym:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
-"Pasujące wyrażenia regularne zostaną podświetlone.<br>Jeśli istnieje co najmniej jedno podświetlenie, testowana ścieżka lub nazwa pliku zostanie zignorowana podczas skanowania.<br><br>Katalogi i pliki zaczynające się od kropki \".\" są domyślnie odfiltrowywane.<br><br>"
 
 #: qt\app.py:256
 msgid "Results"
-msgstr "Wyniki"
+msgstr "Torthaí"
 
 #: qt\preferences_dialog.py:150
 msgid "General Interface"
-msgstr "Interfejs ogólny"
+msgstr ""
 
 #: qt\preferences_dialog.py:176
 msgid "Result Table"
-msgstr "Tabela wyników"
+msgstr ""
 
 #: qt\preferences_dialog.py:205
 msgid "Details Window"
-msgstr "Okno szczegółów"
+msgstr ""
 
 #: qt\preferences_dialog.py:285
 msgid "General"
-msgstr "Generał"
+msgstr "Ginearálta"
 
 #: qt\preferences_dialog.py:286
 msgid "Display"
-msgstr "Pokaz"
+msgstr ""
 
 #: qt\se\preferences_dialog.py:70
 msgid "Partially hash files bigger than"
@@ -950,7 +918,7 @@ msgstr ""
 
 #: qt\se\preferences_dialog.py:80
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 #: qt\preferences_dialog.py:163
 msgid "Use native OS dialogs"
@@ -998,15 +966,15 @@ msgstr ""
 
 #: qt\preferences_dialog.py:291
 msgid "Debug"
-msgstr ""
+msgstr "Dífhabhtaigh"
 
 #: qt\about_box.py:31
 msgid "About {}"
-msgstr "O {}"
+msgstr "Maidir le {}"
 
 #: qt\about_box.py:47
 msgid "Version {}"
-msgstr "Wersja {}"
+msgstr ""
 
 #: qt\about_box.py:49 qt\about_box.py:75
 msgid "Checking for updates..."
@@ -1014,7 +982,7 @@ msgstr ""
 
 #: qt\about_box.py:54
 msgid "Licensed under GPLv3"
-msgstr "Licencjonowany w ramach GPLv3"
+msgstr ""
 
 #: qt\about_box.py:68
 msgid "No update available."
@@ -1026,11 +994,11 @@ msgstr ""
 
 #: qt\error_report_dialog.py:50
 msgid "Error Report"
-msgstr "Raport błędów"
+msgstr ""
 
 #: qt\error_report_dialog.py:54
 msgid "Something went wrong. How about reporting the error?"
-msgstr "Coś poszło nie tak. Co powiesz na zgłoszenie błędu?"
+msgstr ""
 
 #: qt\error_report_dialog.py:60
 msgid ""
@@ -1042,101 +1010,94 @@ msgid ""
 "\n"
 "Although the application should continue to run after this error, it may be in an unstable state, so it is recommended that you restart the application."
 msgstr ""
-"Raporty o błędach powinny być zgłaszane jako problemy z GitHub. Możesz skopiować powyższy opis błędu i wkleić go w nowym zgłoszeniu.\n"
-"\n"
-"Upewnij się, że wcześniej wyszukałeś już istniejący bilet. Upewnij się również, że przetestowałeś najnowszą wersję dostępną w repozytorium, ponieważ napotkany błąd mógł już zostać załatany.\n"
-"\n"
-"To, co zwykle naprawdę pomaga, to dodanie opisu tego, w jaki sposób wystąpił błąd. Dzięki!\n"
-"\n"
-"Chociaż aplikacja powinna nadal działać po tym błędzie, może być w stanie niestabilnym, dlatego zaleca się ponowne uruchomienie aplikacji."
 
 #: qt\error_report_dialog.py:80
 msgid "Go to GitHub"
-msgstr "Przejdź do GitHub"
+msgstr ""
 
 #: qt\preferences.py:24
 msgid "Czech"
-msgstr "Czech"
+msgstr "Seicise"
 
 #: qt\preferences.py:25
 msgid "German"
-msgstr "Niemiecki"
+msgstr "Gearmáinise"
 
 #: qt\preferences.py:26
 msgid "Greek"
-msgstr "Grecki"
+msgstr "Gréigis"
 
 #: qt\preferences.py:27
 msgid "English"
-msgstr "Angielski"
+msgstr "Béarla"
 
 #: qt\preferences.py:28
 msgid "Spanish"
-msgstr "Hiszpański"
+msgstr "Spáinnise"
 
 #: qt\preferences.py:29
 msgid "French"
-msgstr "Francuski"
+msgstr "Fraincis"
 
 #: qt\preferences.py:30
 msgid "Armenian"
-msgstr "Ormiański"
+msgstr "Airméinis"
 
 #: qt\preferences.py:31
 msgid "Italian"
-msgstr "Włoski"
+msgstr "Iodáilis"
 
 #: qt\preferences.py:32
 msgid "Japanese"
-msgstr "Japońsku"
+msgstr "Seapáinis"
 
 #: qt\preferences.py:33
 msgid "Korean"
-msgstr "Koreański"
+msgstr "Cóiréis"
 
 #: qt\preferences.py:34
 msgid "Malay"
-msgstr "Malajski"
+msgstr "Malaeis"
 
 #: qt\preferences.py:35
 msgid "Dutch"
-msgstr "Holenderski"
+msgstr "Ollainnis"
 
 #: qt\preferences.py:36
 msgid "Polish"
-msgstr "Polskie"
+msgstr "Polainnis"
 
 #: qt\preferences.py:37
 msgid "Brazilian"
-msgstr "Brazylijski"
+msgstr "Brasaíleach"
 
 #: qt\preferences.py:38
 msgid "Russian"
-msgstr "Rosyjski"
+msgstr "Rúisis"
 
 #: qt\preferences.py:39
 msgid "Turkish"
-msgstr "Turecki"
+msgstr "Turcach"
 
 #: qt\preferences.py:40
 msgid "Ukrainian"
-msgstr "Ukraiński"
+msgstr "Úcráinis"
 
 #: qt\preferences.py:41
 msgid "Vietnamese"
-msgstr "Wietnamski"
+msgstr "Vítneaimis"
 
 #: qt\preferences.py:42
 msgid "Chinese (Simplified)"
-msgstr "Chiński (uproszczony)"
+msgstr "Sínis Shimplithe"
 
 #: qt\recent.py:54
 msgid "Clear List"
-msgstr "Wyczyść listę"
+msgstr ""
 
 #: qt\search_edit.py:78
 msgid "Search..."
-msgstr "Szukaj..."
+msgstr "Cuardaigh"
 
 #: qt\preferences_dialog.py:219
 msgid ""
@@ -1170,3 +1131,19 @@ msgstr ""
 #: qt\pe\preferences_dialog.py:24
 msgid "Match pictures of different rotations"
 msgstr ""
+
+#: dupeguru/qt/preferences.py:20
+msgid "Arabic"
+msgstr "Araibis"
+
+#: dupeguru/qt/preferences.py:27
+msgid "Irish"
+msgstr "Gaeilge"
+
+#: dupeguru/qt/preferences.py:33
+msgid "Norwegian Bokmål"
+msgstr "Bocmál"
+
+#: dupeguru/qt/preferences.py:42
+msgid "Chinese (Traditional)"
+msgstr "Sínis Thraidisiúnta"

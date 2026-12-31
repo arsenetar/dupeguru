@@ -1,8 +1,6 @@
-# Copyright 2016 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2016 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 from PyQt5.QtCore import QObject, QRect, Qt, pyqtSignal
 from PyQt5.QtGui import QColor
@@ -19,25 +17,29 @@ from dupeguru.qt.util import create_qsettings
 def get_langnames():
     tr = trans.trget("ui")
     return {
+        "ar": tr("Arabic"),
         "cs": tr("Czech"),
         "de": tr("German"),
         "el": tr("Greek"),
         "en": tr("English"),
         "es": tr("Spanish"),
         "fr": tr("French"),
+        "ga": tr("Irish"),
         "hy": tr("Armenian"),
         "it": tr("Italian"),
         "ja": tr("Japanese"),
         "ko": tr("Korean"),
         "ms": tr("Malay"),
+        "nb": tr("Norwegian Bokmål"),
         "nl": tr("Dutch"),
-        "pl_PL": tr("Polish"),
+        "pl": tr("Polish"),
         "pt_BR": tr("Brazilian"),
         "ru": tr("Russian"),
         "tr": tr("Turkish"),
         "uk": tr("Ukrainian"),
         "vi": tr("Vietnamese"),
         "zh_CN": tr("Chinese (Simplified)"),
+        "zh_TW": tr("Chinese (Traditional)"),
     }
 
 
@@ -167,7 +169,7 @@ class Preferences(PreferencesBase):
         self.profile_scan = get("ProfileScan", self.profile_scan)
         self.destination_type = get("DestinationType", self.destination_type)
         self.custom_command = get("CustomCommand", self.custom_command)
-        self.language = get("Language", self.language)
+        self.language = trans.normalize_language_code(get("Language", self.language))
         if not self.language and trans.installed_lang:
             self.language = trans.installed_lang
         self.portable = get("Portable", False)

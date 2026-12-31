@@ -1158,22 +1158,24 @@ msgid ""
 "These options are for advanced users or for very specific situations, most "
 "users should not have to modify these."
 msgstr ""
+"Queste opzioni sono riservate agli utenti avanzati o a situazioni molto "
+"specifiche; la maggior parte degli utenti non dovrebbe doverle modificare."
 
 #: qt\preferences_dialog.py:225
 msgid "Include existence check after scan completion"
-msgstr ""
+msgstr "Includi il controllo dell'esistenza al termine della scansione"
 
 #: qt\preferences_dialog.py:227
 msgid "Ignore difference in mtime when loading cached digests"
-msgstr ""
+msgstr "Ignora la differenza di mtime quando si caricano i digest nella cache"
 
 #: qt\progress_window.py:64
 msgid "Cancel?"
-msgstr ""
+msgstr "Annullare?"
 
 #: qt\progress_window.py:65
 msgid "Are you sure you want to cancel? All progress will be lost."
-msgstr ""
+msgstr "Sei sicuro di voler annullare? Tutti i progressi saranno persi."
 
 #: qt\exclude_list_dialog.py:161
 msgid ""
@@ -1181,7 +1183,26 @@ msgid ""
 "<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least one highlight, the path or filename tested will be ignored during scans.<br><br>Directories and files starting with a period '.' are filtered out by default.<br><br>"
 msgstr ""
+"Queste espressioni regolari python (sensibili alle maiuscole) filtreranno i file durante le scansioni.<br>Le directory avranno anche il loro <strong>stato predefinito</strong> impostato su Escluso nella scheda Directory se il loro nome corrisponde a una delle espressioni regolari selezionate.<br>Per ogni file raccolto, vengono eseguiti due test per determinare se ignorarlo completamente o meno:<br><li>1. Le espressioni regolari senza separatore di percorso saranno confrontate solo con il nome del file.</li>\n"
+"<li>2. Le espressioni regolari che contengono almeno un separatore di percorso verranno confrontate con il percorso completo del file.</li><br>Esempio: se si desidera filtrare solo i file .PNG della directory \"My Pictures\":<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>È possibile testare l'espressione regolare con il pulsante \"prova stringa\" dopo aver incollato un percorso falso nel campo di prova:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"Le espressioni regolari corrispondenti saranno evidenziate.<br>Se è presente almeno un'evidenziazione, il percorso o il nome del file testato verrà ignorato durante le scansioni.<br><br>Le directory e i file che iniziano con un punto '.' sono filtrati per impostazione predefinita.<br><br>"
 
 #: qt\pe\preferences_dialog.py:24
 msgid "Match pictures of different rotations"
-msgstr ""
+msgstr "Abbina immagini con rotazioni diverse"
+
+#: dupeguru/qt/preferences.py:20
+msgid "Arabic"
+msgstr "Arabo"
+
+#: dupeguru/qt/preferences.py:27
+msgid "Irish"
+msgstr "Irlandese"
+
+#: dupeguru/qt/preferences.py:33
+msgid "Norwegian Bokmål"
+msgstr "Norvegese bokmål"
+
+#: dupeguru/qt/preferences.py:42
+msgid "Chinese (Traditional)"
+msgstr "Cinese (tradizionale)"

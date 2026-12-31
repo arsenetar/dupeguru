@@ -1,0 +1,123 @@
+# Translators:
+# Fuan <jcfrt@posteo.net>, 2021
+#
+msgid ""
+msgstr ""
+"Last-Translator: Fuan <jcfrt@posteo.net>, 2021\n"
+"Language-Team: Polish (Poland) (https://www.transifex.com/voltaicideas/teams/116153/pl_PL/)\n"
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: utf-8\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+
+#: dupeguru/core/gui/ignore_list_table.py:19
+#: dupeguru/core/gui/ignore_list_table.py:20
+#: dupeguru/core/gui/problem_table.py:18
+msgid "File Path"
+msgstr "Ścieżka pliku"
+
+#: dupeguru/core/gui/problem_table.py:19
+msgid "Error Message"
+msgstr "Komunikat o błędzie"
+
+#: dupeguru/core/me/prioritize.py:22
+msgid "Duration"
+msgstr "Trwanie"
+
+#: dupeguru/core/me/prioritize.py:29 dupeguru/core/me/result_table.py:22
+msgid "Bitrate"
+msgstr "Szybkość transmisji"
+
+#: dupeguru/core/me/prioritize.py:36
+msgid "Samplerate"
+msgstr "Samplerate"
+
+#: dupeguru/core/me/result_table.py:18 dupeguru/core/pe/result_table.py:18
+#: dupeguru/core/prioritize.py:106 dupeguru/core/se/result_table.py:18
+msgid "Filename"
+msgstr "Nazwa pliku"
+
+#: dupeguru/core/me/result_table.py:19 dupeguru/core/pe/result_table.py:19
+#: dupeguru/core/prioritize.py:77 dupeguru/core/se/result_table.py:19
+msgid "Folder"
+msgstr "Katalog"
+
+#: dupeguru/core/me/result_table.py:20
+msgid "Size (MB)"
+msgstr "Rozmiar (MB)"
+
+#: dupeguru/core/me/result_table.py:21
+msgid "Time"
+msgstr "Czas"
+
+#: dupeguru/core/me/result_table.py:23
+msgid "Sample Rate"
+msgstr "Częstotliwość próbkowania"
+
+#: dupeguru/core/me/result_table.py:24 dupeguru/core/pe/result_table.py:21
+#: dupeguru/core/prioritize.py:67 dupeguru/core/se/result_table.py:21
+msgid "Kind"
+msgstr "Rodzaj"
+
+#: dupeguru/core/me/result_table.py:25 dupeguru/core/pe/result_table.py:24
+#: dupeguru/core/prioritize.py:187 dupeguru/core/se/result_table.py:22
+msgid "Modification"
+msgstr "Modyfikacja"
+
+#: dupeguru/core/me/result_table.py:26
+msgid "Title"
+msgstr "Tytuł"
+
+#: dupeguru/core/me/result_table.py:27
+msgid "Artist"
+msgstr "Artysta"
+
+#: dupeguru/core/me/result_table.py:28
+msgid "Album"
+msgstr "Album"
+
+#: dupeguru/core/me/result_table.py:29
+msgid "Genre"
+msgstr "Gatunek"
+
+#: dupeguru/core/me/result_table.py:30
+msgid "Year"
+msgstr "Rok"
+
+#: dupeguru/core/me/result_table.py:31
+msgid "Track Number"
+msgstr "Numer utworu"
+
+#: dupeguru/core/me/result_table.py:32
+msgid "Comment"
+msgstr "Komentarz"
+
+#: dupeguru/core/me/result_table.py:33 dupeguru/core/pe/result_table.py:25
+#: dupeguru/core/se/result_table.py:23
+msgid "Match %"
+msgstr "Dopasowanie %"
+
+#: dupeguru/core/me/result_table.py:34 dupeguru/core/se/result_table.py:24
+msgid "Words Used"
+msgstr "Użyte słowa"
+
+#: dupeguru/core/me/result_table.py:35 dupeguru/core/pe/result_table.py:26
+#: dupeguru/core/se/result_table.py:25
+msgid "Dupe Count"
+msgstr "Liczba duplikatów"
+
+#: dupeguru/core/pe/prioritize.py:22 dupeguru/core/pe/result_table.py:22
+msgid "Dimensions"
+msgstr "Wymiary"
+
+#: dupeguru/core/pe/result_table.py:20 dupeguru/core/se/result_table.py:20
+msgid "Size (KB)"
+msgstr "Rozmiar (KB)"
+
+#: dupeguru/core/pe/result_table.py:23
+msgid "EXIF Timestamp"
+msgstr "Sygnatura czasowa EXIF"
+
+#: dupeguru/core/prioritize.py:180
+msgid "Size"
+msgstr "Rozmiar"

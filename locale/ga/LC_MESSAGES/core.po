@@ -1,0 +1,278 @@
+# Translators:
+# Iarfhlaith Ó'Riada, 2022
+#
+msgid ""
+msgstr ""
+"Last-Translator: Iarfhlaith Ó'Riada, 2022\n"
+"Language-Team: Irish (https://app.transifex.com/voltaicideas/teams/116153/ga/)\n"
+"Language: ga\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: utf-8\n"
+"Plural-Forms: nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);\n"
+
+#: dupeguru/core/app.py:45
+msgid "There are no marked duplicates. Nothing has been done."
+msgstr "Níl aon cóipeanna marcáilte. Níl rud ar bith déanta."
+
+#: dupeguru/core/app.py:46
+msgid "There are no selected duplicates. Nothing has been done."
+msgstr ""
+
+#: dupeguru/core/app.py:48
+msgid ""
+"You're about to open many files at once. Depending on what those files are "
+"opened with, doing so can create quite a mess. Continue?"
+msgstr ""
+
+#: dupeguru/core/app.py:75
+msgid "Scanning for duplicates"
+msgstr ""
+
+#: dupeguru/core/app.py:76
+msgid "Loading"
+msgstr "Lódáil"
+
+#: dupeguru/core/app.py:77
+msgid "Moving"
+msgstr "Ag bogadh"
+
+#: dupeguru/core/app.py:78
+msgid "Copying"
+msgstr "Ag cóipeáil"
+
+#: dupeguru/core/app.py:79
+msgid "Sending to Trash"
+msgstr "Ag bogadh Bruscar"
+
+#: dupeguru/core/app.py:406
+msgid ""
+"A previous action is still hanging in there. You can't start a new one yet. "
+"Wait a few seconds, then try again."
+msgstr ""
+
+#: dupeguru/core/app.py:417
+msgid "No duplicates found."
+msgstr ""
+
+#: dupeguru/core/app.py:432
+msgid "All marked files were copied successfully."
+msgstr ""
+
+#: dupeguru/core/app.py:434
+msgid "All marked files were moved successfully."
+msgstr ""
+
+#: dupeguru/core/app.py:436
+msgid "All marked files were deleted successfully."
+msgstr ""
+
+#: dupeguru/core/app.py:438
+msgid "All marked files were successfully sent to Trash."
+msgstr ""
+
+#: dupeguru/core/app.py:450
+msgid "Could not load file: {}"
+msgstr ""
+
+#: dupeguru/core/app.py:507
+msgid "'{}' already is in the list."
+msgstr ""
+
+#: dupeguru/core/app.py:516
+msgid "'{}' does not exist."
+msgstr ""
+
+#: dupeguru/core/app.py:524
+msgid ""
+"All selected %d matches are going to be ignored in all subsequent scans. "
+"Continue?"
+msgstr ""
+
+#: dupeguru/core/app.py:605
+msgid "Select a directory to copy marked files to"
+msgstr ""
+
+#: dupeguru/core/app.py:607
+msgid "Select a directory to move marked files to"
+msgstr ""
+
+#: dupeguru/core/app.py:646
+msgid "Select a destination for your exported CSV"
+msgstr ""
+
+#: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+msgid "Couldn't write to file: {}"
+msgstr ""
+
+#: dupeguru/core/app.py:675
+msgid "You have no custom command set up. Set it up in your preferences."
+msgstr ""
+
+#: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+msgid "You are about to remove %d files from results. Continue?"
+msgstr ""
+
+#: dupeguru/core/app.py:872
+msgid "{} duplicate groups were changed by the re-prioritization."
+msgstr ""
+
+#: dupeguru/core/app.py:920
+msgid "The selected directories contain no scannable file."
+msgstr ""
+
+#: dupeguru/core/app.py:936
+msgid "Collecting files to scan"
+msgstr "Ag bailiú comhaid a scanadh"
+
+#: dupeguru/core/app.py:989
+msgid "%s (%d discarded)"
+msgstr "%s (%d caite)"
+
+#: dupeguru/core/directories.py:263
+msgid "Collected {} files to scan"
+msgstr "Bailíodh {} comhaid a scanadh"
+
+#: dupeguru/core/directories.py:279
+msgid "Collected {} folders to scan"
+msgstr "Bailíodh {} fillteáin a scanadh"
+
+#: dupeguru/core/engine.py:24
+msgid "%d matches found from %d groups"
+msgstr ""
+
+#: dupeguru/core/gui/deletion_options.py:71
+msgid "You are sending {} file(s) to the Trash."
+msgstr "Tá tú ag bogadh {} comha(i)d go Bruscar."
+
+#: dupeguru/core/gui/exclude_list_table.py:13
+msgid "Regular Expressions"
+msgstr "Sloinn rialta"
+
+#: dupeguru/core/gui/ignore_list_dialog.py:25
+msgid "Do you really want to remove all %d items from the ignore list?"
+msgstr ""
+
+#: dupeguru/core/me/scanner.py:20 dupeguru/core/se/scanner.py:16
+msgid "Filename"
+msgstr "Comhadainm"
+
+#: dupeguru/core/me/scanner.py:21
+msgid "Filename - Fields"
+msgstr "Comhadainm - Réimsí"
+
+#: dupeguru/core/me/scanner.py:22
+msgid "Filename - Fields (No Order)"
+msgstr "Comhadainm - Réimsí (Gan Ord)"
+
+#: dupeguru/core/me/scanner.py:23
+msgid "Tags"
+msgstr "Clibeanna"
+
+#: dupeguru/core/me/scanner.py:24 dupeguru/core/pe/scanner.py:20
+#: dupeguru/core/se/scanner.py:17
+msgid "Contents"
+msgstr "Ábhar"
+
+#: dupeguru/core/pe/matchblock.py:62
+msgid "Analyzed %d/%d pictures"
+msgstr "Anailís déanta ar %d/%d pictiúir "
+
+#: dupeguru/core/pe/matchblock.py:185
+msgid "Performed %d/%d chunk matches"
+msgstr ""
+
+#: dupeguru/core/pe/matchblock.py:193
+msgid "Preparing for matching"
+msgstr ""
+
+#: dupeguru/core/pe/matchblock.py:251
+msgid "Verified %d/%d matches"
+msgstr ""
+
+#: dupeguru/core/pe/matchexif.py:18
+msgid "Read EXIF of %d/%d pictures"
+msgstr "EXIF as %d/%d léite"
+
+#: dupeguru/core/pe/scanner.py:21
+msgid "EXIF Timestamp"
+msgstr "Stampa Ama EXIF"
+
+#: dupeguru/core/prioritize.py:72
+msgid "None"
+msgstr "Ceann ar bith"
+
+#: dupeguru/core/prioritize.py:116
+msgid "Ends with number"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:117
+msgid "Doesn't end with number"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:118
+msgid "Longest"
+msgstr "Is faide"
+
+#: dupeguru/core/prioritize.py:119
+msgid "Shortest"
+msgstr "Is giorra"
+
+#: dupeguru/core/prioritize.py:164
+msgid "Highest"
+msgstr "Is airde"
+
+#: dupeguru/core/prioritize.py:164
+msgid "Lowest"
+msgstr "Is ísle"
+
+#: dupeguru/core/prioritize.py:193
+msgid "Newest"
+msgstr "Is nua"
+
+#: dupeguru/core/prioritize.py:193
+msgid "Oldest"
+msgstr "Is sine"
+
+#: dupeguru/core/results.py:143
+msgid "%d / %d (%s / %s) duplicates marked."
+msgstr "%d/%d (%s/%s)  cóipeanna marcáilte"
+
+#: dupeguru/core/results.py:150
+msgid " filter: %s"
+msgstr "scagaire: %s"
+
+#: dupeguru/core/scanner.py:111
+msgid "Read metadata of %d/%d files"
+msgstr "Meiteashonraí léite as %d/%d comhaid"
+
+#: dupeguru/core/scanner.py:314 dupeguru/core/scanner.py:321
+msgid "Almost done! Fiddling with results..."
+msgstr "Beagnach déanta! Ag pleidhcíocht leis na torthaí..."
+
+#: dupeguru/core/se/scanner.py:18
+msgid "Folders"
+msgstr "Fillteáin"
+
+#: dupeguru/core/app.py:47
+msgid ""
+"The file is not under any folder in the Directories panel. Can't recreate "
+"relative path."
+msgstr ""
+
+#: dupeguru/core/app.py:510
+msgid ""
+"'{}' could not be read. It might be on a disconnected network share, or you "
+"might not have the permission to access it."
+msgstr ""
+
+#: dupeguru/core/app.py:687
+msgid "Could not run custom command: {}"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:120
+msgid "Longest Path"
+msgstr ""
+
+#: dupeguru/core/prioritize.py:121
+msgid "Shortest Path"
+msgstr ""
