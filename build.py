@@ -46,12 +46,6 @@ def parse_args():
         help="Generate the help .pot template and merge it into help .po files.",
     )
     parser.add_option(
-        "--normpo",
-        action="store_true",
-        dest="normpo",
-        help="Rewrite PO files in polib's format (not used for Weblate catalog sync).",
-    )
-    parser.add_option(
         "--modules",
         action="store_true",
         dest="modules",
@@ -148,15 +142,6 @@ def build_mergepot():
 
     print("Updating .po files using .pot files")
     loc.merge_pots_into_pos("locale")
-
-
-def build_normpo():
-    from dupeguru.hscommon import loc
-
-    loc.normalize_all_pos("locale")
-    help_locale = Path("help", "locale")
-    if help_locale.exists():
-        loc.normalize_all_pos(str(help_locale))
 
 
 def doc_occurrence_is_translatable(path: str) -> bool:
@@ -299,8 +284,6 @@ def main():
         build_mergepot()
     elif options.updatedocpot:
         build_updatedocpot()
-    elif options.normpo:
-        build_normpo()
     elif options.modules:
         build_pe_modules()
     else:

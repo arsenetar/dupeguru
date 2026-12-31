@@ -79,7 +79,7 @@ Run `python build.py --updatedocpot` with Sphinx and GNU gettext installed after
 changing help source text. This extracts the English sources in `help/en`,
 keeps the user manual and contributor pages in `help/locale/dupeguru-help.pot`,
 and merges the template into the help POs with the same gettext options as the
-application catalogs. Do not run `--normpo` on Weblate-managed catalogs.
+application catalogs.
 
 ### Generating a Debian package
 Use a distribution with the build dependencies listed in `pkg/debian/control`,

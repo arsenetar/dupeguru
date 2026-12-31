@@ -151,14 +151,3 @@ def merge_po_and_preserve(source: str, dest: str) -> None:
         else:
             existing.flags = entry.flags
     destpo.save()
-
-
-def normalize_all_pos(base_folder: str) -> None:
-    """Rewrite PO files in polib's format."""
-    langs = get_langs(base_folder)
-    for lang in langs:
-        pofolder = op.join(base_folder, lang, LC_MESSAGES)
-        pofiles = files_with_ext(pofolder, ".po")
-        for pofile in pofiles:
-            p = polib.pofile(pofile)
-            p.save()

@@ -92,9 +92,6 @@ modules: | env
 mergepot: | env
 	$(VENV_PYTHON) build.py --mergepot
 
-normpo: | env
-	$(VENV_PYTHON) build.py --normpo
-
 install: all pyc
 	mkdir -p ${DESTDIR}${PREFIX}/share/dupeguru
 	cp -rf ${packages} locale ${DESTDIR}${PREFIX}/share/dupeguru
@@ -122,4 +119,4 @@ clean:
 	-rm locale/*/LC_MESSAGES/*.mo
 	-rm dupeguru/core/pe/*.$(SO) dupeguru/qt/pe/*.$(SO)
 
-.PHONY: clean normpo mergepot modules i18n reqs run pyc install uninstall all
+.PHONY: clean mergepot modules i18n reqs run pyc install uninstall all
