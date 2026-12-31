@@ -51,3 +51,19 @@ Run the test suite with tox or follow the [manual instructions](README.md#runnin
 [homebrew]: https://brew.sh/
 [xcode]: https://developer.apple.com/xcode/
 [uv]: https://docs.astral.sh/uv/getting-started/installation/
+
+### Homebrew
+Current Homebrew can only install formulae through a tap — installing formula files directly
+was removed upstream — so distribution happens through a tap repository rather than this repo.
+The formula here is a template at `pkg/homebrew/dupeguru.rb`, rendered by `pkg/update_homebrew.py`,
+which fills in the release tarball URL/checksum and builds the Python resource blocks from
+`pylock.toml`. Dependency updates and version bumps therefore require no manual formula edits.
+
+To test the formula from a local checkout, render it into a throwaway local tap:
+
+    $ version=$(python3 -c 'import re; print(re.search(r"__version__\s*=\s*\"([^\"]+)\"", open("dupeguru/core/__init__.py").read()).group(1))')
+    $ git archive --format=tar.gz --prefix="dupeguru-$version/" -o dupeguru-$version.tar.gz HEAD
+    $ brew tap-new local-test/dupeguru
+    $ python3 pkg/update_homebrew.py --local-tarball dupeguru-$version.tar.gz \
+        > "$(brew --repository local-test/dupeguru)/Formula/dupeguru.rb"
+    $ brew install --build-from-source local-test/dupeguru/dupeguru
