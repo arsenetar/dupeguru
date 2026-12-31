@@ -59,6 +59,20 @@ dupeGuru comes with a makefile that can be used to build and run:
     $ python build.py
     $ python run.py
 
+### Updating application translation catalogs
+
+Run `python build.py --updatepot` after changing translatable strings. Weblate's
+gettext add-on merges POT updates into the target POs. Enable its **Remove
+obsolete strings** option to match the local workflow. To merge locally,
+install GNU gettext (`msgmerge` and
+`msgattrib`) and run `python build.py --mergepot`. This keeps fuzzy matches,
+previous msgids, source locations, and gettext's default 77-column wrapping.
+
+The POTs record Weblate's custom flags for rich text and custom-command tokens.
+GNU gettext does not copy these custom flags into bilingual target POs.
+Set them as additional source-string flags in Weblate to enable the checks
+for all target languages.
+
 ### Generating a Debian package
 Use a distribution with the build dependencies listed in `pkg/debian/control`,
 such as Debian 13 (Trixie). Install those packages and `build-essential` with

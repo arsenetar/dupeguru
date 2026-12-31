@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2017 Virgil Dupras
 # SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
+import re
 import shutil
 import subprocess
 import sys
@@ -38,7 +39,7 @@ def parse_args():
         "--normpo",
         action="store_true",
         dest="normpo",
-        help="Normalize all PO files (do this before commit).",
+        help="Rewrite PO files in polib's format (not used for Weblate catalog sync).",
     )
     parser.add_option(
         "--modules",
@@ -90,16 +91,39 @@ def build_localizations():
     shutil.copytree("locale", locale_dest, ignore=shutil.ignore_patterns("*.po", "*.pot"))
 
 
+_DEFERRED_PRINTF_MESSAGES = {
+    "All selected %d matches are going to be ignored in all subsequent scans. Continue?",
+    "You are about to remove %d files from results. Continue?",
+    "%d matches found from %d groups",
+}
+_CUSTOM_COMMAND_LABELS = {
+    "Custom Command (arguments: %d for dupe, %r for ref):",
+    "Custom command (arguments: %d for dupe, %r for ref):",
+}
+
+
+def _core_catalog_flags(msgid: str):
+    if msgid in _DEFERRED_PRINTF_MESSAGES:
+        yield "python-format"
+
+
+def _ui_catalog_flags(msgid: str):
+    if re.search(r"</?(?:a|br|code|li|strong)\b", msgid):
+        yield "safe-html"
+    if msgid in _CUSTOM_COMMAND_LABELS:
+        yield "placeholders:%d:%r"
+
+
 def build_updatepot():
     from dupeguru.hscommon import loc
 
     print("Building .pot files from source files")
     print("Building core.pot")
-    loc.generate_pot(["dupeguru/core"], Path("locale", "core.pot"), ["tr"])
+    loc.generate_pot(["dupeguru/core"], Path("locale", "core.pot"), ["tr"], extra_flags=_core_catalog_flags)
     print("Building columns.pot")
     loc.generate_pot(["dupeguru/core"], Path("locale", "columns.pot"), ["coltr"])
     print("Building ui.pot")
-    loc.generate_pot(["dupeguru/qt"], Path("locale", "ui.pot"), ["tr"], merge=True)
+    loc.generate_pot(["dupeguru/qt"], Path("locale", "ui.pot"), ["tr"], merge=True, extra_flags=_ui_catalog_flags)
 
 
 def build_mergepot():

@@ -56,6 +56,7 @@ msgid "Picture cache cleared."
 msgstr "Кэш изображений очищен."
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "{} файл (*.{})"
 
@@ -499,6 +500,7 @@ msgid "Reset to Defaults"
 msgstr "Восстановить значения по умолчанию"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} Результаты"
 
@@ -817,11 +819,10 @@ msgstr ""
 "li>\n"
 "<li>2. Регулярные выражения, содержащие хотя бы один разделитель пути, будут "
 "сравниваться с полным путем к файлу.</li><br>\n"
-"Пример: отфильтровать .PNG из каталога «Мои изображения»:"
-"<br><code>.*Мои\\sизображения\\\\.*\\.png</code><br><br>Вы можете проверить "
-"регулярное выражение с помощью кнопки «Проверить строку», указав, например, "
-"такой путь:<br><code>C:\\\\Пользователь\\Мои изображения\\test.png</"
-"code><br><br>\n"
+"Пример: отфильтровать .PNG из каталога «Мои изображения»:<br><code>."
+"*Мои\\sизображения\\\\.*\\.png</code><br><br>Вы можете проверить регулярное "
+"выражение с помощью кнопки «Проверить строку», указав, например, такой путь:"
+"<br><code>C:\\\\Пользователь\\Мои изображения\\test.png</code><br><br>\n"
 "Сработавшие регулярные выражения будут выделены.<br>Если есть хотя бы одно "
 "выделение, проверенный путь или имя файла будет проигнорирован во время "
 "сканирования.<br><br>Каталоги и файлы, начинающиеся с точки \".\" по "
@@ -968,11 +969,10 @@ msgstr ""
 "li>\n"
 "<li>2. Регулярные выражения, содержащие хотя бы один разделитель пути, будут "
 "сравниваться с полным путем к файлу.</li><br>\n"
-"Пример: отфильтровать .PNG из каталога «Мои изображения»:"
-"<br><code>.*Мои\\sизображения\\\\.*\\.png</code><br><br>Вы можете проверить "
-"регулярное выражение с помощью кнопки «Проверить строку», указав, например, "
-"такой путь:<br><code>C:\\\\Пользователь\\Мои изображения\\test.png</"
-"code><br><br>\n"
+"Пример: отфильтровать .PNG из каталога «Мои изображения»:<br><code>."
+"*Мои\\sизображения\\\\.*\\.png</code><br><br>Вы можете проверить регулярное "
+"выражение с помощью кнопки «Проверить строку», указав, например, такой путь:"
+"<br><code>C:\\\\Пользователь\\Мои изображения\\test.png</code><br><br>\n"
 "Сработавшие регулярные выражения будут выделены.<br>Если есть хотя бы одно "
 "выделение, проверенный путь или имя файла будет проигнорирован во время "
 "сканирования.<br><br>Каталоги и файлы, начинающиеся с точки \".\" по "
@@ -1056,6 +1056,7 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr "Настройте операцию сканирования и сохраните журналы для оптимизации."
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr "Сохранять отчеты в: <a href=\"{}\">{}</a>"
 
@@ -1064,10 +1065,12 @@ msgid "Debug"
 msgstr "Отладка"
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "О программе {}"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "Версия {}"
 
@@ -1084,6 +1087,7 @@ msgid "No update available."
 msgstr "Обновлений нет."
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
 msgstr "Обнаружена новая {} версия, загрузить <a href=\"{}\">тут</a>."
 
@@ -1249,10 +1253,10 @@ msgid ""
 "compared to the file name only.</li>\n"
 "<li>2. Regular expressions with at least one path separator in them will be "
 "compared to the full path to the file.</li><br>Example: if you want to "
-"filter out .PNG files from the \"My Pictures\" directory only:"
-"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular "
-"expression with the \"test string\" button after pasting a fake path in the "
-"test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least "
 "one highlight, the path or filename tested will be ignored during scans."
 "<br><br>Directories and files starting with a period '.' are filtered out by "

@@ -84,24 +84,29 @@ msgid "All marked files were successfully sent to Trash."
 msgstr "Todos os arquivos marcados foram movidos para o Lixo corretamente."
 
 #: dupeguru/core/app.py:450
+#, python-brace-format
 msgid "Could not load file: {}"
 msgstr "Não foi possível carregar o arquivo: {}"
 
 #: dupeguru/core/app.py:507
+#, python-brace-format
 msgid "'{}' already is in the list."
 msgstr "‘{}’ já está na lista."
 
 #: dupeguru/core/app.py:510
+#, python-brace-format
 msgid ""
 "'{}' could not be read. It might be on a disconnected network share, or you "
 "might not have the permission to access it."
 msgstr ""
 
 #: dupeguru/core/app.py:516
+#, python-brace-format
 msgid "'{}' does not exist."
 msgstr "‘{}’ não existe."
 
 #: dupeguru/core/app.py:524
+#, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
@@ -120,6 +125,7 @@ msgid "Select a destination for your exported CSV"
 msgstr "Selecione uma pasta para o CSV exportado"
 
 #: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "Não foi possível gravar no arquivo: {}"
 
@@ -129,14 +135,17 @@ msgstr ""
 "Você não possui nenhum comando personalizado. Crie um nas preferências."
 
 #: dupeguru/core/app.py:687
+#, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Remover %d arquivo(s) dos resultados?"
 
 #: dupeguru/core/app.py:872
+#, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} grupos de duplicatas alterados ao repriorizar."
 
@@ -149,22 +158,27 @@ msgid "Collecting files to scan"
 msgstr "Juntando arquivos para escanear"
 
 #: dupeguru/core/app.py:989
+#, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d rejeitado(s))"
 
 #: dupeguru/core/directories.py:263
+#, python-brace-format
 msgid "Collected {} files to scan"
 msgstr ""
 
 #: dupeguru/core/directories.py:279
+#, python-brace-format
 msgid "Collected {} folders to scan"
 msgstr ""
 
 #: dupeguru/core/engine.py:24
+#, python-format
 msgid "%d matches found from %d groups"
 msgstr "%d duplicata(s) encontradas em %d grupos"
 
 #: dupeguru/core/gui/deletion_options.py:71
+#, python-brace-format
 msgid "You are sending {} file(s) to the Trash."
 msgstr "Você está movendo {} arquivo(s) para o Lixo."
 
@@ -173,6 +187,7 @@ msgid "Regular Expressions"
 msgstr "Expressões regulares"
 
 #: dupeguru/core/gui/ignore_list_dialog.py:25
+#, python-format
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr "Tem certeza de que deseja remover todos os %d itens da lista Ignorar?"
 
@@ -198,10 +213,12 @@ msgid "Contents"
 msgstr "Conteúdo"
 
 #: dupeguru/core/pe/matchblock.py:62
+#, python-format
 msgid "Analyzed %d/%d pictures"
 msgstr "%d/%d fotos analizadas"
 
 #: dupeguru/core/pe/matchblock.py:185
+#, python-format
 msgid "Performed %d/%d chunk matches"
 msgstr "%d/%d resultados em blocos executados"
 
@@ -210,10 +227,12 @@ msgid "Preparing for matching"
 msgstr "Preparando para comparação"
 
 #: dupeguru/core/pe/matchblock.py:251
+#, python-format
 msgid "Verified %d/%d matches"
 msgstr "%d/%d resultados verificados"
 
 #: dupeguru/core/pe/matchexif.py:18
+#, python-format
 msgid "Read EXIF of %d/%d pictures"
 msgstr "EXIF lido em %d/%d fotos"
 
@@ -266,14 +285,17 @@ msgid "Oldest"
 msgstr "Mais antigo"
 
 #: dupeguru/core/results.py:143
+#, python-format
 msgid "%d / %d (%s / %s) duplicates marked."
 msgstr "%d / %d (%s / %s) duplicatas marcadas."
 
 #: dupeguru/core/results.py:150
+#, python-format
 msgid " filter: %s"
 msgstr " filtro: %s"
 
 #: dupeguru/core/scanner.py:111
+#, python-format
 msgid "Read metadata of %d/%d files"
 msgstr "Metadados lidos em %d/%d arquivos"
 

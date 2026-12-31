@@ -88,24 +88,29 @@ msgid "All marked files were successfully sent to Trash."
 msgstr "Все отмеченные файлы были успешно отправлены в Корзину."
 
 #: dupeguru/core/app.py:450
+#, python-brace-format
 msgid "Could not load file: {}"
 msgstr "Не удалось загрузить файл: {}"
 
 #: dupeguru/core/app.py:507
+#, python-brace-format
 msgid "'{}' already is in the list."
 msgstr "'{}' уже присутствует в списке."
 
 #: dupeguru/core/app.py:510
+#, python-brace-format
 msgid ""
 "'{}' could not be read. It might be on a disconnected network share, or you "
 "might not have the permission to access it."
 msgstr ""
 
 #: dupeguru/core/app.py:516
+#, python-brace-format
 msgid "'{}' does not exist."
 msgstr "'{}' не существует."
 
 #: dupeguru/core/app.py:524
+#, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
@@ -126,6 +131,7 @@ msgid "Select a destination for your exported CSV"
 msgstr "Выберите назначение для экспортируемого CSV"
 
 #: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "Не удалось записать в файл: {}"
 
@@ -134,14 +140,17 @@ msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "Вы не создали пользовательскую команду. Задайте её в настройках."
 
 #: dupeguru/core/app.py:687
+#, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "Вы собираетесь удалить %d файлов из результата поиска. Продолжить?"
 
 #: dupeguru/core/app.py:872
+#, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{} групп дубликатов было изменено при обновлении приоритета."
 
@@ -154,22 +163,27 @@ msgid "Collecting files to scan"
 msgstr "Сбор файлов для сканирования"
 
 #: dupeguru/core/app.py:989
+#, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d отменено)"
 
 #: dupeguru/core/directories.py:263
+#, python-brace-format
 msgid "Collected {} files to scan"
 msgstr "Собрано {} файлов для сканирования"
 
 #: dupeguru/core/directories.py:279
+#, python-brace-format
 msgid "Collected {} folders to scan"
 msgstr "Собрано {} каталогов для сканирования"
 
 #: dupeguru/core/engine.py:24
+#, python-format
 msgid "%d matches found from %d groups"
 msgstr "%d совпадений найдено из %d групп"
 
 #: dupeguru/core/gui/deletion_options.py:71
+#, python-brace-format
 msgid "You are sending {} file(s) to the Trash."
 msgstr "Вы перемещаете {} файлов в Корзину."
 
@@ -178,6 +192,7 @@ msgid "Regular Expressions"
 msgstr "Регулярные выражения"
 
 #: dupeguru/core/gui/ignore_list_dialog.py:25
+#, python-format
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr ""
 "Вы действительно хотите удалить все элементы %d из списка игнорирования?"
@@ -204,10 +219,12 @@ msgid "Contents"
 msgstr "Содержание"
 
 #: dupeguru/core/pe/matchblock.py:62
+#, python-format
 msgid "Analyzed %d/%d pictures"
 msgstr "Проанализировано %d из %d изображений"
 
 #: dupeguru/core/pe/matchblock.py:185
+#, python-format
 msgid "Performed %d/%d chunk matches"
 msgstr "Проверено %d/%d совпадений"
 
@@ -216,10 +233,12 @@ msgid "Preparing for matching"
 msgstr "Подготовка для сравнения"
 
 #: dupeguru/core/pe/matchblock.py:251
+#, python-format
 msgid "Verified %d/%d matches"
 msgstr "Проверено %d/%d совпадений"
 
 #: dupeguru/core/pe/matchexif.py:18
+#, python-format
 msgid "Read EXIF of %d/%d pictures"
 msgstr "Прочитана EXIF-информация %d/%d фотографий"
 
@@ -272,14 +291,17 @@ msgid "Oldest"
 msgstr "Старейший"
 
 #: dupeguru/core/results.py:143
+#, python-format
 msgid "%d / %d (%s / %s) duplicates marked."
 msgstr "%d / %d (%s / %s) дубликатов отмечено."
 
 #: dupeguru/core/results.py:150
+#, python-format
 msgid " filter: %s"
 msgstr " фильтр: %s"
 
 #: dupeguru/core/scanner.py:111
+#, python-format
 msgid "Read metadata of %d/%d files"
 msgstr "Прочитаны метаданные %d/%d файлов"
 

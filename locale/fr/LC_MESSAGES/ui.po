@@ -51,6 +51,7 @@ msgid "Picture cache cleared."
 msgstr "La cache des analyses précédentes a été vidée."
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "Fichier {} (*.{})"
 
@@ -495,6 +496,7 @@ msgid "Reset to Defaults"
 msgstr "Réinitialiser"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} résultats"
 
@@ -1057,6 +1059,7 @@ msgstr ""
 "optimisation"
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr "Les logs se trouvent dans : <a href=\"{}\">{}</a>"
 
@@ -1065,10 +1068,12 @@ msgid "Debug"
 msgstr "Débogage"
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "A propos de {}"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "Version {}"
 
@@ -1085,6 +1090,7 @@ msgid "No update available."
 msgstr "Pas de mise à jour disponible."
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
 msgstr ""
 "Une nouvelle version ({}) est disponible, téléchargez-la <a href=\"{}\">ici</"
@@ -1257,10 +1263,10 @@ msgid ""
 "compared to the file name only.</li>\n"
 "<li>2. Regular expressions with at least one path separator in them will be "
 "compared to the full path to the file.</li><br>Example: if you want to "
-"filter out .PNG files from the \"My Pictures\" directory only:"
-"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular "
-"expression with the \"test string\" button after pasting a fake path in the "
-"test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least "
 "one highlight, the path or filename tested will be ignored during scans."
 "<br><br>Directories and files starting with a period '.' are filtered out by "

@@ -83,24 +83,29 @@ msgid "All marked files were successfully sent to Trash."
 msgstr "チェックを入れたファイルをすべてごみ箱に移動しました。"
 
 #: dupeguru/core/app.py:450
+#, python-brace-format
 msgid "Could not load file: {}"
 msgstr "ファイルを読み込めませんでした：{}"
 
 #: dupeguru/core/app.py:507
+#, python-brace-format
 msgid "'{}' already is in the list."
 msgstr "「{}」既にリストに含まれています。"
 
 #: dupeguru/core/app.py:510
+#, python-brace-format
 msgid ""
 "'{}' could not be read. It might be on a disconnected network share, or you "
 "might not have the permission to access it."
 msgstr ""
 
 #: dupeguru/core/app.py:516
+#, python-brace-format
 msgid "'{}' does not exist."
 msgstr "'{}' 存在しません。"
 
 #: dupeguru/core/app.py:524
+#, python-format
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
@@ -120,6 +125,7 @@ msgid "Select a destination for your exported CSV"
 msgstr "エクスポートしたCSVの宛先を選択します。"
 
 #: dupeguru/core/app.py:652 dupeguru/core/app.py:900 dupeguru/core/app.py:910
+#, python-brace-format
 msgid "Couldn't write to file: {}"
 msgstr "ファイルに書き込めませんでした：{}"
 
@@ -128,14 +134,17 @@ msgid "You have no custom command set up. Set it up in your preferences."
 msgstr "カスタムコマンドは設定されていません。 お好みで設定してください。"
 
 #: dupeguru/core/app.py:687
+#, python-brace-format
 msgid "Could not run custom command: {}"
 msgstr ""
 
 #: dupeguru/core/app.py:824 dupeguru/core/app.py:836
+#, python-format
 msgid "You are about to remove %d files from results. Continue?"
 msgstr "結果から%d個のファイルを削除しようとしています。 継続する？"
 
 #: dupeguru/core/app.py:872
+#, python-brace-format
 msgid "{} duplicate groups were changed by the re-prioritization."
 msgstr "{}重複するグループは、再優先順位付けによって変更されました。"
 
@@ -148,22 +157,27 @@ msgid "Collecting files to scan"
 msgstr "スキャンするファイルを収集しています"
 
 #: dupeguru/core/app.py:989
+#, python-format
 msgid "%s (%d discarded)"
 msgstr "%s (%d 廃棄)"
 
 #: dupeguru/core/directories.py:263
+#, python-brace-format
 msgid "Collected {} files to scan"
 msgstr ""
 
 #: dupeguru/core/directories.py:279
+#, python-brace-format
 msgid "Collected {} folders to scan"
 msgstr ""
 
 #: dupeguru/core/engine.py:24
+#, python-format
 msgid "%d matches found from %d groups"
 msgstr ""
 
 #: dupeguru/core/gui/deletion_options.py:71
+#, python-brace-format
 msgid "You are sending {} file(s) to the Trash."
 msgstr "{}個のファイルをゴミ箱に送信しています"
 
@@ -172,6 +186,7 @@ msgid "Regular Expressions"
 msgstr "正規表現"
 
 #: dupeguru/core/gui/ignore_list_dialog.py:25
+#, python-format
 msgid "Do you really want to remove all %d items from the ignore list?"
 msgstr "本当に除外リストから%d個の項目を削除しますか？"
 
@@ -197,10 +212,12 @@ msgid "Contents"
 msgstr "内容"
 
 #: dupeguru/core/pe/matchblock.py:62
+#, python-format
 msgid "Analyzed %d/%d pictures"
 msgstr "%d/%d 枚の写真を分析しました"
 
 #: dupeguru/core/pe/matchblock.py:185
+#, python-format
 msgid "Performed %d/%d chunk matches"
 msgstr "チャンクマッチを%d/%d回実行しました"
 
@@ -209,10 +226,12 @@ msgid "Preparing for matching"
 msgstr "マッチングの準備"
 
 #: dupeguru/core/pe/matchblock.py:251
+#, python-format
 msgid "Verified %d/%d matches"
 msgstr "%d/%d件の一致を確認"
 
 #: dupeguru/core/pe/matchexif.py:18
+#, python-format
 msgid "Read EXIF of %d/%d pictures"
 msgstr "%d/%d枚の写真のEXIFを読みました"
 
@@ -265,14 +284,17 @@ msgid "Oldest"
 msgstr "最古"
 
 #: dupeguru/core/results.py:143
+#, python-format
 msgid "%d / %d (%s / %s) duplicates marked."
 msgstr "%d / %d (%s / %s)マークされた重複。"
 
 #: dupeguru/core/results.py:150
+#, python-format
 msgid " filter: %s"
 msgstr "フィルタ: %s"
 
 #: dupeguru/core/scanner.py:111
+#, python-format
 msgid "Read metadata of %d/%d files"
 msgstr "%d/%dファイルのメタデータを読み取った"
 

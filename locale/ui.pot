@@ -43,6 +43,7 @@ msgid "Picture cache cleared."
 msgstr ""
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr ""
 
@@ -340,6 +341,7 @@ msgid "Recreate absolute path"
 msgstr ""
 
 #: qt/preferences_dialog.py:99
+#, placeholders:%d:%r
 msgid "Custom Command (arguments: %d for dupe, %r for ref):"
 msgstr ""
 
@@ -475,6 +477,7 @@ msgid "Reset to Defaults"
 msgstr ""
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr ""
 
@@ -539,6 +542,7 @@ msgid "Copy"
 msgstr ""
 
 #: cocoa/en.lproj/Localizable.strings:0
+#, placeholders:%d:%r
 msgid "Custom command (arguments: %d for dupe, %r for ref):"
 msgstr ""
 
@@ -763,6 +767,7 @@ msgid "Type a file system path or filename here..."
 msgstr ""
 
 #: qt\exclude_list_dialog.py:152
+#, safe-html
 msgid ""
 "These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happen to match one of the regular expressions.<br>For each file collected two tests are perfomed on each of them to determine whether or not to filter them out:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
 "<li>2. Regular expressions with no path separator in them will be compared to the full path to the file.</li><br>\n"
@@ -875,6 +880,7 @@ msgid "Show tab bar"
 msgstr ""
 
 #: qt\exclude_list_dialog.py:152
+#, safe-html
 msgid ""
 "These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
 "<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>\n"
@@ -955,6 +961,7 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr ""
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format, safe-html
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr ""
 
@@ -963,10 +970,12 @@ msgid "Debug"
 msgstr ""
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr ""
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr ""
 
@@ -983,6 +992,7 @@ msgid "No update available."
 msgstr ""
 
 #: qt\about_box.py:71
+#, python-brace-format, safe-html
 msgid "New version {} available, download <a href=\"{}\">here</a>."
 msgstr ""
 
@@ -1116,6 +1126,7 @@ msgid "Are you sure you want to cancel? All progress will be lost."
 msgstr ""
 
 #: qt\exclude_list_dialog.py:161
+#, safe-html
 msgid ""
 "These (case sensitive) python regular expressions will filter out files during scans.<br>Directores will also have their <strong>default state</strong> set to Excluded in the Directories tab if their name happens to match one of the selected regular expressions.<br>For each file collected, two tests are performed to determine whether or not to completely ignore it:<br><li>1. Regular expressions with no path separator in them will be compared to the file name only.</li>\n"
 "<li>2. Regular expressions with at least one path separator in them will be compared to the full path to the file.</li><br>Example: if you want to filter out .PNG files from the \"My Pictures\" directory only:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression with the \"test string\" button after pasting a fake path in the test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"

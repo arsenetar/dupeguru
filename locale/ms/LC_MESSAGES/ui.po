@@ -52,6 +52,7 @@ msgid "Picture cache cleared."
 msgstr "Cache gambar dikosongkan."
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "{} fail (*.{})"
 
@@ -499,6 +500,7 @@ msgid "Reset to Defaults"
 msgstr "Tetap Semula ke Lalai"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} Keputusan"
 
@@ -972,8 +974,8 @@ msgstr ""
 "Contoh: jika anda ingin tapis keluar fail .PNG dari direktori \"My "
 "Pictures\" sahaja:<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>Anda "
 "boleh cuba ungkapan nalar dengan butang \"cuba rentetan\" selepas menampal "
-"laluan palsi dalam medan percubaan:<br><code>C:\\\\User\\My "
-"Pictures\\test.png</code><br><br>\n"
+"laluan palsi dalam medan percubaan:<br><code>C:\\\\User\\My Pictures\\test."
+"png</code><br><br>\n"
 "Ungkapan nalar yang terpadan akan ditonjolkan.<br>Sekiranya ada sekurang-"
 "kurangnya satu tonjolan, laluan atau nama fail yang dicuba akan diabaikan "
 "ketika imbasan.<br><br>Direktori dan fail yang bermula dengan tanda titik "
@@ -1056,6 +1058,7 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr "Membukah operasi imbasan dan simpan log untuk pengoptimuman."
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr "Log terletak di: <a href=\"{}\">{}</a>"
 
@@ -1064,10 +1067,12 @@ msgid "Debug"
 msgstr "Nyahpepijat"
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "Mengenai {}"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "Versi {}"
 
@@ -1084,6 +1089,7 @@ msgid "No update available."
 msgstr "Tiada kemas kini tersedia."
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
 msgstr "Versi baharu {} tersedia, muat turun <a href=\"{}\">di sini</a>."
 
@@ -1248,10 +1254,10 @@ msgid ""
 "compared to the file name only.</li>\n"
 "<li>2. Regular expressions with at least one path separator in them will be "
 "compared to the full path to the file.</li><br>Example: if you want to "
-"filter out .PNG files from the \"My Pictures\" directory only:"
-"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular "
-"expression with the \"test string\" button after pasting a fake path in the "
-"test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least "
 "one highlight, the path or filename tested will be ignored during scans."
 "<br><br>Directories and files starting with a period '.' are filtered out by "

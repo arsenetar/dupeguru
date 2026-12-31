@@ -51,6 +51,7 @@ msgid "Picture cache cleared."
 msgstr "사진 캐시가 삭제되었습니다."
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "{} 파일 (*.{})"
 
@@ -490,6 +491,7 @@ msgid "Reset to Defaults"
 msgstr "기본값으로 재설정"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} 결과"
 
@@ -1032,6 +1034,7 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr "최적화를 위해 스캔 프로파일 작업과 로그를 저장합니다."
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
 msgstr "로그 저장 경로: <a href=\"{}\">{}</a>"
 
@@ -1040,10 +1043,12 @@ msgid "Debug"
 msgstr "디버그"
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "{} 에 대한정보"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "버전 {}"
 
@@ -1060,6 +1065,7 @@ msgid "No update available."
 msgstr "새 업데이트가 없습니다."
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
 msgstr "새 버전 {}이 있습니다. 다운로드: <a href=\"{}\">링크</a>"
 
@@ -1221,10 +1227,10 @@ msgid ""
 "compared to the file name only.</li>\n"
 "<li>2. Regular expressions with at least one path separator in them will be "
 "compared to the full path to the file.</li><br>Example: if you want to "
-"filter out .PNG files from the \"My Pictures\" directory only:"
-"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular "
-"expression with the \"test string\" button after pasting a fake path in the "
-"test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least "
 "one highlight, the path or filename tested will be ignored during scans."
 "<br><br>Directories and files starting with a period '.' are filtered out by "

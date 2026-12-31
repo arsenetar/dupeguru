@@ -1,8 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2013-2016 Virgil Dupras
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+
+import ast
 import os
 import os.path as op
 import shutil
+import subprocess
 import tempfile
-from typing import Any, List
+from collections import defaultdict
+from collections.abc import Callable, Iterable
+from pathlib import Path
+from typing import List
 
 import polib
 
@@ -19,25 +28,60 @@ def files_with_ext(folder: str, ext: str) -> List[str]:
     return [op.join(folder, fn) for fn in os.listdir(folder) if fn.endswith(ext)]
 
 
-def generate_pot(folders: List[str], outpath: str, keywords: Any, merge: bool = False) -> None:
-    if merge and not op.exists(outpath):
-        merge = False
-    if merge:
-        _, genpath = tempfile.mkstemp()
-    else:
-        genpath = outpath
+def _python_format_flags(pyfiles: Iterable[str], keywords: Iterable[str]) -> dict[str, set[str]]:
+    def mark(node: ast.expr, flag: str) -> None:
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in keywords
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ):
+            flags[node.args[0].value].add(flag)
+
+    flags: dict[str, set[str]] = defaultdict(set)
+    for filename in pyfiles:
+        for node in ast.walk(ast.parse(Path(filename).read_bytes(), filename)):
+            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod):
+                mark(node.left, "python-format")
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                if node.func.attr == "format":
+                    mark(node.func.value, "python-brace-format")
+                elif node.func.attr == "iter_with_progress" and len(node.args) > 1:
+                    mark(node.args[1], "python-format")
+    return flags
+
+
+def generate_pot(
+    folders: List[str],
+    outpath: str | Path,
+    keywords: List[str],
+    merge: bool = False,
+    extra_flags: Callable[[str], Iterable[str]] | None = None,
+) -> None:
     pyfiles = []
     for folder in folders:
         for root, _dirs, filenames in os.walk(folder):
             keep = [fn for fn in filenames if fn.endswith(".py")]
             pyfiles += [op.join(root, fn) for fn in keep]
-    pygettext.main(pyfiles, outpath=genpath, keywords=keywords)
-    if merge:
-        merge_po_and_preserve(genpath, outpath)
-        try:
-            os.remove(genpath)
-        except Exception:
-            print("Exception while removing temporary folder %s\n", genpath)
+    if merge and op.exists(outpath):
+        with tempfile.TemporaryDirectory() as workdir:
+            genpath = op.join(workdir, "messages.pot")
+            pygettext.main(pyfiles, outpath=genpath, keywords=keywords)
+            merge_po_and_preserve(genpath, str(outpath))
+    else:
+        pygettext.main(pyfiles, outpath=outpath, keywords=keywords)
+
+    formatting = _python_format_flags(pyfiles, keywords)
+    catalog = polib.pofile(str(outpath))
+    for entry in catalog:
+        added = sorted(set(formatting.get(entry.msgid, ())).union(extra_flags(entry.msgid) if extra_flags else ()))
+        flags = [
+            flag for flag in entry.flags if flag not in {"python-format", "python-brace-format"} and flag not in added
+        ]
+        entry.flags = flags + added
+    catalog.save()
 
 
 def compile_all_po(base_folder: str) -> None:
@@ -62,16 +106,17 @@ def merge_locale_dir(target: str, mergeinto: str) -> None:
 
 
 def merge_pots_into_pos(folder: str) -> None:
-    # We're going to take all pot files in `folder` and for each lang, merge it with the po file
-    # with the same name.
-    potfiles = files_with_ext(folder, ".pot")
-    for potfile in potfiles:
-        refpot = polib.pofile(potfile)
-        refname = op.splitext(op.basename(potfile))[0]
-        for lang in get_langs(folder):
-            po = polib.pofile(op.join(folder, lang, LC_MESSAGES, refname + ".po"))
-            po.merge(refpot)
-            po.save()
+    for tool in ("msgmerge", "msgattrib"):
+        if shutil.which(tool) is None:
+            raise SystemExit(f"{tool} is required to merge catalogs. Install GNU gettext and try again.")
+    for pot in sorted(Path(folder).glob("*.pot")):
+        for po in sorted(Path(folder).glob(f"*/{LC_MESSAGES}/{pot.stem}.po")):
+            merged = subprocess.check_output(["msgmerge", "--quiet", "--previous", "--output-file", "-", po, pot])
+            cleaned = subprocess.run(
+                ["msgattrib", "--no-obsolete", "-"], input=merged, stdout=subprocess.PIPE, check=True
+            ).stdout
+            if cleaned != po.read_bytes():
+                po.write_bytes(cleaned)
 
 
 def merge_po_and_preserve(source: str, dest: str) -> None:
@@ -87,15 +132,7 @@ def merge_po_and_preserve(source: str, dest: str) -> None:
 
 
 def normalize_all_pos(base_folder: str) -> None:
-    """Normalize the format of .po files in base_folder.
-
-    When getting POs from external sources, such as Transifex, we end up with spurious diffs because
-    of a difference in the way line wrapping is handled. It wouldn't be a big deal if it happened
-    once, but these spurious diffs keep overwriting each other, and it's annoying.
-
-    Our PO files will keep polib's format. Call this function to ensure that freshly pulled POs
-    are of the right format before committing them.
-    """
+    """Rewrite PO files in polib's format."""
     langs = get_langs(base_folder)
     for lang in langs:
         pofolder = op.join(base_folder, lang, LC_MESSAGES)

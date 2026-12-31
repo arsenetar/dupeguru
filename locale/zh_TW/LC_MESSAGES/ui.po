@@ -53,6 +53,7 @@ msgid "Picture cache cleared."
 msgstr "圖片快取已清空。"
 
 #: qt/app.py:251
+#, python-brace-format
 msgid "{} file (*.{})"
 msgstr "{} 檔案 (*.{})"
 
@@ -491,6 +492,7 @@ msgid "Reset to Defaults"
 msgstr "重置為預設值"
 
 #: qt/result_window.py:185
+#, python-brace-format
 msgid "{} Results"
 msgstr "{} 個結果"
 
@@ -803,10 +805,10 @@ msgstr ""
 "態。<br>每一個被採集的檔案都會被進行兩種不同的測試來決定它是否會被排除掉："
 "<br><li>1. 沒有路徑分隔符的正規表示式只會和檔名作比較。</li>\n"
 "<li>2. 有路徑分隔符的正規表示式，會和檔案的完整路徑作比較。</li><br>\n"
-"如：假如您想要僅從“我的圖片”目錄排除掉 .PNG 檔案的話："
-"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>您可以使用測試字串功能來"
-"測試正規表示式，只需要在其中貼上一個假的路徑：<br><code>C:\\\\User\\My "
-"Pictures\\test.png</code><br><br>\n"
+"如：假如您想要僅從“我的圖片”目錄排除掉 .PNG 檔案的話：<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>您可以使用測試字串功能來測試正規表示"
+"式，只需要在其中貼上一個假的路徑：<br><code>C:\\\\User\\My Pictures\\test."
+"png</code><br><br>\n"
 "匹配的正規表示式會被高亮。<br>假如至少有一個高亮的話，在掃描中這個路徑將會被"
 "忽略。<br><br>以“.”開頭的目錄和檔案預設就會被忽略。<br><br>"
 
@@ -1025,18 +1027,21 @@ msgid "Profile the scan operation and save logs for optimization."
 msgstr "將掃描操作儲存為配置，並儲存日誌用於最佳化。"
 
 #: qt\preferences_dialog.py:246
+#, python-brace-format
 msgid "Logs located in: <a href=\"{}\">{}</a>"
-msgstr "日誌位於：<a href=\"{}\">{}"
+msgstr "日誌位於：<a href=\"{}\">{}</a>"
 
 #: qt\preferences_dialog.py:291
 msgid "Debug"
 msgstr "除錯"
 
 #: qt\about_box.py:31
+#, python-brace-format
 msgid "About {}"
 msgstr "關於 {}"
 
 #: qt\about_box.py:47
+#, python-brace-format
 msgid "Version {}"
 msgstr "版本 {}"
 
@@ -1053,8 +1058,9 @@ msgid "No update available."
 msgstr "沒有新版本。"
 
 #: qt\about_box.py:71
+#, python-brace-format
 msgid "New version {} available, download <a href=\"{}\">here</a>."
-msgstr "有新版本{}可用，在<a href=\"{}\">這裡</a>下載。"
+msgstr "有新版本{}可用，在 <a href=\"{}\">這裡</a> 下載。"
 
 #: qt\error_report_dialog.py:50
 msgid "Error Report"
@@ -1214,10 +1220,10 @@ msgid ""
 "compared to the file name only.</li>\n"
 "<li>2. Regular expressions with at least one path separator in them will be "
 "compared to the full path to the file.</li><br>Example: if you want to "
-"filter out .PNG files from the \"My Pictures\" directory only:"
-"<br><code>.*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular "
-"expression with the \"test string\" button after pasting a fake path in the "
-"test field:<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
+"filter out .PNG files from the \"My Pictures\" directory only:<br><code>."
+"*My\\sPictures\\\\.*\\.png</code><br><br>You can test the regular expression "
+"with the \"test string\" button after pasting a fake path in the test field:"
+"<br><code>C:\\\\User\\My Pictures\\test.png</code><br><br>\n"
 "Matching regular expressions will be highlighted.<br>If there is at least "
 "one highlight, the path or filename tested will be ignored during scans."
 "<br><br>Directories and files starting with a period '.' are filtered out by "
