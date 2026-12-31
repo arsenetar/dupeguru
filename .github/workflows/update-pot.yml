@@ -49,7 +49,7 @@ jobs:
           delete-branch: true
           add-paths: |
             locale/*.pot
-            help/locale
+            help/locale/dupeguru-help.pot
           commit-message: "chore(l10n): refresh translation catalogs"
           title: "chore(l10n): refresh translation catalogs"
-          body: Regenerated the application templates and Help catalogs from master.
+          body: Regenerated the application and Help translation templates from master.
