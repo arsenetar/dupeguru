@@ -10,7 +10,6 @@ section.
 
 Contents:
 
-::::{only} website
 ```{toctree}
 :caption: Links
 :hidden:
@@ -19,7 +18,6 @@ Download latest release <https://github.com/arsenetar/dupeguru/releases/latest>
 GitHub repository <https://github.com/arsenetar/dupeguru>
 Report an issue <https://github.com/arsenetar/dupeguru/issues>
 ```
-::::
 
 ```{toctree}
 :caption: User manual
