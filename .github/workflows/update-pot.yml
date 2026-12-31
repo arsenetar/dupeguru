@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Andrew Senetar and dupeGuru contributors
+
+name: Refresh translation catalogs
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "dupeguru/**"
+      - "help/en/**"
+      - "build.py"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-pot
+  cancel-in-progress: true
+
+jobs:
+  update-pot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          cache-dependency-glob: pylock.toml
+      - name: Install catalog tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gettext
+          uv --preview-features pylock pip install --no-build --system --python python -r pylock.toml
+      - name: Refresh catalogs
+        run: |
+          python build.py --updatepot
+          python build.py --updatedocpot
+      - name: Open or update catalog PR
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+        with:
+          branch: automation/update-pot
+          delete-branch: true
+          add-paths: |
+            locale/*.pot
+            help/locale/dupeguru-help.pot
+          commit-message: "chore(l10n): refresh translation catalogs"
+          title: "chore(l10n): refresh translation catalogs"
+          body: Regenerated the application and Help translation templates from master.
