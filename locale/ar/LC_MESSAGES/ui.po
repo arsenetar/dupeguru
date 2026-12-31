@@ -1002,79 +1002,79 @@ msgstr ""
 
 #: qt\preferences.py:24
 msgid "Czech"
-msgstr ""
+msgstr "التشيكية"
 
 #: qt\preferences.py:25
 msgid "German"
-msgstr ""
+msgstr "الألمانية"
 
 #: qt\preferences.py:26
 msgid "Greek"
-msgstr ""
+msgstr "اليونانية"
 
 #: qt\preferences.py:27
 msgid "English"
-msgstr ""
+msgstr "الإنجليزية"
 
 #: qt\preferences.py:28
 msgid "Spanish"
-msgstr ""
+msgstr "الإسبانية"
 
 #: qt\preferences.py:29
 msgid "French"
-msgstr ""
+msgstr "الفرنسية"
 
 #: qt\preferences.py:30
 msgid "Armenian"
-msgstr ""
+msgstr "الأرمنية"
 
 #: qt\preferences.py:31
 msgid "Italian"
-msgstr ""
+msgstr "الإيطالية"
 
 #: qt\preferences.py:32
 msgid "Japanese"
-msgstr ""
+msgstr "اليابانية"
 
 #: qt\preferences.py:33
 msgid "Korean"
-msgstr ""
+msgstr "الكورية"
 
 #: qt\preferences.py:34
 msgid "Malay"
-msgstr ""
+msgstr "الماليزية"
 
 #: qt\preferences.py:35
 msgid "Dutch"
-msgstr ""
+msgstr "الهولندية"
 
 #: qt\preferences.py:36
 msgid "Polish"
-msgstr ""
+msgstr "البولندية"
 
 #: qt\preferences.py:37
 msgid "Brazilian"
-msgstr ""
+msgstr "البرتغالية البرازيلية"
 
 #: qt\preferences.py:38
 msgid "Russian"
-msgstr ""
+msgstr "الروسية"
 
 #: qt\preferences.py:39
 msgid "Turkish"
-msgstr ""
+msgstr "التركية"
 
 #: qt\preferences.py:40
 msgid "Ukrainian"
-msgstr ""
+msgstr "الأوكرانية"
 
 #: qt\preferences.py:41
 msgid "Vietnamese"
-msgstr ""
+msgstr "الفيتنامية"
 
 #: qt\preferences.py:42
 msgid "Chinese (Simplified)"
-msgstr ""
+msgstr "الصينية المبسطة"
 
 #: qt\recent.py:54
 msgid "Clear List"

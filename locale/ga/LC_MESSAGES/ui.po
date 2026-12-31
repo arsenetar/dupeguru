@@ -1073,7 +1073,7 @@ msgstr "Brasaíleach"
 
 #: qt\preferences.py:38
 msgid "Russian"
-msgstr ""
+msgstr "Rúisis"
 
 #: qt\preferences.py:39
 msgid "Turkish"
@@ -1089,7 +1089,7 @@ msgstr "Vítneaimis"
 
 #: qt\preferences.py:42
 msgid "Chinese (Simplified)"
-msgstr ""
+msgstr "Sínis Shimplithe"
 
 #: qt\recent.py:54
 msgid "Clear List"
