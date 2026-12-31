@@ -569,16 +569,60 @@ msgid ""
 "process. When it's done, you'll be shown the {doc}`results`."
 msgstr ""
 
-#: ../en/index.md:24
+#: ../en/index.md:13
+msgid "Download latest release"
+msgstr ""
+
+#: ../en/index.md:13
+msgid "GitHub repository"
+msgstr ""
+
+#: ../en/index.md:13
+msgid "Report an issue"
+msgstr ""
+
+#: ../en/index.md:13
+msgid "Links"
+msgstr ""
+
+#: ../en/index.md:22
 msgid "User manual"
 msgstr ""
 
-#: ../en/index.md:38
+#: ../en/index.md:36
 msgid "Contributing"
 msgstr ""
 
-#: ../en/index.md:46
+#: ../en/index.md:44
 msgid "Developer reference"
+msgstr ""
+
+#: ../en/index.md:51
+msgid "English"
+msgstr ""
+
+#: ../en/index.md:51
+msgid "French"
+msgstr ""
+
+#: ../en/index.md:51
+msgid "German"
+msgstr ""
+
+#: ../en/index.md:51
+msgid "Armenian"
+msgstr ""
+
+#: ../en/index.md:51
+msgid "Russian"
+msgstr ""
+
+#: ../en/index.md:51
+msgid "Ukrainian"
+msgstr ""
+
+#: ../en/index.md:51
+msgid "Languages"
 msgstr ""
 
 #: ../en/index.md:1
@@ -586,37 +630,13 @@ msgid "dupeGuru help"
 msgstr ""
 
 #: ../en/index.md:3
-msgid "This help document is also available in these languages:"
-msgstr ""
-
-#: ../en/index.md:5
-msgid "[French](http://dupeguru.voltaicideas.net/help/fr)"
+msgid ""
+"dupeGuru is a cross-platform duplicate file finder for Windows, macOS, and "
+"Linux. Use Standard mode for general files, Music mode for audio, or Picture"
+" mode for similar images."
 msgstr ""
 
 #: ../en/index.md:6
-msgid "[German](http://dupeguru.voltaicideas.net/help/de)"
-msgstr ""
-
-#: ../en/index.md:7
-msgid "[Armenian](http://dupeguru.voltaicideas.net/help/hy)"
-msgstr ""
-
-#: ../en/index.md:8
-msgid "[Russian](http://dupeguru.voltaicideas.net/help/ru)"
-msgstr ""
-
-#: ../en/index.md:9
-msgid "[Ukrainian](http://dupeguru.voltaicideas.net/help/uk)"
-msgstr ""
-
-#: ../en/index.md:11
-msgid ""
-"dupeGuru is a tool to find duplicate files on your computer. It has three "
-"modes, Standard, Music and Picture, with each mode having its own scan types"
-" and little features."
-msgstr ""
-
-#: ../en/index.md:15
 msgid ""
 "Although dupeGuru can easily be used without documentation, reading this "
 "file will help you to master it. If you are looking for guidance for your "
@@ -624,25 +644,19 @@ msgid ""
 "<quick_start>` section."
 msgstr ""
 
-#: ../en/index.md:20
-msgid ""
-"It is a good idea to keep dupeGuru updated. You can download the latest "
-"version on its [homepage]."
-msgstr ""
-
-#: ../en/index.md:22
+#: ../en/index.md:11
 msgid "Contents:"
 msgstr ""
 
-#: ../en/index.md:53
+#: ../en/index.md:63
 msgid "Indices and tables"
 msgstr ""
 
-#: ../en/index.md:55
+#: ../en/index.md:65
 msgid "{ref}`genindex`"
 msgstr ""
 
-#: ../en/index.md:56
+#: ../en/index.md:66
 msgid "{ref}`search`"
 msgstr ""
 
