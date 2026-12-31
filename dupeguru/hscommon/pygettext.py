@@ -47,36 +47,14 @@ def usage(code, msg=""):
     sys.exit(code)
 
 
-escapes: list = []
-
-
-def make_escapes(pass_iso8859):
-    global escapes
-    if pass_iso8859:
-        # Allow iso-8859 characters to pass through so that e.g. 'msgid
-        # "H?he"' would result not result in 'msgid "H\366he"'.  Otherwise we
-        # escape any character outside the 32..126 range.
-        mod = 128
-    else:
-        mod = 256
-    for i in range(256):
-        if 32 <= (i % mod) <= 126:
-            escapes.append(chr(i))
-        else:
-            escapes.append("\\%03o" % i)
-    escapes[ord("\\")] = "\\\\"
-    escapes[ord("\t")] = "\\t"
-    escapes[ord("\r")] = "\\r"
-    escapes[ord("\n")] = "\\n"
-    escapes[ord('"')] = '\\"'
+_PO_ESCAPES = str.maketrans(
+    {i: "\\%03o" % i for i in (*range(32), 127)}
+    | {ord("\\"): "\\\\", ord("\t"): "\\t", ord("\r"): "\\r", ord("\n"): "\\n", ord('"'): '\\"'}
+)
 
 
 def escape(s):
-    global escapes
-    s = list(s)
-    for i in range(len(s)):
-        s[i] = escapes[ord(s[i])]
-    return EMPTYSTRING.join(s)
+    return s.translate(_PO_ESCAPES)
 
 
 def safe_eval(s):
@@ -311,7 +289,6 @@ def main(source_files, outpath, keywords=None):
         SOLARIS = 2
         # defaults
         extractall = 0  # FIXME: currently this option has no effect at all.
-        escape = 0
         keywords = []
         outfile = "messages.pot"
         writelocations = 1
@@ -327,9 +304,6 @@ def main(source_files, outpath, keywords=None):
     options.outfile = outpath
     if keywords:
         options.keywords = keywords
-
-    # calculate escapes
-    make_escapes(options.escape)
 
     # calculate all keywords
     options.keywords.extend(default_keywords)

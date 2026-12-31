@@ -935,3 +935,19 @@ msgstr "General"
 #: qt\preferences_dialog.py:286
 msgid "Display"
 msgstr "Display"
+
+#: dupeguru/qt/preferences.py:20
+msgid "Arabic"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:27
+msgid "Irish"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:33
+msgid "Norwegian Bokmål"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:42
+msgid "Chinese (Traditional)"
+msgstr ""

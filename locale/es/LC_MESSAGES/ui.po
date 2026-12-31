@@ -1189,3 +1189,19 @@ msgstr ""
 "<li>2. Las expresiones regulares que contengan al menos un separador de ruta se compararán con la ruta completa del archivo.</li><br>Ejemplo: si sólo desea filtrar los archivos .PNG del directorio «Mis imágenes»:<br><code>.*Mis\\simágenes\\\\.*\\.png</code><br><br>Puedes probar la expresión regular con el botón «probar cadena» después de pegar una ruta falsa en el campo de prueba\n"
 "<br><code>C:\\\\Usuario\\Mis imágenes\\prueba.png</code><br><br>\n"
 "Las expresiones regulares que coincidan se resaltarán.<br>Si hay al menos un resaltado, la ruta o nombre de archivo probado se ignorará durante los escaneos.<br><br>Los directorios y archivos que comienzan con un punto «.» se filtran por defecto.<br><br>"
+
+#: dupeguru/qt/preferences.py:20
+msgid "Arabic"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:27
+msgid "Irish"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:33
+msgid "Norwegian Bokmål"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:42
+msgid "Chinese (Traditional)"
+msgstr ""

@@ -3,9 +3,10 @@
 
 from pathlib import Path
 
+import polib
 import pytest
 
-from dupeguru.hscommon import trans
+from dupeguru.hscommon import loc, trans
 
 
 @pytest.mark.parametrize(
@@ -45,3 +46,14 @@ def test_shipped_catalogs_have_locale_mappings():
     shipped = {path.parent.parent.name for path in locales.glob("*/LC_MESSAGES/core.po")}
     assert shipped
     assert all(trans.get_locale_name(code) is not None for code in shipped)
+
+
+def test_generate_pot_preserves_unicode_msgids(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "labels.py").write_text('tr("Norwegian Bokmål")\ntr("繁體中文")\n', encoding="utf-8")
+    pot = tmp_path / "ui.pot"
+
+    loc.generate_pot([str(source)], pot, ["tr"])
+
+    assert {entry.msgid for entry in polib.pofile(str(pot))} == {"Norwegian Bokmål", "繁體中文"}

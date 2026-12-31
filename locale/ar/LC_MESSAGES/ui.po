@@ -1112,3 +1112,19 @@ msgstr ""
 #: qt\preferences_dialog.py:227
 msgid "Ignore difference in mtime when loading cached digests"
 msgstr ""
+
+#: dupeguru/qt/preferences.py:20
+msgid "Arabic"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:27
+msgid "Irish"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:33
+msgid "Norwegian Bokmål"
+msgstr ""
+
+#: dupeguru/qt/preferences.py:42
+msgid "Chinese (Traditional)"
+msgstr ""
