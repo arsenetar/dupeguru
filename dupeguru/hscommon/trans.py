@@ -1,10 +1,8 @@
 # Created By: Virgil Dupras
 # Created On: 2010-06-23
-# Copyright 2015 Hardcoded Software (http://www.hardcoded.net)
-#
-# This software is licensed under the "GPLv3" License as described in the "LICENSE" file,
-# which should be included with this package. The terms are also available at
-# http://www.gnu.org/licenses/gpl-3.0.html
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2015 Hardcoded Software
+# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
 # Doing i18n with GNU gettext for the core text gets complicated, so what I do is that I make the
 # GUI layer responsible for supplying a tr() function.
@@ -20,6 +18,31 @@ from dupeguru.hscommon.plat import ISLINUX
 _trfunc: Union[Callable[..., str], None] = None
 _trget: Union[Callable[[str], Callable[[str], str]], None] = None
 installed_lang = None
+_LANG2LOCALENAME = {
+    "ar": "ar_EG",
+    "cs": "cs_CZ",
+    "de": "de_DE",
+    "el": "el_GR",
+    "en": "en",
+    "es": "es_ES",
+    "fr": "fr_FR",
+    "ga": "ga_IE",
+    "hy": "hy_AM",
+    "it": "it_IT",
+    "ja": "ja_JP",
+    "ko": "ko_KR",
+    "ms": "ms_MY",
+    "nb": "nb_NO",
+    "nl": "nl_NL",
+    "pl": "pl_PL",
+    "pt_BR": "pt_BR",
+    "ru": "ru_RU",
+    "tr": "tr_TR",
+    "uk": "uk_UA",
+    "vi": "vi_VN",
+    "zh_CN": "zh_CN",
+    "zh_TW": "zh_TW",
+}
 
 
 def tr(s: str, context: Union[str, None] = None) -> str:
@@ -50,51 +73,45 @@ def set_tr(
         _trget = new_trget
 
 
+def normalize_language_code(lang: Union[str, None]) -> Union[str, None]:
+    return "pl" if lang == "pl_PL" else lang
+
+
+def resolve_language(lang: Union[str, None], system_locale: str) -> str:
+    if lang:
+        selected = normalize_language_code(lang)
+        return selected if selected is not None and selected in _LANG2LOCALENAME else "en"
+    if system_locale in _LANG2LOCALENAME:
+        return system_locale
+    base = system_locale.split("_", 1)[0]
+    return base if base in _LANG2LOCALENAME else "en"
+
+
 def get_locale_name(lang: str) -> Union[str, None]:
-    # Removed old conversion code as windows seems to support these
-    LANG2LOCALENAME = {
-        "cs": "cs_CZ",
-        "de": "de_DE",
-        "el": "el_GR",
-        "en": "en",
-        "es": "es_ES",
-        "fr": "fr_FR",
-        "hy": "hy_AM",
-        "it": "it_IT",
-        "ja": "ja_JP",
-        "ko": "ko_KR",
-        "ms": "ms_MY",
-        "nl": "nl_NL",
-        "pl_PL": "pl_PL",
-        "pt_BR": "pt_BR",
-        "ru": "ru_RU",
-        "tr": "tr_TR",
-        "uk": "uk_UA",
-        "vi": "vi_VN",
-        "zh_CN": "zh_CN",
-    }
-    if lang not in LANG2LOCALENAME:
-        return None
-    result = LANG2LOCALENAME[lang]
-    if ISLINUX:
+    result = _LANG2LOCALENAME.get(normalize_language_code(lang) or lang)
+    if result is not None and ISLINUX:
         result += ".UTF-8"
     return result
 
 
+def _resolve_qt_language(lang: Union[str, None]) -> str:
+    from PyQt5.QtCore import QLocale
+
+    system_locale = str(QLocale.system().name()) if not lang else ""
+    return resolve_language(lang, system_locale)
+
+
 # --- Qt
 def install_qt_trans(lang: Union[str, None] = None) -> None:
-    from PyQt5.QtCore import QCoreApplication, QLocale, QTranslator
+    from PyQt5.QtCore import QCoreApplication, QTranslator
 
-    if not lang:
-        lang = str(QLocale.system().name())[:2]
+    lang = _resolve_qt_language(lang)
     localename = get_locale_name(lang)
     if localename is not None:
         try:
             locale.setlocale(locale.LC_ALL, localename)
         except locale.Error:
             logging.warning("Couldn't set locale %s", localename)
-    else:
-        lang = "en"
     qtr1 = QTranslator(QCoreApplication.instance())
     qtr1.load(":/qt_%s" % lang)
     QCoreApplication.installTranslator(qtr1)
@@ -140,18 +157,15 @@ def install_gettext_trans_under_qt(base_folder: os.PathLike, lang: Union[str, No
     # So, we install the gettext locale, great, but we also should try to install qt_*.qm if
     # available so that strings that are inside Qt itself over which I have no control are in the
     # right language.
-    from PyQt5.QtCore import QCoreApplication, QLibraryInfo, QLocale, QTranslator
+    from PyQt5.QtCore import QCoreApplication, QLibraryInfo, QTranslator
 
-    if not lang:
-        lang = str(QLocale.system().name())[:2]
+    lang = _resolve_qt_language(lang)
     localename = get_locale_name(lang)
-    if localename is None:
-        lang = "en"
-        localename = get_locale_name(lang)
-    try:
-        locale.setlocale(locale.LC_ALL, localename)
-    except locale.Error:
-        logging.warning("Couldn't set locale %s", localename)
+    if localename is not None:
+        try:
+            locale.setlocale(locale.LC_ALL, localename)
+        except locale.Error:
+            logging.warning("Couldn't set locale %s", localename)
     qmname = "qt_%s" % lang
     if ISLINUX:
         # Under linux, a full Qt installation is already available in the system, we didn't bundle
