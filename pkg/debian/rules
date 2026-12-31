@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 
 export NO_VENV = yes
-export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
 export PYBUILD_NAME = dupeguru
 export PYBUILD_SYSTEM = pyproject
 export PYBUILD_INSTALL_DIR = /usr/lib/dupeguru
