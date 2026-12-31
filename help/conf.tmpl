@@ -13,6 +13,7 @@
 
 import sys, os
 import re
+from sphinx import addnodes
 
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
@@ -32,10 +33,18 @@ def set_website_locale_baseurl(app, config):
     if config.language != 'en':
         config.html_baseurl += 'help/%s/' % config.language
 
+def exclude_website_navigation(app, doctree):
+    for conditional in doctree.findall(addnodes.only):
+        if conditional['expr'] == 'website':
+            for toctree in list(conditional.findall(addnodes.toctree)):
+                toctree.parent.remove(toctree)
+
 def setup(app):
     app.connect('autodoc-process-signature', fix_nulljob_in_sig)
     if app.tags.has('website'):
         app.connect('config-inited', set_website_locale_baseurl)
+    else:
+        app.connect('doctree-read', exclude_website_navigation, priority=400)
 
 autodoc_member_order = 'groupwise'
 autodoc_mock_imports = ["dupeguru.core.pe._block", "dupeguru.core.pe._cache", "dupeguru.qt.pe._block"]
@@ -147,12 +156,12 @@ if tags.has('website'):
 
 # The name of an image file (relative to this directory) to place at the top
 # of the sidebar.
-#html_logo = None
+html_logo = '../../images/dgse_logo_128.png'
 
 # The name of an image file (within the static path) to use as favicon of the
 # docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32
 # pixels large.
-#html_favicon = None
+html_favicon = '../../images/dgse_logo.ico'
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
