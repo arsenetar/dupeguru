@@ -87,11 +87,12 @@ msgid "'{}' does not exist."
 msgstr "'{}' finnes ikke."
 
 #: core\app.py:392
+#, fuzzy
 msgid ""
 "All selected %d matches are going to be ignored in all subsequent scans. "
 "Continue?"
 msgstr ""
-"Alle valgte 1%d matcher vil bli ignorert i alle senere skanninger. "
+"Alle valgte %d matcher vil bli ignorert i alle senere skanninger. "
 "Fortsette?"
 
 #: core\app.py:469
@@ -116,8 +117,9 @@ msgstr ""
 "Du har ingen egendefinert kommando satt. Konfigurer det i innstillingene."
 
 #: core\app.py:701 core\app.py:713
+#, fuzzy
 msgid "You are about to remove %d files from results. Continue?"
-msgstr "Du er i ferd med å fjerne 1%d filer fra resultatene. Fortsette?"
+msgstr "Du er i ferd med å fjerne %d filer fra resultatene. Fortsette?"
 
 #: core\app.py:749
 msgid "{} duplicate groups were changed by the re-prioritization."
@@ -132,8 +134,9 @@ msgid "Collecting files to scan"
 msgstr "Samler inn filer til skanning"
 
 #: core\app.py:863
+#, fuzzy
 msgid "%s (%d discarded)"
-msgstr "1%s (2%d forkastet)"
+msgstr "%s (%d forkastet)"
 
 #: core\directories.py:191
 msgid "Collected {} files to scan"
@@ -144,8 +147,9 @@ msgid "Collected {} folders to scan"
 msgstr "Samlet {} mapper til skanning"
 
 #: core\engine.py:27
+#, fuzzy
 msgid "%d matches found from %d groups"
-msgstr "1%d matcher funnet fra 1%d grupper"
+msgstr "%d matcher funnet fra %d grupper"
 
 #: core\gui\deletion_options.py:71
 msgid "You are sending {} file(s) to the Trash."
@@ -156,8 +160,9 @@ msgid "Regular Expressions"
 msgstr ""
 
 #: core\gui\ignore_list_dialog.py:25
+#, fuzzy
 msgid "Do you really want to remove all %d items from the ignore list?"
-msgstr "Vil du virkelig fjerne alle 1%d elementer fra ignoreringslisten?"
+msgstr "Vil du virkelig fjerne alle %d elementer fra ignoreringslisten?"
 
 #: core\me\scanner.py:20 core\se\scanner.py:16
 msgid "Filename"
@@ -180,8 +185,9 @@ msgid "Contents"
 msgstr "Innhold"
 
 #: core\pe\matchblock.py:66
+#, fuzzy
 msgid "Analyzed %d/%d pictures"
-msgstr "Analysert 1%d/1%d bilder"
+msgstr "Analysert %d/%d bilder"
 
 #: core\pe\matchblock.py:183
 msgid "Performed %d/%d chunk matches"
@@ -192,12 +198,14 @@ msgid "Preparing for matching"
 msgstr "Forbereder til matching"
 
 #: core\pe\matchblock.py:240
+#, fuzzy
 msgid "Verified %d/%d matches"
-msgstr "Verifisert 1%d/1%d matcher"
+msgstr "Verifisert %d/%d matcher"
 
 #: core\pe\matchexif.py:19
+#, fuzzy
 msgid "Read EXIF of %d/%d pictures"
-msgstr "Lest EXIF fra 1%d/1%d bilder"
+msgstr "Lest EXIF fra %d/%d bilder"
 
 #: core\pe\scanner.py:23
 msgid "EXIF Timestamp"
@@ -240,16 +248,19 @@ msgid "Oldest"
 msgstr "Eldst"
 
 #: core\results.py:135
+#, fuzzy
 msgid "%d / %d (%s / %s) duplicates marked."
-msgstr "1%d/1%d (2%s/2%s) duplikater markert."
+msgstr "%d/%d (%s/%s) duplikater markert."
 
 #: core\results.py:142
+#, fuzzy
 msgid " filter: %s"
-msgstr "filter: 1%s"
+msgstr "filter: %s"
 
 #: core\scanner.py:114
+#, fuzzy
 msgid "Read metadata of %d/%d files"
-msgstr "Les metadata fra 1%d/1%d filer"
+msgstr "Les metadata fra %d/%d filer"
 
 #: core\scanner.py:152
 msgid "Almost done! Fiddling with results..."
