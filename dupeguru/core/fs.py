@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2009 Virgil Dupras
 # SPDX-FileCopyrightText: 2015 Hardcoded Software
-# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+# SPDX-FileCopyrightText: 2019-2027 Andrew Senetar and dupeGuru contributors
 
 # This is a fork from hsfs. The reason for this fork is that hsfs has been designed for musicGuru
 # and was re-used for dupeGuru. The problem is that hsfs is way over-engineered for dupeGuru,
@@ -97,8 +97,8 @@ class OperationError(FSError):
 
 
 class FilesDB:
-    schema_version = 1
-    schema_version_description = "Changed from md5 to xxhash if available."
+    schema_version = 2
+    schema_version_description = "Dropped digests that older versions could leave stale."
 
     create_table_query = """CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER,
         entry_dt DATETIME, digest BLOB, digest_partial BLOB, digest_samples BLOB)"""
