@@ -32,7 +32,7 @@ classifiers = [
     "Topic :: Desktop Environment :: File Managers",
 ]
 dependencies = [
-    "Send2Trash>=2.2.0,<2.3.0",
+    "Send2Trash>=2.3.0,<2.4.0",
     "mutagen>=1.46.0,<2.0.0",
     "distro>=1.8.0,<2.0.0",
     "PyQt5 >=5.15.0,<6.0; sys_platform != 'linux'",
