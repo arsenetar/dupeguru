@@ -1,7 +1,6 @@
 PYTHON ?= python3
 UV ?= uv
 PYTHON_VERSION_MINOR := $(shell ${PYTHON} -c "import sys; print(sys.version_info.minor)")
-PYRCC5 ?= pyrcc5
 REQ_MINOR_VERSION = 11
 PREFIX ?= /usr/local
 
@@ -61,8 +60,8 @@ ifndef NO_VENV
 	@${PYTHON} -m venv -h > /dev/null || \
 		echo "Creation of our virtualenv failed. If you're on Ubuntu, you probably need python3-venv."
 endif
-	@${PYTHON} -c 'import PyQt5' >/dev/null 2>&1 || \
-		{ echo "PyQt 5.4+ required. Install it and try again. Aborting"; exit 1; }
+	@${PYTHON} -c 'import PyQt6' >/dev/null 2>&1 || \
+		{ echo "PyQt6 required. Install it and try again. Aborting"; exit 1; }
 
 env: | reqs
 ifndef NO_VENV
@@ -79,7 +78,7 @@ build/help: | env
 	$(VENV_PYTHON) build.py --doc
 
 dupeguru/qt/dg_rc.py: dupeguru/qt/dg.qrc
-	$(PYRCC5) dupeguru/qt/dg.qrc > dupeguru/qt/dg_rc.py
+	$(VENV_PYTHON) -c "from dupeguru.hscommon.build import build_qt_resources; build_qt_resources('dupeguru/qt/dg.qrc', 'dupeguru/qt/dg_rc.py')"
 
 i18n: $(mofiles)
 

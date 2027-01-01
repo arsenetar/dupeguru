@@ -9,13 +9,14 @@ Build-Depends: debhelper-compat (= 13),
                gettext,
                furo,
                pybuild-plugin-pyproject,
-               pyqt5-dev-tools,
+               qt6-base-dev-tools,
                python3-all-dev (>= 3.11~),
                python3-distro,
                python3-mutagen,
                python3-myst-parser,
+               python3-pil,
                python3-polib,
-               python3-pyqt5,
+               python3-pyqt6,
                python3-pytest <!nocheck>,
                python3-semantic-version,
                python3-send2trash,
@@ -30,7 +31,7 @@ Vcs-Git: https://github.com/arsenetar/dupeguru.git
 
 Package: dupeguru
 Architecture: any
-Depends: ${python3:Depends}, ${shlibs:Depends}, ${misc:Depends}, python3-pyqt5
+Depends: ${python3:Depends}, ${shlibs:Depends}, ${misc:Depends}, python3-pyqt6
 Recommends: python3-xxhash
 Provides: dupeguru-se, dupeguru-me, dupeguru-pe
 Replaces: dupeguru-se, dupeguru-me, dupeguru-pe

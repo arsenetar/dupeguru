@@ -31,8 +31,17 @@ from dupeguru.hscommon.util import (
     open_if_filename,
     pluralize,
     rem_file_ext,
+    sanitize_log_text,
     tryint,
 )
+
+
+def test_sanitize_log_text_redacts_paths():
+    assert sanitize_log_text("/home/user/Pictures/photo.jpg") == "<path>"
+    assert sanitize_log_text(r"C:\Users\user\Pictures\photo.jpg") == "<path>"
+    assert sanitize_log_text("Error loading /tmp/foo/bar: bad") == "Error loading <path>: bad"
+    assert sanitize_log_text("No filesystem path here") == "No filesystem path here"
+    assert sanitize_log_text("Error: '/home/user/Hardcoded Software/file.xml'") == "Error: '<path>'"
 
 
 def test_nonone():

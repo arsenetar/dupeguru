@@ -8,6 +8,7 @@ from os import sep
 
 from dupeguru.core.exclude import has_sep
 from dupeguru.core.gui.exclude_list_table import ExcludeListTable
+from dupeguru.hscommon.util import sanitize_log_text
 
 
 class ExcludeListDialogCore:
@@ -46,7 +47,7 @@ class ExcludeListDialogCore:
             self.exclude_list.rename(r.regex, newregex)
             self.refresh()
         except Exception as e:
-            logging.warning(f"Error while renaming regex to {newregex}: {e}")
+            logging.warning("Error while renaming regex: %s", sanitize_log_text(e))
             return False
         self.exclude_list_changed()
         return True

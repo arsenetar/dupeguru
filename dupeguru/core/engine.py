@@ -183,7 +183,7 @@ def reduce_common_words(word_dict, threshold):
 
 
 class Match(namedtuple("Match", "first second percentage")):
-    """Represents a match between two :class:`~core.fs.File`.
+    """Represents a match between two :class:`~dupeguru.core.fs.File`.
 
     Regarless of the matching method, when two files are determined to match, a Match pair is created,
     which holds, of course, the two matched files, but also their match "level".
@@ -221,7 +221,7 @@ def getmatches(
 ):
     """Returns a list of :class:`Match` within ``objects`` after fuzzily matching their words.
 
-    :param objects: List of :class:`~core.fs.File` to match.
+    :param objects: List of :class:`~dupeguru.core.fs.File` to match.
     :param int min_match_percentage: minimum % of words that have to match.
     :param bool match_similar_words: make similar words (see :func:`merge_similar_words`) match.
     :param bool weight_words: longer words are worth more in match % computations.
@@ -365,7 +365,7 @@ def getgroups_by_contents(files, bigsize=0, j=job.nulljob):
 
 
 class Group:
-    """A group of :class:`~core.fs.File` that match together.
+    """A group of :class:`~dupeguru.core.fs.File` that match together.
 
     This manages match pairs into groups and ensures that all files in the group match to each
     other.
@@ -470,7 +470,7 @@ class Group:
         if A and/or B end up matching every other duplicates in the group, add these duplicates to
         the group.
 
-        :param tuple match: pair of :class:`~core.fs.File` to add
+        :param tuple match: pair of :class:`~dupeguru.core.fs.File` to add
         """
 
         def add_candidate(item, match):

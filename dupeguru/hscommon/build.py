@@ -12,6 +12,7 @@ import os.path as op
 import plistlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from argparse import ArgumentParser
@@ -302,14 +303,116 @@ def read_changelog_file(filename: os.PathLike) -> List[Dict[str, Any]]:
     return result
 
 
-def fix_qt_resource_file(path: os.PathLike) -> None:
-    # pyrcc5 under Windows, if the locale is non-english, can produce a source file with a date
-    # containing accented characters. If it does, the encoding is wrong and it prevents the file
-    # from being correctly frozen by cx_freeze. To work around that, we open the file, strip all
-    # comments, and save.
-    with open(path, "rb") as fp:
-        contents = fp.read()
+def _is_qt6_rcc(path: str) -> bool:
+    """Return whether ``path`` is an executable Qt 6 ``rcc``."""
+    try:
+        result = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    output = f"{result.stdout}\n{result.stderr}"
+    return result.returncode == 0 and re.search(r"(?i)\brcc\b[^\n]*\b6\.\d+", output) is not None
+
+
+def find_rcc() -> str:
+    """Locate the Qt 6 resource compiler (``rcc``)."""
+    candidates = []
+    if os.environ.get("RCC"):
+        candidates.append(os.environ["RCC"])
+    candidates.extend(["qt6-rcc", "rcc6"])
+    try:
+        from PyQt6.QtCore import QLibraryInfo
+
+        for path in (
+            QLibraryInfo.path(QLibraryInfo.LibraryPath.LibraryExecutablesPath),
+            QLibraryInfo.path(QLibraryInfo.LibraryPath.BinariesPath),
+        ):
+            candidates.extend([op.join(path, "rcc"), op.join(path, "rcc.exe")])
+    except Exception:
+        pass
+    try:
+        import PyQt6
+
+        pyqt_dir = op.dirname(op.abspath(PyQt6.__file__))
+        for subdir in (("Qt6", "libexec"), ("Qt6", "bin"), ("Qt", "libexec"), ("Qt", "bin")):
+            candidates.extend([op.join(pyqt_dir, *subdir, "rcc"), op.join(pyqt_dir, *subdir, "rcc.exe")])
+    except Exception:
+        pass
+    for suffix in (
+        ("usr", "lib", "qt6", "libexec", "rcc"),
+        ("usr", "lib", "qt6", "bin", "rcc"),
+        ("usr", "lib", "x86_64-linux-gnu", "qt6", "libexec", "rcc"),
+        ("usr", "lib", "x86_64-linux-gnu", "qt6", "bin", "rcc"),
+        ("usr", "lib64", "qt6", "libexec", "rcc"),
+        ("usr", "lib64", "qt6", "bin", "rcc"),
+        ("opt", "homebrew", "opt", "qtbase", "bin", "rcc"),
+        ("opt", "homebrew", "opt", "qtbase", "libexec", "rcc"),
+        ("opt", "homebrew", "opt", "qt", "bin", "rcc"),
+        ("opt", "homebrew", "opt", "qt", "libexec", "rcc"),
+        ("usr", "local", "opt", "qtbase", "bin", "rcc"),
+        ("usr", "local", "opt", "qtbase", "libexec", "rcc"),
+        ("usr", "local", "opt", "qt", "bin", "rcc"),
+        ("usr", "local", "opt", "qt", "libexec", "rcc"),
+    ):
+        candidates.append(op.join(op.sep, *suffix))
+    # An unversioned rcc may be a Qt 5 qtchooser wrapper; only accept it after
+    # validating its reported version above.
+    candidates.extend(
+        [
+            "rcc",
+            op.join(op.sep, "usr", "local", "bin", "rcc"),
+            op.join(op.sep, "opt", "homebrew", "bin", "rcc"),
+        ]
+    )
+    seen = set()
+    for candidate in candidates:
+        paths = []
+        if op.isfile(candidate):
+            paths.append(candidate)
+        found = shutil.which(candidate)
+        if found and found not in paths:
+            paths.append(found)
+        for path in paths:
+            if path in seen:
+                continue
+            seen.add(path)
+            if os.access(path, os.X_OK) and _is_qt6_rcc(path):
+                return path
+    raise RuntimeError(
+        "Could not find the Qt 6 resource compiler (rcc). Install the Qt 6 development tools "
+        "or set the RCC environment variable to its path."
+    )
+
+
+def build_qt_resources(qrc_path: os.PathLike, dest_path: os.PathLike) -> None:
+    """Compile a ``.qrc`` file into a PyQt6 Python resource module.
+
+    Qt 6's ``rcc -g python`` emits a module targeting PySide6. The resource
+    registration API is the same in PyQt6, so we rewrite that single import.
+    """
+    rcc = find_rcc()
+    print(f"Generating Qt resources {qrc_path} -> {dest_path}")
+    result = subprocess.run([rcc, "-g", "python", str(qrc_path)], check=True, capture_output=True)
+    contents = result.stdout.replace(b"from PySide6 import QtCore", b"from PyQt6 import QtCore")
+    if b"from PyQt6 import QtCore" not in contents:
+        raise RuntimeError(f"Unexpected output from Qt resource compiler: {rcc}")
+    fix_qt_resource_file_contents(contents, dest_path)
+
+
+def fix_qt_resource_file_contents(contents: bytes, path: os.PathLike) -> None:
     lines = contents.split(b"\n")
-    lines = [line for line in lines if not line.startswith(b"#")]
+    # Only strip the leading header comments. Resource data literals can contain
+    # lines that happen to start with '#', so filtering the whole file corrupts them.
+    while lines and lines[0].startswith(b"#"):
+        lines.pop(0)
+    while lines and not lines[0].strip():
+        lines.pop(0)
     with open(path, "wb") as fp:
         fp.write(b"\n".join(lines))
+
+
+def fix_qt_resource_file(path: os.PathLike) -> None:
+    # Resource compilers on non-English Windows locales can emit source files with dates
+    # containing accented characters, breaking freezing tools. Strip comments and save UTF-8/ASCII.
+    with open(path, "rb") as fp:
+        contents = fp.read()
+    fix_qt_resource_file_contents(contents, path)

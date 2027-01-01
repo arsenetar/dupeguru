@@ -82,8 +82,8 @@ def _select_in_explorer(path: str) -> bool:
 try:
     import subprocess
 
-    from PyQt5.QtCore import QStandardPaths, QUrl
-    from PyQt5.QtGui import QDesktopServices
+    from PyQt6.QtCore import QStandardPaths, QUrl
+    from PyQt6.QtGui import QDesktopServices
 
     from dupeguru.core.util import executable_folder
     from dupeguru.hscommon.plat import ISOSX, ISWINDOWS
@@ -111,7 +111,7 @@ try:
             if ISWINDOWS and portable:
                 folder = op.join(executable_folder(), "cache")
             else:
-                folder = QStandardPaths.standardLocations(QStandardPaths.CacheLocation)[0]
+                folder = QStandardPaths.standardLocations(QStandardPaths.StandardLocation.CacheLocation)[0]
         else:
             folder = get_appdata(portable)
         return folder

@@ -62,7 +62,7 @@ class Directories:
     folder states, and how recursion applies to them.
 
     Then, when the user starts the scan, :meth:`get_files` is called to retrieve all files (wrapped
-    in :mod:`core.fs`) that have to be scanned according to the chosen folders/states.
+    in :mod:`dupeguru.core.fs`) that have to be scanned according to the chosen folders/states.
     """
 
     # ---Override
@@ -72,6 +72,8 @@ class Directories:
         self.states = {}
         self._default_states = set()
         self._exclude_list = exclude_list
+        self.app_mode = None
+        self.scan_type = None
 
     def __contains__(self, path):
         for p in self._dirs:
@@ -177,11 +179,7 @@ class Directories:
                             yield file
                     except (OSError, fs.InvalidPath):
                         pass
-                logging.debug(
-                    "Collected %d files in folder %s",
-                    count,
-                    str(root_path),
-                )
+                logging.debug("Collected %d files in folder", count)
         except OSError:
             pass
 
@@ -193,7 +191,7 @@ class Directories:
             state = self.get_state(from_folder.path)
             if state != DirectoryState.EXCLUDED:
                 from_folder.is_ref = state == DirectoryState.REFERENCE
-                logging.debug("Yielding Folder %r state: %d", from_folder, state)
+                logging.debug("Yielding Folder state: %d", state)
                 yield from_folder
         except (OSError, fs.InvalidPath):
             pass
@@ -318,10 +316,19 @@ class Directories:
 
         :param file infile: path or file pointer to XML generated through :meth:`save_to_file`
         """
+        self.app_mode = None
+        self.scan_type = None
         try:
             root = ET.parse(infile).getroot()
         except Exception:
             return
+        try:
+            if "app_mode" in root.attrib:
+                self.app_mode = int(root.attrib["app_mode"])
+            if "scan_type" in root.attrib:
+                self.scan_type = int(root.attrib["scan_type"])
+        except (TypeError, ValueError):
+            pass
         for rdn in root.iter("root_directory"):
             attrib = rdn.attrib
             if "path" not in attrib:
@@ -347,13 +354,23 @@ class Directories:
             self.states[path] = int(state)
             self._default_states.discard(path)
 
-    def save_to_file(self, outfile):
+    def save_to_file(self, outfile, app_mode=None, scan_type=None):
         """Save folder selection as XML to ``outfile``.
 
         :param file outfile: path or file pointer to XML file to save to.
+        :param int app_mode: optional application mode to store with the list.
+        :param int scan_type: optional scan type to store with the list.
         """
+        if app_mode is None:
+            app_mode = self.app_mode
+        if scan_type is None:
+            scan_type = self.scan_type
         with FileOrPath(outfile, "wb") as fp:
             root = ET.Element("directories")
+            if app_mode is not None:
+                root.set("app_mode", str(int(app_mode)))
+            if scan_type is not None:
+                root.set("scan_type", str(int(scan_type)))
             for root_path in self:
                 root_path_node = ET.SubElement(root, "root_directory")
                 root_path_node.set("path", str(root_path))

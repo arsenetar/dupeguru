@@ -22,8 +22,10 @@ class Dupeguru < Formula
 
   depends_on "sphinx-doc" => :build
 
-  depends_on "pyqt@5"
+  depends_on "pillow"
+  depends_on "pyqt"
   depends_on "python@3.15"
+  depends_on "qtbase"
 
 __RESOURCES__
 
@@ -37,10 +39,18 @@ __RESOURCES__
     site_packages = Language::Python.site_packages(python)
     venv_python = venv.root/"bin/python"
 
+    rcc = Formula["qtbase"].opt_bin/"rcc"
+    rcc = Formula["qtbase"].opt_libexec/"rcc" unless rcc.exist?
+    ENV["RCC"] = rcc
+
     sphinx_site_packages = Language::Python.site_packages(python)
     ENV.prepend_path "PYTHONPATH", Formula["sphinx-doc"].opt_libexec/sphinx_site_packages
 
-    system Formula["pyqt@5"].opt_bin/"pyrcc5", "dupeguru/qt/dg.qrc", "-o", "dupeguru/qt/dg_rc.py"
+    system venv_python, "-c", <<~PYTHON
+      from dupeguru.hscommon.build import build_qt_resources
+
+      build_qt_resources("dupeguru/qt/dg.qrc", "dupeguru/qt/dg_rc.py")
+    PYTHON
     system venv_python, "build.py", "--loc"
     system venv_python, "build.py", "--doc"
 
@@ -52,13 +62,19 @@ __RESOURCES__
 
   test do
     site_packages = Language::Python.site_packages("python3.15")
+    assert_match version.to_s, shell_output("#{bin}/dupeguru --version")
 
     (testpath/"test.py").write <<~PYTHON
-      from dupeguru.core import __appname__, __version__
+      from pathlib import Path
+
+      from PIL import Image
+
+      from dupeguru.core.pe import image
       from dupeguru.qt import dg_rc  # noqa: F401
 
-      assert __appname__ == "dupeGuru"
-      assert __version__
+      path = Path("test.png")
+      Image.new("RGB", (32, 32), "red").save(path)
+      assert len(image.get_blocks(path, 15)) == 225
     PYTHON
     system libexec/"bin/python", "test.py"
 
