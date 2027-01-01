@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: 2016 Hardcoded Software
 # SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
 
-from PyQt5.QtCore import QObject, QRect, Qt, pyqtSignal
-from PyQt5.QtGui import QColor
-from PyQt5.QtWidgets import QApplication, QDockWidget
+from PyQt6.QtCore import QObject, QRect, Qt, pyqtSignal
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QApplication, QDockWidget
 
 from dupeguru.core.app import AppMode
 from dupeguru.core.scanner import ScanType
@@ -135,7 +135,11 @@ class PreferencesBase(QObject):
         # and the other 4 are (x, y, w, h).
         m = 1 if widget.isMaximized() else 0
         d = 1 if isinstance(widget, QDockWidget) and not widget.isFloating() else 0
-        area = widget.parent.dockWidgetArea(widget) if d else 0
+        if d:
+            area = widget.parent.dockWidgetArea(widget)
+            area = area.value if hasattr(area, "value") else int(area)
+        else:
+            area = 0
         r = widget.geometry()
         rect_as_list = [r.x(), r.y(), r.width(), r.height()]
         self.set_value(name, [m, d, area] + rect_as_list)
@@ -145,13 +149,18 @@ class PreferencesBase(QObject):
         if geometry and len(geometry) == 7:
             m, d, area, x, y, w, h = geometry
             if m:
-                widget.setWindowState(Qt.WindowMaximized)
+                widget.setWindowState(Qt.WindowState.WindowMaximized)
             else:
                 r = QRect(x, y, w, h)
                 widget.setGeometry(r)
                 if isinstance(widget, QDockWidget):
-                    # Inform of the previous dock state and the area used
-                    return bool(d), area
+                    # Inform of the previous dock state and the area used. Older settings
+                    # stored the area as a plain integer; convert it back to the Qt 6 enum.
+                    try:
+                        dock_area = Qt.DockWidgetArea(area)
+                    except (TypeError, ValueError):
+                        return False, Qt.DockWidgetArea.BottomDockWidgetArea
+                    return bool(d), dock_area
         return False, 0
 
 
@@ -253,8 +262,8 @@ class Preferences(PreferencesBase):
         # By default use internal icons on platforms other than Linux for now
         self.details_dialog_override_theme_icons = False if not ISLINUX else True
         self.details_dialog_viewers_show_scrollbars = True
-        self.result_table_ref_foreground_color = QColor(Qt.blue)
-        self.result_table_ref_background_color = QColor(Qt.lightGray)
+        self.result_table_ref_foreground_color = QColor(Qt.GlobalColor.blue)
+        self.result_table_ref_background_color = QColor(Qt.GlobalColor.lightGray)
         self.result_table_delta_foreground_color = QColor(255, 142, 40)  # orange
         self.resultWindowIsMaximized = False
         self.resultWindowRect = None

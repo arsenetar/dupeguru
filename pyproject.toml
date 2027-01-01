@@ -35,7 +35,8 @@ dependencies = [
     "Send2Trash>=2.2.0,<2.3.0",
     "mutagen>=1.46.0,<2.0.0",
     "distro>=1.8.0,<2.0.0",
-    "PyQt5 >=5.15.0,<6.0; sys_platform != 'linux'",
+    "Pillow>=10.0.0,<14.0.0",
+    "PyQt6>=6.5.0,<7.0.0",
     "pywin32>=304; sys_platform == 'win32'",
     "semantic-version>=2.0.0,<3.0.0",
     "xxhash>=4.1.0,<4.2.0",
@@ -58,6 +59,10 @@ build = [
     "setuptools>=77",
 ]
 test = ["pytest>=9,<10"]
+formats = [
+    "pillow-heif>=0.18.0,<2.0.0",
+    "pillow-jxl-plugin>=1.0.0,<2.0.0",
+]
 lint = ["ruff", "mypy"]
 package = [
     "pyinstaller>=6.10,<7.0; sys_platform != 'linux'",
@@ -70,8 +75,8 @@ dev = [
 ]
 
 [tool.uv]
-# Newer PyQt5-Qt5 releases do not publish Windows wheels.
-constraint-dependencies = ["PyQt5-Qt5==5.15.2; sys_platform == 'win32'"]
+# PyQt6 wheels are used on all platforms; Linux distro packages may use system python3-pyqt6.
+constraint-dependencies = []
 
 [tool.setuptools]
 include-package-data = true
@@ -98,8 +103,8 @@ warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
 module = [
-    "PyQt5",
-    "PyQt5.*",
+    "PyQt6",
+    "PyQt6.*",
     "mutagen",
     "mutagen.*",
     "xxhash",
@@ -112,5 +117,7 @@ module = [
     "sphinx.*",
     "PIL",
     "PIL.*",
+    "pillow_heif",
+    "pillow_jxl",
 ]
 ignore_missing_imports = true

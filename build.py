@@ -298,7 +298,7 @@ def build_pe_modules():
 
 
 def build_normal():
-    from dupeguru.hscommon.build import add_to_pythonpath, fix_qt_resource_file, print_and_do
+    from dupeguru.hscommon.build import add_to_pythonpath, build_qt_resources
 
     print("Building dupeGuru with UI qt")
     add_to_pythonpath(".")
@@ -308,8 +308,7 @@ def build_normal():
     build_localizations()
     print("Building Qt stuff")
     Path("dupeguru", "qt", "dg_rc.py").unlink(missing_ok=True)
-    print_and_do("pyrcc5 {} > {}".format(Path("dupeguru", "qt", "dg.qrc"), Path("dupeguru", "qt", "dg_rc.py")))
-    fix_qt_resource_file(Path("dupeguru", "qt", "dg_rc.py"))
+    build_qt_resources(Path("dupeguru", "qt", "dg.qrc"), Path("dupeguru", "qt", "dg_rc.py"))
     build_help()
 
 

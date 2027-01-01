@@ -66,7 +66,8 @@ URL: {metadata.get("Homepage", "https://dupeguru.voltaicideas.net")}
 Requires: python3 >= {minimum_python}
 Requires: python3 < {maximum_python}
 Requires: python3-mutagen
-Requires: python3-qt5
+Requires: python3-pillow
+Requires: python3-qt6
 Requires: python3-semantic_version
 Requires: python3-send2trash
 Recommends: python3-xxhash

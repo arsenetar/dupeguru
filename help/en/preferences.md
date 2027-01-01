@@ -17,10 +17,15 @@
 : If you check this box, pictures of different dimensions will be allowed in the same
   duplicate group.
 
-**Match pictures of different rotations:**
+**Match rotated pictures (max rotation):**
 
-: If you check this box, pictures of different rotations will be allowed in the same
-  duplicate group.
+: Choose how much rotation is allowed between matched pictures. **Off** (the default) only
+  matches pictures with the same orientation. **Up to 90°** also matches pictures rotated a
+  quarter turn either way, which covers photos rotated by their camera; **Up to 180°** adds
+  upside-down pictures. **All orientations** additionally matches mirrored pictures. Larger
+  settings compare more orientations per picture pair, so matching is slower. Only the upright
+  block grid is stored in the picture cache; rotated variants are derived during matching, so
+  this setting does not multiply the cache database size.
 
 (filter-hardness)=
 
@@ -30,6 +35,23 @@
   duplicates. The meaning of the threshold depends on the scanning type (see {doc}`scan`).
   Only works for {ref}`worded <worded-scan>` and {ref}`picture blocks <picture-blocks-scan>`
   scans.
+
+**Picture analysis workers:**
+
+: Maximum number of worker processes used for Picture mode analysis and chunk comparison.
+  **Automatic** uses all available CPU cores. Lower this value if dupeGuru makes the system
+  too busy or if a very large photo library uses too much memory.
+
+**Use faster picture downscale:** (General preferences tab)
+
+: Downscale supported picture formats before extracting picture blocks to speed up analysis.
+  JPEG uses Pillow's reduced-scale decoding; HEIC/HEIF/AVIF can use an embedded thumbnail when
+  the optional `pillow-heif` plugin is installed; other formats (PNG, WebP, GIF, BMP, TIFF,
+  JPEG XL) are decoded normally. This is on by default; disabling it restores full-resolution
+  decoding. Enabling it can result in a ~1% difference in results: matched pairs near the
+  threshold may appear or disappear and scores may differ by about a point. Downscaled analysis
+  uses a separate picture cache
+  (`cached_pictures_draft.db`) so full-resolution and downscaled blocks are never mixed.
 
 **Can mix file kind:**
 
