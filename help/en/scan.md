@@ -100,6 +100,8 @@ having the same MD5 hash *and* the same size by accident is still very, very sma
 
 The {ref}`filter hardness <filter-hardness>` preference is ignored in this scan.
 
+(folders-scan)=
+
 ### Folders
 
 This is a special Contents scan type. It works like a normal contents scan, but
@@ -110,6 +112,9 @@ contents as the other folder's file.
 This scan is, of course, recursive and subfolders are checked. dupeGuru keeps only the biggest
 fishes. Therefore, if two folders that are considered as matching contain subfolders, these
 subfolders will not be included in the final results.
+
+If you add both a folder and a link to it to the folder list, the folder is only listed once, so
+it's never a duplicate of itself. See {doc}`folders` for more about links.
 
 With this mode, we end up with folders as results instead of files.
 
