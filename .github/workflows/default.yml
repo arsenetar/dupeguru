@@ -21,6 +21,8 @@ jobs:
   test:
     needs: [pre-commit]
     runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
     strategy:
       matrix:
         include:
@@ -49,6 +51,15 @@ jobs:
         with:
           version: "0.14.0"
           cache-dependency-glob: pylock.toml
+      - name: Install Qt runtime libraries
+        if: startsWith(matrix.os, 'ubuntu-')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libfontconfig1 libdbus-1-3 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+            libxcb-xinerama0 libxcb-xkb1 qt6-base-dev-tools
       - name: Install dependencies
         run: uv --preview-features pylock pip install --no-build --system --python python -r pylock.toml
       - name: Build python modules
@@ -56,7 +67,7 @@ jobs:
           python build.py --modules
       - name: Run tests
         run: |
-          python -m pytest dupeguru/core dupeguru/hscommon
+          python -m pytest dupeguru/core dupeguru/hscommon dupeguru/qt
       - name: Build and test Homebrew formula
         if: matrix.os == 'macos-latest'
         env:

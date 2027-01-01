@@ -22,8 +22,9 @@ class Dupeguru < Formula
 
   depends_on "sphinx-doc" => :build
 
-  depends_on "pyqt@5"
+  depends_on "pyqt"
   depends_on "python@3.15"
+  depends_on "qtbase"
 
 __RESOURCES__
 
@@ -37,10 +38,18 @@ __RESOURCES__
     site_packages = Language::Python.site_packages(python)
     venv_python = venv.root/"bin/python"
 
+    rcc = Formula["qtbase"].opt_bin/"rcc"
+    rcc = Formula["qtbase"].opt_libexec/"rcc" unless rcc.exist?
+    ENV["RCC"] = rcc
+
     sphinx_site_packages = Language::Python.site_packages(python)
     ENV.prepend_path "PYTHONPATH", Formula["sphinx-doc"].opt_libexec/sphinx_site_packages
 
-    system Formula["pyqt@5"].opt_bin/"pyrcc5", "dupeguru/qt/dg.qrc", "-o", "dupeguru/qt/dg_rc.py"
+    system venv_python, "-c", <<~PYTHON
+      from dupeguru.hscommon.build import build_qt_resources
+
+      build_qt_resources("dupeguru/qt/dg.qrc", "dupeguru/qt/dg_rc.py")
+    PYTHON
     system venv_python, "build.py", "--loc"
     system venv_python, "build.py", "--doc"
 

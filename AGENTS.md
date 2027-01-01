@@ -40,7 +40,7 @@ mypy
 pre-commit run --all-files
 ```
 
-Install pre-commit separately if needed. For a full Linux application build, use a virtual environment with access to system PyQt5 and install `pyrcc5`; see `README.md`. The native-only `--modules` build needs a C compiler and Python development headers but not PyQt5, Sphinx, or polib.
+Install pre-commit separately if needed. For a full Linux application build, use a virtual environment with access to system PyQt6 and Qt 6 `rcc`; see `README.md`. The native-only `--modules` build needs a C compiler and Python development headers but not PyQt6, Sphinx, or polib.
 
 Declare dependencies in `pyproject.toml`. After changing runtime dependencies or development groups, regenerate and commit the cross-platform lockfile:
 

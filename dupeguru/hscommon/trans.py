@@ -95,7 +95,7 @@ def get_locale_name(lang: str) -> Union[str, None]:
 
 
 def _resolve_qt_language(lang: str | None) -> str:
-    from PyQt5.QtCore import QLocale
+    from PyQt6.QtCore import QLocale
 
     system_locale = str(QLocale.system().name()) if not lang else ""
     return resolve_language(lang, system_locale)
@@ -103,7 +103,7 @@ def _resolve_qt_language(lang: str | None) -> str:
 
 # --- Qt
 def install_qt_trans(lang: Union[str, None] = None) -> None:
-    from PyQt5.QtCore import QCoreApplication, QTranslator
+    from PyQt6.QtCore import QCoreApplication, QTranslator
 
     lang = _resolve_qt_language(lang)
     localename = get_locale_name(lang)
@@ -157,7 +157,7 @@ def install_gettext_trans_under_qt(base_folder: os.PathLike, lang: Union[str, No
     # So, we install the gettext locale, great, but we also should try to install qt_*.qm if
     # available so that strings that are inside Qt itself over which I have no control are in the
     # right language.
-    from PyQt5.QtCore import QCoreApplication, QLibraryInfo, QTranslator
+    from PyQt6.QtCore import QCoreApplication, QLibraryInfo, QTranslator
 
     lang = _resolve_qt_language(lang)
     localename = get_locale_name(lang)
@@ -170,7 +170,7 @@ def install_gettext_trans_under_qt(base_folder: os.PathLike, lang: Union[str, No
     if ISLINUX:
         # Under linux, a full Qt installation is already available in the system, we didn't bundle
         # up the qm files in our package, so we have to load translations from the system.
-        qmpath = op.join(QLibraryInfo.location(QLibraryInfo.TranslationsPath), qmname)
+        qmpath = op.join(QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath), qmname)
     else:
         qmpath = op.join(base_folder, qmname)
     qtr = QTranslator(QCoreApplication.instance())

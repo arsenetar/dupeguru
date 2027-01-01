@@ -148,6 +148,12 @@ jobs:
           cache-dependency-glob: pylock.toml
       - name: Install dependencies
         run: uv --preview-features pylock pip install --no-build --system --python python -r pylock.toml
+      - name: Install Qt 6 tools
+        shell: pwsh
+        run: |
+          python -m pip install aqtinstall
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -m qtbase
+          "RCC=C:\Qt\6.8.3\msvc2022_64\bin\rcc.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Build application resources
         run: python build.py
       - name: Install NSIS
@@ -201,6 +207,10 @@ jobs:
           cache-dependency-glob: pylock.toml
       - name: Install dependencies
         run: uv --preview-features pylock pip install --no-build --system --python python -r pylock.toml
+      - name: Install Qt 6 tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: brew install qtbase
       - name: Build application resources
         run: python build.py
       - name: Build application bundle
