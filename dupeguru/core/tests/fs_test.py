@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2009 Virgil Dupras
 # SPDX-FileCopyrightText: 2015 Hardcoded Software
-# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+# SPDX-FileCopyrightText: 2019-2027 Andrew Senetar and dupeGuru contributors
 
 import os
+import sqlite3
 import typing
+from contextlib import closing
 from os import urandom
 from pathlib import Path
 
@@ -263,5 +265,27 @@ def test_filesdb_rejects_unknown_key(tmp_path, ignore_mtime):
             db.get(path, "unknown")
         with pytest.raises(ValueError, match="Invalid cache key"):
             db.put(path, "unknown", b"digest")
+    finally:
+        db.close()
+
+
+def test_digests_cached_by_schema_1_are_discarded(tmp_path):
+    # Schema 1 caches can hold a stale digest next to the file's current size and mtime.
+    db_path = tmp_path / "digests.db"
+    path = tmp_path / "file.test"
+    path.write_bytes(b"data")
+    stat = path.stat()
+    with closing(sqlite3.connect(db_path)) as conn, conn:
+        conn.execute("CREATE TABLE schema_version (version int PRIMARY KEY, description TEXT)")
+        conn.execute("INSERT INTO schema_version VALUES (1, 'old schema')")
+        conn.execute(fs.FilesDB.create_table_query)
+        conn.execute(
+            "INSERT INTO files (path, size, mtime_ns, entry_dt, digest) VALUES (?, ?, ?, datetime('now'), ?)",
+            [str(path), stat.st_size, stat.st_mtime_ns, b"stale digest"],
+        )
+    db = fs.FilesDB()
+    db.connect(db_path)
+    try:
+        assert db.get(path, "digest") is None
     finally:
         db.close()
