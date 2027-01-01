@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2017 Virgil Dupras
-# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+# SPDX-FileCopyrightText: 2019-2027 Andrew Senetar and dupeGuru contributors
 
 import logging
 import os
@@ -24,6 +24,10 @@ __all__ = [
 def _real_path(path) -> str:
     """``path`` with its links resolved, in the case reported by the operating system."""
     return os.path.realpath(path)
+
+
+def _is_through_link(path: Path) -> bool:
+    return os.path.normcase(_real_path(path)) != os.path.normcase(os.path.abspath(path))
 
 
 class DirectoryState:
@@ -117,6 +121,18 @@ class Directories:
         index = min(range(len(linked)), key=lambda i: self._path_scan_priority(linked[i]))
         return linked.pop(index)
 
+    def _references_through_links(self) -> list[Path]:
+        """The folders set to Reference whose path goes through a link."""
+        return [
+            path
+            for path, state in self.states.items()
+            if state == DirectoryState.REFERENCE and path in self and _is_through_link(path)
+        ]
+
+    def _sorted_dirs(self) -> list[Path]:
+        """The added folders, those reached without a link first."""
+        return sorted(self._dirs, key=lambda path: (_is_through_link(path), self._path_scan_priority(path)))
+
     def _should_skip_dirs(self, state, root_path):
         # If we have no un-excluded dirs under this directory, skip going deeper.
         return state == DirectoryState.EXCLUDED and not any(
@@ -185,14 +201,24 @@ class Directories:
         except OSError:
             pass
 
-    def _get_folders(self, from_folder, j):
+    def _get_folders(self, from_folder, j, real_path: Path, listed: set[str], references: list[tuple[Path, Path]]):
+        # Links in folders aren't followed here, but the added folders can lead to the same one
+        # through links. Listed twice, it would be a duplicate of itself, and deleting it would
+        # delete the one to keep. ``listed`` holds the real paths of the folders already listed, as
+        # strings, since Windows paths ignore the case but some Windows folders don't.
+        # ``references`` holds those set to Reference through a link, with their own path.
         j.check_if_cancelled()
         try:
             for subfolder in from_folder.subfolders:
-                yield from self._get_folders(subfolder, j)
+                yield from self._get_folders(subfolder, j, real_path / subfolder.path.name, listed, references)
             state = self.get_state(from_folder.path)
-            if state != DirectoryState.EXCLUDED:
-                from_folder.is_ref = state == DirectoryState.REFERENCE
+            if state != DirectoryState.EXCLUDED and str(real_path) not in listed:
+                listed.add(str(real_path))
+                from_folder.is_ref = state == DirectoryState.REFERENCE or any(
+                    self.get_state(path / real_path.relative_to(real_reference)) == DirectoryState.REFERENCE
+                    for real_reference, path in references
+                    if real_path.is_relative_to(real_reference)
+                )
                 logging.debug("Yielding Folder %r state: %d", from_folder, state)
                 yield from_folder
         except (OSError, fs.InvalidPath):
@@ -247,14 +273,10 @@ class Directories:
         file_count = 0
         walked = set()
         linked = []
-        # The added folders reached without a link first, as with the folders found in them.
-        paths = sorted(
-            self._dirs,
-            key=lambda path: (
-                os.path.normcase(_real_path(path)) != os.path.normcase(os.path.abspath(path)),
-                self._path_scan_priority(path),
-            ),
-        )
+        # The added folders reached without a link first, as with the folders found in them. But
+        # before those, the ones set to Reference through a link: walked without the link, their
+        # files wouldn't be protected.
+        paths = self._references_through_links() + self._sorted_dirs()
         while paths or linked:
             path = paths.pop(0) if paths else self._pop_highest_priority_link(linked)
             for file in self._get_files(path, fileclasses, j, _real_path(path), walked, linked):
@@ -271,9 +293,12 @@ class Directories:
         if folderclass is None:
             folderclass = fs.Folder
         folder_count = 0
-        for path in self._dirs:
+        listed = set()
+        references = [(Path(_real_path(path)), path) for path in self._references_through_links()]
+        # As in get_files(), a folder is listed under its own path when it can be.
+        for path in self._sorted_dirs():
             from_folder = folderclass(path)
-            for folder in self._get_folders(from_folder, j):
+            for folder in self._get_folders(from_folder, j, Path(_real_path(path)), listed, references):
                 folder_count += 1
                 if not isinstance(j, job.NullJob):
                     j.set_progress(-1, tr("Collected {} folders to scan").format(folder_count))

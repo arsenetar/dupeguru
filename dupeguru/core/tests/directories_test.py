@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2016 Hardcoded Software
-# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+# SPDX-FileCopyrightText: 2019-2027 Andrew Senetar and dupeGuru contributors
 
 import os
 import shutil
@@ -323,6 +323,70 @@ def test_get_files_prefers_a_reference_alias_to_a_normal_one(tmp_path):
     files = list(d.get_files())
     eq_([str(f.path.relative_to(scanned)) for f in files], [os.path.join("z reference alias", "file.txt")])
     assert files[0].is_ref
+
+
+@pytest.mark.parametrize("link_first", [False, True])
+def test_get_files_protects_a_folder_whose_added_link_is_a_reference(tmp_path, link_first):
+    real = tmp_path.joinpath("real")
+    real.joinpath("sub").mkdir(parents=True)
+    real.joinpath("file.txt").write_bytes(b"file")
+    real.joinpath("sub", "other.txt").write_bytes(b"other")
+    link = tmp_path.joinpath("link")
+    make_folder_link(link, real)
+    d = Directories()
+    for path in (link, real) if link_first else (real, link):
+        d.add_path(path)
+    d.set_state(link, DirectoryState.REFERENCE)
+    eq_(sorted((f.name, f.is_ref) for f in d.get_files()), [("file.txt", True), ("other.txt", True)])
+
+
+def test_get_files_protects_only_the_subfolder_set_to_reference_through_a_link(tmp_path):
+    real = tmp_path.joinpath("real")
+    real.joinpath("sub").mkdir(parents=True)
+    real.joinpath("file.txt").write_bytes(b"file")
+    real.joinpath("sub", "other.txt").write_bytes(b"other")
+    link = tmp_path.joinpath("link")
+    make_folder_link(link, real)
+    d = Directories()
+    d.add_path(real)
+    d.add_path(link)
+    d.set_state(link.joinpath("sub"), DirectoryState.REFERENCE)
+    eq_(sorted((f.name, f.is_ref) for f in d.get_files()), [("file.txt", False), ("other.txt", True)])
+
+
+@pytest.mark.parametrize("link_first", [False, True])
+@pytest.mark.parametrize(
+    "states, expected",
+    [
+        ({}, {"real": False, "real/sub": False}),
+        ({"link": DirectoryState.EXCLUDED}, {"real": False, "real/sub": False}),
+        ({"real": DirectoryState.EXCLUDED}, {"link": False, "link/sub": False}),
+        ({"real": DirectoryState.REFERENCE}, {"real": True, "real/sub": True}),
+        # The state of the link protects the folder too.
+        ({"link": DirectoryState.REFERENCE}, {"real": True, "real/sub": True}),
+        ({"link/sub": DirectoryState.REFERENCE}, {"real": False, "real/sub": True}),
+    ],
+)
+def test_get_folders_lists_a_folder_and_an_added_link_to_it_once(tmp_path, states, expected, link_first):
+    # They used to be duplicates of each other.
+    tmp_path.joinpath("real", "sub").mkdir(parents=True)
+    make_folder_link(tmp_path.joinpath("link"), tmp_path.joinpath("real"))
+    d = Directories()
+    for name in ("link", "real") if link_first else ("real", "link"):
+        d.add_path(tmp_path.joinpath(name))
+    for name, state in states.items():
+        d.set_state(tmp_path.joinpath(name), state)
+    eq_({f.path.relative_to(tmp_path).as_posix(): f.is_ref for f in d.get_folders()}, expected)
+
+
+def test_get_folders_lists_a_folder_once_when_a_link_leads_to_its_parent(tmp_path):
+    parent = tmp_path.joinpath("parent")
+    parent.joinpath("sub").mkdir(parents=True)
+    make_folder_link(tmp_path.joinpath("link"), parent)
+    d = Directories()
+    d.add_path(tmp_path.joinpath("link"))
+    d.add_path(parent.joinpath("sub"))
+    eq_([f.path.relative_to(tmp_path).as_posix() for f in d.get_folders()], ["parent/sub", "link"])
 
 
 class EntryWithoutIsJunction:
