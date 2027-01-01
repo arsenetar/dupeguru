@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2006 Virgil Dupras
 # SPDX-FileCopyrightText: 2015 Hardcoded Software
-# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+# SPDX-FileCopyrightText: 2019-2027 Andrew Senetar and dupeGuru contributors
 
 import difflib
 import itertools
@@ -10,6 +10,7 @@ import string
 from collections import defaultdict, namedtuple
 from unicodedata import normalize
 
+from dupeguru.core.fs import Folder
 from dupeguru.hscommon.jobprogress import job
 from dupeguru.hscommon.trans import tr
 from dupeguru.hscommon.util import flatten, multi_replace
@@ -288,8 +289,12 @@ def _bucket_by_digest(files, attrname):
 
 
 def _filesets_with_same_contents(same_size_files, bigsize):
-    size = next(iter(same_size_files)).size
+    first = next(iter(same_size_files))
+    size = first.size
     if size == 0:
+        if isinstance(first, Folder):
+            # A folder without any data can still hold links, empty files or other folders.
+            return _bucket_by_digest(same_size_files, "digest")
         # Zero length files are always the same, don't hash them.
         return [list(same_size_files)]
     filesets = []

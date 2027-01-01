@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2009 Virgil Dupras
 # SPDX-FileCopyrightText: 2015 Hardcoded Software
-# SPDX-FileCopyrightText: 2019-2026 Andrew Senetar and dupeGuru contributors
+# SPDX-FileCopyrightText: 2019-2027 Andrew Senetar and dupeGuru contributors
 
 import os
 import typing
@@ -207,6 +207,27 @@ def test_zero_byte_files_match_without_hashing(tmp_path, digest_cache):
     for file in files:
         assert digest_cache.get(file.path, "digest") is None
         assert digest_cache.get(file.path, "digest_partial") is None
+
+
+def test_folders_without_data_match_only_when_they_hold_the_same(tmp_path):
+    # Their size is 0, as is that of zero byte files, but that doesn't make them the same.
+    folders = {}
+    for name in ("empty 1", "empty 2", "file 1", "file 2", "link 1", "link 2", "other link"):
+        folders[name] = tmp_path / name
+        folders[name].mkdir()
+    (folders["file 1"] / "file").touch()
+    (folders["file 2"] / "file").touch()
+    make_folder_link(folders["link 1"] / "link", folders["empty 1"])
+    make_folder_link(folders["link 2"] / "link", folders["empty 1"])
+    make_folder_link(folders["other link"] / "link", folders["empty 2"])
+    scanner = Scanner()
+    scanner.scan_type = ScanType.FOLDERS
+
+    groups = scanner.get_dupe_groups([fs.Folder(path) for path in folders.values()])
+    eq_(
+        sorted(sorted(folder.name for folder in group) for group in groups),
+        [["empty 1", "empty 2"], ["file 1", "file 2"], ["link 1", "link 2"]],
+    )
 
 
 def test_updated_file_does_not_reuse_stale_digests(tmpdir):
