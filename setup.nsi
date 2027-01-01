@@ -207,7 +207,7 @@ Skip:
   ; Uninstall Entry
   WriteRegStr SHCTX "${UNINSTALLREG}" "DisplayName" "${APPNAME} ${VERSIONMAJOR}.${VERSIONMINOR}.${VERSIONPATCH}"
   WriteRegStr SHCTX "${UNINSTALLREG}" "DisplayVersion" "${VERSIONMAJOR}.${VERSIONMINOR}.${VERSIONPATCH}"
-  WriteRegStr SHCTX "${UNINSTALLREG}" "DisplayIcon" "$INSTDIR\${APPNAME}.exe"
+  WriteRegStr SHCTX "${UNINSTALLREG}" "DisplayIcon" "$INSTDIR\${APPNAME}-win${BITS}.exe"
   WriteRegDWORD SHCTX "${UNINSTALLREG}" "VersionMajor" ${VERSIONMAJOR}
   WriteRegDWORD SHCTX "${UNINSTALLREG}" "VersionMinor" ${VERSIONMINOR}
   WriteRegDWORD SHCTX "${UNINSTALLREG}" "VersionPatch" ${VERSIONPATCH}
@@ -238,27 +238,42 @@ SectionEnd
 ;==============================================================================
 
 Section "Uninstall"
-  ; Remove Start Menu Folder
+  ; Remove our shortcuts. The user can have put them in a folder that other programs use too.
   !insertmacro MUI_STARTMENU_GETFOLDER Application $StartMenuFolder
-  RMDir /r "$SMPROGRAMS\$StartMenuFolder"
+  Delete "$SMPROGRAMS\$StartMenuFolder\${APPNAME}.lnk"
+  Delete "$SMPROGRAMS\$StartMenuFolder\Uninstall.lnk"
+  RMDir "$SMPROGRAMS\$StartMenuFolder"
+
+  ; Older versions were built with PyInstaller 5, which put everything in the install folder itself.
+  ; Installing a new version leaves their files there. Without them, don't touch files with those
+  ; names: dupeGuru can be installed in a folder with other programs.
+  ${If} ${FileExists} "$INSTDIR\PyQt5\*"
+    RMDir /r "$INSTDIR\dupeguru"
+    RMDir /r "$INSTDIR\core"
+    RMDir /r "$INSTDIR\help"
+    RMDir /r "$INSTDIR\PyQt5"
+    RMDir /r "$INSTDIR\qt"
+    RMDir /r "$INSTDIR\locale"
+    Delete "$INSTDIR\*.dll"
+    Delete "$INSTDIR\*.pyd"
+    Delete "$INSTDIR\*.zip"
+    Delete "$INSTDIR\*.manifest"
+  ${EndIf}
 
   ; Remove Files & Folders in Install Folder
   ; PyInstaller 6+ places all bundled files in the _internal subdirectory
   RMDir /r "$INSTDIR\_internal"
-  RMDir /r "$INSTDIR\dupeguru"
-  RMDir /r "$INSTDIR\core"
-  RMDir /r "$INSTDIR\help"
-  RMDir /r "$INSTDIR\PyQt5"
-  RMDir /r "$INSTDIR\qt"
-  RMDir /r "$INSTDIR\locale"
-  Delete "$INSTDIR\*.exe"
-  Delete "$INSTDIR\*.dll"
-  Delete "$INSTDIR\*.pyd"
-  Delete "$INSTDIR\*.zip"
-  Delete "$INSTDIR\*.manifest"
+  Delete "$INSTDIR\${APPNAME}-win32.exe"
+  Delete "$INSTDIR\${APPNAME}-win64.exe"
+  Delete "$INSTDIR\Uninstall.exe"
 
-  ; Remove Install Folder if empty
+  ; Remove Install Folder if empty, and then its parent if that's the one of the default path
   RMDir "$INSTDIR"
+  ${GetParent} "$INSTDIR" $0
+  ${GetFileName} "$0" $1
+  ${If} $1 == "${COMPANYNAME}"
+    RMDir "$0"
+  ${EndIf}
 
  ReadRegStr $1 HKCR ".dupeguru" ""
   StrCmp $1 "${APPNAME}.File" 0 NotOwn ; only do this if we own it
